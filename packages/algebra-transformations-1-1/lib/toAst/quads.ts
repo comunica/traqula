@@ -252,7 +252,7 @@ unknown,
         [types.EXTEND]: { preVisitor: carryScope, transform: wrapGraphsOfKeys },
         [types.ORDER_BY]: { preVisitor: carryScope, transform: wrapGraphsOfKeys },
         [types.GROUP]: {
-          // `translateAlgGroup` reads an EXTEND binding a group variable as a `GROUP BY (expr AS ?v)` condition
+          // `translateAlgGroup` can read an EXTEND binding a group variable as a `GROUP BY (expr AS ?v)` condition
           preVisitor: (orig: Algebra.Group) => orig.input.type === types.EXTEND &&
           orig.variables.some(variable => variable.value === (<Algebra.Extend> orig.input).variable.value) ?
             scopeInput(orig) :

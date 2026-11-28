@@ -28,7 +28,7 @@ import {
   translateAlgTerm,
 } from './general.js';
 import { translateAlgPathComponent } from './path.js';
-import { translateAlgConstruct, translateAlgProject } from './queryUnit.js';
+import { collectAlgVariables, translateAlgConstruct, translateAlgProject } from './queryUnit.js';
 
 export const translateAlgPatternIntoGroup: AstIndir<'translatePatternIntoGroup', PatternGroup, [Algebra.Operation]> = {
   name: 'translatePatternIntoGroup',
@@ -226,26 +226,50 @@ export const translateAlgGraph: AstIndir<'translateGraph', PatternGraph, [Algebr
 };
 
 /**
- * A group needs to be handled by {@link translateAlgProject}.
- * `GROUP BY (expr AS ?v)` translates to extends directly below the group, binding group variables.
- * Those extends are registered, so they become `(expr AS ?v)` group conditions instead of BINDs in the WHERE clause.
+ * Splits off the extends directly below a group that become its `GROUP BY (expr AS ?v)` conditions.
+ * An extend binding a variable an aggregate reads stays a BIND, as SPARQL engines do not bind a condition's
+ * variable in the solutions an aggregate reads.
+ * @return the condition extends, top to bottom, and the operation below them.
  */
-export const translateAlgGroup: AstIndir<'translateGroup', Pattern | Pattern[], [Algebra.Group]> = {
-  name: 'translateGroup',
-  fun: ({ SUBRULE }) => ({ aggregates, group, extend }, op) => {
-    const groupVariables = op.variables.map(variable => variable.value);
-    let input = op.input;
+export const splitAlgGroupConditions: AstIndir<
+  'splitGroupConditions',
+  { conditions: Algebra.Extend[]; input: Algebra.Operation },
+  [Algebra.Group]
+> = {
+  name: 'splitGroupConditions',
+  fun: ({ SUBRULE }) => (_, group) => {
+    const groupVariables = group.variables.map(variable => variable.value);
+    const aggregatedVariables = new Set<string>();
+    for (const aggregate of group.aggregates) {
+      SUBRULE(collectAlgVariables, aggregate.expression, aggregatedVariables);
+    }
+    const conditions: Algebra.Extend[] = [];
+    let input = group.input;
     // Group conditions are evaluated in order: the extends (top to bottom) must bind group variables in reverse order
     let lastIndex = groupVariables.length;
-    while (input.type === types.EXTEND) {
+    while (input.type === types.EXTEND && !aggregatedVariables.has(input.variable.value)) {
       const index = groupVariables.indexOf(input.variable.value);
       if (index < 0 || index >= lastIndex) {
         break;
       }
-      extend.push(input);
+      conditions.push(input);
       lastIndex = index;
       input = input.input;
     }
+    return { conditions, input };
+  },
+};
+
+/**
+ * A group needs to be handled by {@link translateAlgProject}.
+ * The extends {@link splitAlgGroupConditions} splits off are registered,
+ * so they become `(expr AS ?v)` group conditions instead of BINDs in the WHERE clause.
+ */
+export const translateAlgGroup: AstIndir<'translateGroup', Pattern | Pattern[], [Algebra.Group]> = {
+  name: 'translateGroup',
+  fun: ({ SUBRULE }) => ({ aggregates, group, extend }, op) => {
+    const { conditions, input } = SUBRULE(splitAlgGroupConditions, op);
+    extend.push(...conditions);
     const pattern = SUBRULE(translateAlgPatternNew, input);
     const aggs = op.aggregates.map(x => SUBRULE(translateAlgBoundAggregate, x));
     aggregates.push(...aggs);

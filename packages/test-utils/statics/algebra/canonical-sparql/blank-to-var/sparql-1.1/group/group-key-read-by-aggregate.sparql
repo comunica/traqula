@@ -1,0 +1,5 @@
+SELECT ?c ( COUNT( ?c ) AS ?n ) WHERE {
+  ?s ?p ?o .
+  BIND( ?o AS ?c )
+}
+GROUP BY ?c

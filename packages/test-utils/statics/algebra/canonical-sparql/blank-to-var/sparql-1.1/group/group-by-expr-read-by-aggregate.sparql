@@ -1,0 +1,5 @@
+SELECT ?a ?b ( COUNT( ?a ) AS ?n ) WHERE {
+  ?s ?p ?o .
+  BIND( STR( ?o ) AS ?a )
+}
+GROUP BY ?a ( STR( ?s ) AS ?b )

@@ -1,0 +1,3 @@
+SELECT ?c (COUNT(?c) AS ?n)
+WHERE { GRAPH <http://example/g> { ?s ?p ?o } BIND(?o AS ?c) }
+GROUP BY ?c

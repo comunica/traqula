@@ -1,0 +1,5 @@
+SELECT ?c ( <http://example.org/median> ( ?c ) AS ?n ) WHERE {
+  ?s ?p ?o .
+  BIND( STR( ?o ) AS ?c )
+}
+GROUP BY ?c

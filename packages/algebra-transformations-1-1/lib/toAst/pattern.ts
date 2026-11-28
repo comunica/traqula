@@ -234,20 +234,25 @@ export const translateAlgGraph: AstIndir<'translateGraph', PatternGraph, [Algebr
  */
 export const translateAlgGroup: AstIndir<'translateGroup', Pattern | Pattern[], [Algebra.Group]> = {
   name: 'translateGroup',
-  fun: ({ SUBRULE }) => ({ aggregates, group, extend }, op) => {
+  fun: ({ SUBRULE }) => ({ aggregates, group, extend, algebraTransformer = defaultAlgebraTransformer }, op) => {
     const groupVariables = op.variables.map(variable => variable.value);
-    const aggregatedVariables = SUBRULE(
-      collectAlgVariables,
-      op.aggregates.map(aggregate => aggregate.expression),
-      new Set<string>(),
-    );
+    const aggregatedVariables = new Set<string>();
+    for (const aggregate of op.aggregates) {
+      // Not the bound variable, but what the aggregate reads: its `expression`, or the `args` of a custom aggregate
+      SUBRULE(collectAlgVariables, aggregate, aggregatedVariables, [ 'variable' ]);
+    }
+    const isInScope = (variable: string, below: Algebra.Operation): boolean =>
+      inScopeVariables(below, (operation, callbacks) => algebraTransformer.visitNode(operation, callbacks))
+        .some(inScopeVariable => inScopeVariable.value === variable);
     let input = op.input;
     // Group conditions are evaluated in order: the extends (top to bottom) must bind group variables in reverse order
     let lastIndex = groupVariables.length;
     while (input.type === types.EXTEND) {
       const variable = input.variable.value;
       const index = groupVariables.indexOf(variable);
-      if (index < 0 || index >= lastIndex || aggregatedVariables.has(variable)) {
+      // A BIND can not rebind a variable in scope below it, so then only the condition can be written
+      const staysBind = aggregatedVariables.has(variable) && !isInScope(variable, input.input);
+      if (index < 0 || index >= lastIndex || staysBind) {
         break;
       }
       extend.push(input);

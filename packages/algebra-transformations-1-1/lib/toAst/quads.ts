@@ -251,14 +251,9 @@ unknown,
         // An EXTEND/ORDER_BY chain carries the projection scope
         [types.EXTEND]: { preVisitor: carryScope, transform: wrapGraphsOfKeys },
         [types.ORDER_BY]: { preVisitor: carryScope, transform: wrapGraphsOfKeys },
-        [types.GROUP]: {
-          // `translateAlgGroup` can read an EXTEND binding a group variable as a `GROUP BY (expr AS ?v)` condition
-          preVisitor: (orig: Algebra.Group) => orig.input.type === types.EXTEND &&
-          orig.variables.some(variable => variable.value === (<Algebra.Extend> orig.input).variable.value) ?
-            scopeInput(orig) :
-            noContext,
-          transform: wrapGraphsOfKeys,
-        },
+        // The extends directly below a group stay out of the GRAPH:
+        // `translateAlgGroup` may read them as `GROUP BY (expr AS ?v)` conditions, the others follow the GRAPH as BINDs
+        [types.GROUP]: scopeCallbacks,
         [types.PATTERN]: quadCallbacks,
         [types.PATH]: quadCallbacks,
         // UPDATE operations with patterns handle graphs a bit differently: they are kept as is

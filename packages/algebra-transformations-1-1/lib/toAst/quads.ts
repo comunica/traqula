@@ -82,7 +82,7 @@ export const removeAlgQuads: AstIndir<'removeQuads', Algebra.Operation, [Algebra
  * Traverses with the algebra transformer, so its allowlist decides which keys hold operations.
  * @param graphs receives the graphs the value hands to its parent, in order of occurrence.
  * @param projectionScope whether we are directly below an EXTEND/ORDER_BY chain rooted at a
- * PROJECT/ASK/CONSTRUCT/DESCRIBE or GROUP, so read as SELECT state rather than a pattern.
+ * PROJECT/ASK/CONSTRUCT/DESCRIBE, so read as SELECT state rather than a pattern.
  */
 export const removeAlgQuadsRecursive: AstIndir<
   'removeQuadsRecursive',
@@ -98,7 +98,7 @@ unknown,
   ) => {
     // Per transformed operation, the graphs it hands to its parent, in order of occurrence
     const graphsOfOp = new Map<object, Graph[]>();
-    // The original operations directly below an EXTEND/ORDER_BY chain rooted at a query form or a group.
+    // The original operations directly below an EXTEND/ORDER_BY chain rooted at a query form.
     // Tracked by identity, which assumes the operations form a tree: an operation object occurring both in
     // and out of projection scope is in scope at its occurrences visited after the one in scope.
     // That only adds GRAPH boundaries, so the query keeps its meaning, but the shape depends on the order.
@@ -251,9 +251,14 @@ unknown,
         // An EXTEND/ORDER_BY chain carries the projection scope
         [types.EXTEND]: { preVisitor: carryScope, transform: wrapGraphsOfKeys },
         [types.ORDER_BY]: { preVisitor: carryScope, transform: wrapGraphsOfKeys },
-        // The extends directly below a group stay out of the GRAPH:
-        // `translateAlgGroup` may read them as `GROUP BY (expr AS ?v)` conditions, the others follow the GRAPH as BINDs
-        [types.GROUP]: scopeCallbacks,
+        [types.GROUP]: {
+          // `translateAlgGroup` can read an EXTEND binding a group variable as a `GROUP BY (expr AS ?v)` condition
+          preVisitor: (orig: Algebra.Group) => orig.input.type === types.EXTEND &&
+          orig.variables.some(variable => variable.value === (<Algebra.Extend> orig.input).variable.value) ?
+            scopeInput(orig) :
+            noContext,
+          transform: wrapGraphsOfKeys,
+        },
         [types.PATTERN]: quadCallbacks,
         [types.PATH]: quadCallbacks,
         // UPDATE operations with patterns handle graphs a bit differently: they are kept as is

@@ -48,7 +48,7 @@ describe('langTagHasCorrectRange', () => {
   it('throws for a lang string with invalid direction', ({ expect }) => {
     const lit = F.termLiteral(noLoc, 'hello', 'en--invalid');
     expect(() => langTagHasCorrectRange(lit))
-      .toThrowError(/language direction "invalid"/u);
+      .toThrow(/language direction "invalid"/u);
   });
 });
 

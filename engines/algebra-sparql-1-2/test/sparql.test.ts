@@ -76,14 +76,16 @@ describe('sparql 1.2 algebra transformer', () => {
   describe('sparqlAlgebraOnlyTests Canonical SPARQL', () => {
     // Algebra the parser can not produce: an n-ary OR, and relative graph names
     const noFixpoint = new Set([ 'filter-n-ary-or', 'object-prototype-graph-names' ]);
-    for (const { name, json, canonicalSparql } of sparqlAlgebraOnlyTests('sparql-1.1-algebra-only')) {
+    const tests = [ ...sparqlAlgebraOnlyTests('sparql-1.1-algebra-only') ];
+    for (const { name, json, canonicalSparql } of tests) {
       it (name, ({ expect }) => {
         expect(generateCanonical(<Algebra.Operation> json)).toEqual([ canonicalSparql.trim(), canonicalSparql.trim() ]);
-        if (!noFixpoint.has(basename(name))) {
-          // Parsing the canonical SPARQL translates back to the same canonical SPARQL
-          expect(generator.generate(toAst(toAlgebra(parser.parse(canonicalSparql)))).trim())
-            .toEqual(canonicalSparql.trim());
-        }
+      });
+    }
+    for (const { name, canonicalSparql } of tests.filter(({ name }) => !noFixpoint.has(basename(name)))) {
+      it (`${name} parses back to the same canonical SPARQL`, ({ expect }) => {
+        expect(generator.generate(toAst(toAlgebra(parser.parse(canonicalSparql)))).trim())
+          .toEqual(canonicalSparql.trim());
       });
     }
   });

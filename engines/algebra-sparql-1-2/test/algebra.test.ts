@@ -71,7 +71,7 @@ describe('algebra output 1.2', () => {
         it(test.name, async({ expect }) => {
           const { query } = await test.statics();
           const ast = parser.parse(query, { skipValidation: true });
-          expect(() => algebraUtils.objectify(toAlgebra(ast))).toThrow();
+          expect(() => algebraUtils.objectify(toAlgebra(ast))).toThrow(Error);
         });
       }
     });

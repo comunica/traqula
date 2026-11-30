@@ -20,6 +20,8 @@ const rootJsonBlankToVariable = join(rootDir, 'algebra-blank-to-var');
 const canonicalSparqlBase = join(rootDir, 'canonical-sparql', 'base');
 const canonicalSparqlBlankToVar = join(rootDir, 'canonical-sparql', 'blank-to-var');
 
+// Only enabled to regenerate the fixtures, see packages/test-utils/statics/algebra/README.md
+// eslint-disable-next-line vitest/no-disabled-tests
 describe.skip('algebra test generate', () => {
   const astFactory = new AstFactory();
   for (const suite of suites) {

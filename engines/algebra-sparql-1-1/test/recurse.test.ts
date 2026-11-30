@@ -32,15 +32,13 @@ describe('util functions', () => {
         const { name, json: expected } = test;
         it (name, ({ expect }) => {
           const clone = <Algebra.Operation> algebraUtils.mapOperation(<Algebra.Operation>expected, {});
-          if (clone.type === 'project' && !usesGrouping(clone.input)) {
-            const scope = algebraUtils.inScopeVariables(clone.input);
-            // Console.log(scope);
-            // Cannot perform `select *` on aggergates.
-            const project = <Algebra.Project> toAlgebra(toAst(factory.createProject(clone.input, [])));
-            for (const v of project.variables.map(v => v.value)) {
-              expect(scope.map(v => v.value)).toContain(v);
-            }
-          }
+          // Cannot perform `select *` on aggregates.
+          const input = clone.type === 'project' && !usesGrouping(clone.input) ? clone.input : undefined;
+          const scope = input ? algebraUtils.inScopeVariables(input).map(v => v.value) : [];
+          const selectAll = input ?
+              (<Algebra.Project> toAlgebra(toAst(factory.createProject(input, [])))).variables.map(v => v.value) :
+              [];
+          expect(scope).toEqual(expect.arrayContaining(selectAll));
           expect(algebraUtils.objectify(clone)).toEqual(expected);
         });
       }

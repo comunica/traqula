@@ -75,7 +75,7 @@ describe('core builders runtime coverage', () => {
       lexerConfig: { positionTracking: 'full', ensureOptimizations: false },
     });
     expect(() => parserWithDefaultErrors.parseA('\nB', { prefix: '' }))
-      .toThrowError(/Parse error on line 2[\s\S]*\^/u);
+      .toThrow(/Parse error on line 2[\s\S]*\^/u);
   });
 
   it('parserBuilder merge resolves conflicts only when an override is provided', ({ expect }) => {
@@ -84,7 +84,7 @@ describe('core builders runtime coverage', () => {
 
     expect(() => ParserBuilder.create(<const>[ leftRule ])
       .merge(ParserBuilder.create(<const>[ rightRule ]), <const>[]))
-      .toThrowError('already exists');
+      .toThrow('already exists');
 
     const overrideRule: ParserRule<ParseContext, 'same'> = { name: 'same', impl: () => () => 'override' };
     const parser = ParserBuilder
@@ -100,7 +100,7 @@ describe('core builders runtime coverage', () => {
     const ruleB: ParserRule<ParseContext, 'ruleX'> = { name: 'ruleX', impl: () => () => 'b' };
 
     expect(() => ParserBuilder.create(<const>[ ruleA ]).addRuleRedundant(ruleB))
-      .toThrowError('already exists');
+      .toThrow('already exists');
 
     const builder = ParserBuilder.create(<const>[ ruleA ]);
     expect(builder.getRule('ruleX')).toBe(ruleA);
@@ -131,7 +131,7 @@ describe('core builders runtime coverage', () => {
 
     expect(() => GeneratorBuilder.create(<const>[ emit ])
       .merge(GeneratorBuilder.create(<const>[ conflictingEmit ]), <const>[]))
-      .toThrowError('already exists');
+      .toThrow('already exists');
 
     const override: GeneratorRule<GenerateContext, 'emit', { value: string }, []> = {
       name: 'emit',
@@ -194,7 +194,7 @@ describe('core builders runtime coverage', () => {
     };
 
     expect(() => IndirBuilder.create(<const>[ leaf ]).addRuleRedundant(duplicateLeaf))
-      .toThrowError('already exists');
+      .toThrow('already exists');
 
     const withRule = IndirBuilder.create(<const>[ leaf ]).addRule(root);
     expect(withRule.getRule('root')).toBe(root);
@@ -214,7 +214,7 @@ describe('core builders runtime coverage', () => {
       },
     };
     expect(() => GeneratorBuilder.create(<const>[ emitA ]).addRuleRedundant(emitB))
-      .toThrowError('already exists');
+      .toThrow('already exists');
   });
 
   it('dynamicIndirected throws when calling a rule not found in the built indir', ({ expect }) => {
@@ -226,7 +226,7 @@ describe('core builders runtime coverage', () => {
     // Build with ONLY badRoot (no leaf), so leaf is not registered
     const indir = IndirBuilder.create(<const>[ badRoot ]).build();
     // Calling root tries to SUBRULE(leaf) which is not found
-    expect(() => indir.root({ prefix: '' }, 'x')).toThrowError('not found');
+    expect(() => indir.root({ prefix: '' }, 'x')).toThrow('not found');
   });
 });
 
@@ -335,7 +335,7 @@ describe('dynamicGenerator runtime coverage', () => {
       },
     };
     const gen = GeneratorBuilder.create(<const>[ genCallMissing ]).build();
-    expect(() => gen.genCallMissing({ val: 'x' }, { origSource: '' })).toThrowError('not found');
+    expect(() => gen.genCallMissing({ val: 'x' }, { origSource: '' })).toThrow('not found');
   });
 
   it('x NEW_LINE, PRINT_ON_EMPTY, PRINT_ON_OWN_LINE format output', ({ expect }) => {
@@ -380,7 +380,7 @@ describe('lexerBuilder runtime coverage', () => {
     const tokA2 = createToken({ name: 'TokA', pattern: /AA/u });
 
     expect(() => LexerBuilder.create().add(tokA).merge(LexerBuilder.create().add(tokA2)))
-      .toThrowError(/already exists/u);
+      .toThrow(/already exists/u);
 
     const merged = LexerBuilder.create()
       .add(tokA)
@@ -395,16 +395,16 @@ describe('lexerBuilder runtime coverage', () => {
   it('throws on missing tokens for moveBefore and moveAfter', ({ expect }) => {
     const builder = LexerBuilder.create().add(tokA, tokB);
     // MoveBefore with not-found 'before' token
-    expect(() => (<any> builder).moveBefore(<any> tokC, tokA)).toThrowError(/BeforeToken not found/u);
+    expect(() => (<any> builder).moveBefore(<any> tokC, tokA)).toThrow(/BeforeToken not found/u);
     // MoveAfter with not-found 'token to move'
-    expect(() => (<any> builder).moveAfter(tokA, tokC)).toThrowError(/Token not found/u);
+    expect(() => (<any> builder).moveAfter(tokA, tokC)).toThrow(/Token not found/u);
   });
 
   it('throws on missing tokens for addBefore, addAfter, delete', ({ expect }) => {
     const builder = LexerBuilder.create().add(tokA);
-    expect(() => (<any> builder).addBefore(tokB, tokC)).toThrowError(/Token not found/u);
-    expect(() => (<any> builder).addAfter(tokB, tokC)).toThrowError(/Token not found/u);
-    expect(() => (<any> builder).delete(tokB)).toThrowError(/Token not found/u);
+    expect(() => (<any> builder).addBefore(tokB, tokC)).toThrow(/Token not found/u);
+    expect(() => (<any> builder).addAfter(tokB, tokC)).toThrow(/Token not found/u);
+    expect(() => (<any> builder).delete(tokB)).toThrow(/Token not found/u);
   });
 
   it('builds a working lexer', ({ expect }) => {

@@ -24,7 +24,7 @@ describe('sparqlCodepointEscape', () => {
 
   it('throws on invalid unicode surrogate pairs', ({ expect }) => {
     // A high surrogate (D800-DBFF) not followed by a low surrogate
-    expect(() => sparqlCodepointEscape('\uD800')).toThrowError(/Invalid unicode codepoint/u);
+    expect(() => sparqlCodepointEscape('\uD800')).toThrow(/Invalid unicode codepoint/u);
   });
 
   it('passes through normal strings unchanged', ({ expect }) => {

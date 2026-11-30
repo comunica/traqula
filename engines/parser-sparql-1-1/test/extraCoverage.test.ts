@@ -31,7 +31,7 @@ describe('extra parser coverage', () => {
         context,
       );
       expect(result.type).toBe('update');
-      expect(result.updates.length).toBe(2);
+      expect(result.updates).toHaveLength(2);
     });
   });
 

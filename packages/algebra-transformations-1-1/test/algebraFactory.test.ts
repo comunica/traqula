@@ -229,7 +229,7 @@ describe('algebraUtils utility functions', () => {
 
   it('resolveIRI throws when no base is set and IRI is relative', ({ expect }) => {
     expect(() => algebraUtils.resolveIRI('relative/path', undefined))
-      .toThrowError(/Cannot resolve relative IRI/u);
+      .toThrow(/Cannot resolve relative IRI/u);
   });
 
   it('resolveIRI resolves query string relative IRI', ({ expect }) => {

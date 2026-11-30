@@ -101,7 +101,7 @@ GROUP BY ?s`);
   describe('insert/DELETE without quads option throws', () => {
     it('toAlgebra throws when INSERT DATA is converted without quads option', ({ expect }) => {
       const ast = parser.parse('INSERT DATA { <http://s> <http://p> <http://o> }');
-      expect(() => toAlgebra(ast, { quads: false })).toThrowError(
+      expect(() => toAlgebra(ast, { quads: false })).toThrow(
         /INSERT\/DELETE operations are only supported with quads option enabled/u,
       );
     });

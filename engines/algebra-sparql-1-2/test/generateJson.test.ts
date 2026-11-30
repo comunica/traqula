@@ -22,6 +22,8 @@ const canonicalSparqlBlankToVar = join(rootDir, 'canonical-sparql', 'blank-to-va
 
 const suites: AlgebraTestSuite[] = [ 'sparql12' ];
 
+// Only enabled to regenerate the fixtures, see packages/test-utils/statics/algebra/README.md
+// eslint-disable-next-line vitest/no-disabled-tests
 describe.skip('algebra 1.2 test generate', () => {
   const astFactory = new AstFactory();
   for (const suite of suites) {

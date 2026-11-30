@@ -24,7 +24,6 @@ export default config([
         'error',
         { checkArguments: false },
       ],
-      'test/consistent-test-it': 'off',
       'import/extensions': 'off',
 
       // Default
@@ -57,18 +56,12 @@ export default config([
       'import/no-nodejs-modules': 'off',
       'ts/no-require-imports': 'off',
       'ts/no-var-requires': 'off',
-    },
-  },
-  {
-    // Some test files import 'vitest' which triggers this
-    // Some jest tests import '../../lib' which triggers this
-    files: [
-      '**/*.test.ts',
-      '**/*.bench.ts',
-      '**/*.util.ts',
-    ],
-    rules: {
-      'import/no-extraneous-dependencies': 'off',
+      // Only looks for a declaration of `expect` in the innermost scope,
+      // so it flags the test context's `expect` when used inside a nested function
+      'vitest/prefer-importing-vitest-globals': 'off',
+      // Most loops generate tests from fixtures, named after the fixture.
+      // `it.each` does not pass the test context, and `it.for` quotes and truncates `$name` in titles.
+      'vitest/prefer-each': 'off',
     },
   },
   {
@@ -88,4 +81,4 @@ export default config([
       '**/*.mjs',
     ],
   },
-], { disableJest: true });
+], { enableVitest: true });

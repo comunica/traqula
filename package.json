@@ -43,6 +43,7 @@
   },
   "resolutions": {
     "**/@isaacs/brace-expansion": "5.0.1",
+    "**/@vitest/eslint-plugin": "1.6.27",
     "**/ajv": "6.15.0",
     "**/axios": "1.21.0",
     "**/dts-bundle-generator/typescript": "^6.0.0",

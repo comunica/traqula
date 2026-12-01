@@ -113,6 +113,19 @@ export const stringLiteralLong2 = createToken({ name: 'StringLiteralLong2', patt
 export const ws = createToken({ name: 'Ws', pattern: wsPattern, group: Lexer.SKIPPED });
 export const comment = createToken({ name: 'Comment', pattern: commentPattern, group: Lexer.SKIPPED });
 /**
+ * A [byte order mark](https://www.unicode.org/faq/utf_bom.html#BOM) (U+FEFF) at the very start of the input.
+ * It is not part of the SPARQL grammar, but some decoders keep it, e.g., `fs.readFileSync(path, 'utf-8')`.
+ * Only matching it at offset 0 keeps U+FEFF illegal anywhere else,
+ * and, unlike stripping it from the input, keeps source locations aligned with the original string.
+ */
+export const byteOrderMark = createToken({
+  name: 'ByteOrderMark',
+  pattern: (text, offset) => offset === 0 && text.startsWith('﻿') ? [ '﻿' ] : null,
+  start_chars_hint: [ '﻿' ],
+  line_breaks: false,
+  group: Lexer.SKIPPED,
+});
+/**
  * [[161]](https://www.w3.org/TR/sparql11-query/#rNIL)
  */
 export const nil = createToken({ name: 'Nil', pattern: nilPattern });
@@ -142,6 +155,7 @@ export const allTerminals = LexerBuilder.create().add(
   stringLiteralLong2,
   stringLiteral1,
   stringLiteral2,
+  byteOrderMark,
   ws,
   comment,
   nil,

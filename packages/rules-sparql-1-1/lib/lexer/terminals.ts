@@ -3,7 +3,6 @@ import { LexerBuilder, createToken } from '@traqula/core';
 import {
   anonPattern,
   blankNodeLabelPattern,
-  byteOrderMarkPattern,
   commentPattern,
   decimalNegativePattern,
   decimalPattern,
@@ -119,7 +118,10 @@ export const comment = createToken({ name: 'Comment', pattern: commentPattern, g
  */
 export const byteOrderMark = createToken({
   name: 'ByteOrderMark',
-  pattern: byteOrderMarkPattern,
+  // A custom matcher, as Chevrotain rejects `^` and older browsers lack regex lookbehind
+  pattern: (text, offset) => offset === 0 && text.startsWith('\uFEFF') ? [ '\uFEFF' ] : null,
+  start_chars_hint: [ '\uFEFF' ],
+  line_breaks: false,
   group: Lexer.SKIPPED,
 });
 /**

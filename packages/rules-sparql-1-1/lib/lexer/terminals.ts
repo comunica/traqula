@@ -3,6 +3,7 @@ import { LexerBuilder, createToken } from '@traqula/core';
 import {
   anonPattern,
   blankNodeLabelPattern,
+  byteOrderMarkPattern,
   commentPattern,
   decimalNegativePattern,
   decimalPattern,
@@ -113,16 +114,12 @@ export const stringLiteralLong2 = createToken({ name: 'StringLiteralLong2', patt
 export const ws = createToken({ name: 'Ws', pattern: wsPattern, group: Lexer.SKIPPED });
 export const comment = createToken({ name: 'Comment', pattern: commentPattern, group: Lexer.SKIPPED });
 /**
- * A [byte order mark](https://www.unicode.org/faq/utf_bom.html#BOM) (U+FEFF) at the very start of the input.
- * It is not part of the SPARQL grammar, but some decoders keep it, e.g., `fs.readFileSync(path, 'utf-8')`.
- * Only matching it at offset 0 keeps U+FEFF illegal anywhere else,
- * and, unlike stripping it from the input, keeps source locations aligned with the original string.
+ * Skips a [byte order mark](https://www.unicode.org/faq/utf_bom.html#BOM) at the start of the input.
+ * Lexing it, instead of stripping it, keeps source locations aligned with the original string.
  */
 export const byteOrderMark = createToken({
   name: 'ByteOrderMark',
-  pattern: (text, offset) => offset === 0 && text.startsWith('﻿') ? [ '﻿' ] : null,
-  start_chars_hint: [ '﻿' ],
-  line_breaks: false,
+  pattern: byteOrderMarkPattern,
   group: Lexer.SKIPPED,
 });
 /**
@@ -135,6 +132,8 @@ export const nil = createToken({ name: 'Nil', pattern: nilPattern });
 export const anon = createToken({ name: 'Anon', pattern: anonPattern });
 
 export const allTerminals = LexerBuilder.create().add(
+  // Before pNameNs and pNameLn, as U+FEFF is a valid PN_CHARS_BASE character
+  byteOrderMark,
   iriRef,
   pNameNs,
   pNameLn,
@@ -155,7 +154,6 @@ export const allTerminals = LexerBuilder.create().add(
   stringLiteralLong2,
   stringLiteral1,
   stringLiteral2,
-  byteOrderMark,
   ws,
   comment,
   nil,

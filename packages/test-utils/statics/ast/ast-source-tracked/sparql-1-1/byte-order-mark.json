@@ -103,7 +103,7 @@
   ],
   "loc": {
     "sourceLocationType": "inlinedSource",
-    "newSource": "﻿PREFIX ex: <http://example.org/>\nSELECT * WHERE { ?s ex:p ?o }\n",
+    "newSource": "\ufeffPREFIX ex: <http://example.org/>\nSELECT * WHERE { ?s ex:p ?o }\n",
     "start": 0,
     "end": 9007199254740991,
     "loc": {

@@ -35,6 +35,8 @@ export const stringLiteral2Pattern = new RegExp(`"(([^\\u0022\\u005C\\u000A\\u00
 export const stringLiteralLong1Pattern = new RegExp(`'''(('|(''))?([^'\\\\]|(${echarPattern.source})))*'''`);
 export const stringLiteralLong2Pattern = new RegExp(`"""(("|(""))?([^"\\\\]|(${echarPattern.source})))*"""`);
 export const wsPattern = /[\u0009\u000A\u000D ]/;
+/** Matches U+FEFF only at the start of the input, since Chevrotain rejects `^` anchors. */
+export const byteOrderMarkPattern = /(?<![\S\s])\uFEFF/;
 export const nilPattern = new RegExp(`\\((${wsPattern.source})*\\)`);
 export const anonPattern = new RegExp(`\\[(${wsPattern.source})*\\]`);
 export const commentPattern = /#[^\n\r]*/;

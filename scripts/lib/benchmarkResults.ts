@@ -1,0 +1,150 @@
+import { readFileSync } from 'node:fs';
+
+/**
+ * A benchmark result, named after its describe blocks and benchmark, with its mean duration in milliseconds.
+ */
+export interface BenchmarkResult {
+  name: string;
+  mean: number;
+  relativeMarginOfError: number;
+}
+
+/**
+ * The part of a `vitest bench --outputJson` report that is used here.
+ */
+export interface VitestBenchmarkReport {
+  files: {
+    groups: {
+      fullName: string;
+      benchmarks: { name: string; mean: number; rme: number }[];
+    }[];
+  }[];
+}
+
+/**
+ * An entry of the `customSmallerIsBetter` format of github-action-benchmark.
+ */
+export interface GithubActionBenchmarkEntry {
+  name: string;
+  unit: string;
+  value: number;
+  range: string;
+}
+
+/**
+ * The commits and links that a comparison comment refers to.
+ */
+export interface ComparisonOptions {
+  headSha: string;
+  baseSha: string;
+  runUrl: string;
+  historyUrl: string;
+}
+
+/**
+ * Ratio of the mean durations from which a benchmark is marked as slower or faster than on the base commit.
+ */
+export const SIGNIFICANT_RATIO = 1.2;
+
+/**
+ * Flatten a vitest benchmark report into results, named without their file path.
+ * @param report - The parsed `vitest bench --outputJson` report.
+ * @returns The results, in report order.
+ */
+export function getBenchmarkResults(report: VitestBenchmarkReport): BenchmarkResult[] {
+  return report.files.flatMap(file => file.groups.flatMap((group) => {
+    const describeBlocks = group.fullName.split(' > ').slice(1);
+    return group.benchmarks.map(benchmark => ({
+      name: [ ...describeBlocks, benchmark.name ].join(' > '),
+      mean: benchmark.mean,
+      relativeMarginOfError: benchmark.rme,
+    }));
+  }));
+}
+
+/**
+ * Read the results of a `vitest bench --outputJson` report file.
+ * @param path - Path of the report file.
+ * @returns The results, in report order.
+ */
+export function readBenchmarkResults(path: string): BenchmarkResult[] {
+  return getBenchmarkResults(JSON.parse(readFileSync(path, 'utf8')));
+}
+
+/**
+ * Convert results to the `customSmallerIsBetter` format of github-action-benchmark.
+ * @param results - The benchmark results.
+ * @returns The entries to store in the performance history.
+ */
+export function toGithubActionBenchmark(results: BenchmarkResult[]): GithubActionBenchmarkEntry[] {
+  return results.map(result => ({
+    name: result.name,
+    unit: 'ms',
+    value: result.mean,
+    range: `±${formatPercentage(result.relativeMarginOfError)}`,
+  }));
+}
+
+/**
+ * Render a markdown comment that compares the results of a pull request with those of its base commit.
+ * @param headResults - The results of the pull request.
+ * @param baseResults - The results of the base commit, empty if it has no benchmarks.
+ * @param options - The commits and links to refer to.
+ * @returns The comment, starting with a marker by which it can be found and updated.
+ */
+export function renderComparisonComment(
+  headResults: BenchmarkResult[],
+  baseResults: BenchmarkResult[],
+  options: ComparisonOptions,
+): string {
+  const headByName = new Map(headResults.map(result => [ result.name, result ]));
+  const baseByName = new Map(baseResults.map(result => [ result.name, result ]));
+  const names = [ ...new Set([ ...headByName.keys(), ...baseByName.keys() ]) ].sort();
+  let comparedCount = 0;
+  let slowerCount = 0;
+  const rows = names.map((name) => {
+    const head = headByName.get(name);
+    const base = baseByName.get(name);
+    let ratio = '';
+    if (head && base) {
+      comparedCount++;
+      const headToBaseRatio = head.mean / base.mean;
+      ratio = headToBaseRatio.toFixed(2);
+      if (headToBaseRatio >= SIGNIFICANT_RATIO) {
+        slowerCount++;
+        ratio += ' :warning:';
+      } else if (headToBaseRatio <= 1 / SIGNIFICANT_RATIO) {
+        ratio += ' :rocket:';
+      }
+    }
+    return `| \`${name}\` | ${formatResult(head)} | ${formatResult(base)} | ${ratio} |`;
+  });
+  const significantPercentage = formatPercentage((SIGNIFICANT_RATIO - 1) * 100, 0);
+  const summary = slowerCount > 0 ?
+    `:warning: At least ${significantPercentage} slower than on the base commit: ${slowerCount} of ${comparedCount} benchmarks.` :
+    `No benchmark is at least ${significantPercentage} slower than on the base commit.`;
+  return [
+    '<!-- performance-comparison -->',
+    '',
+    '# Benchmark results',
+    '',
+    summary,
+    '',
+    `| Benchmark | Current: ${options.headSha.slice(0, 7)} | Base: ${options.baseSha.slice(0, 7)} | Ratio |`,
+    '|-|-|-|-|',
+    ...rows,
+    '',
+    `Measured by [this CI run](${options.runUrl}). See also the [history on the main branch](${options.historyUrl}).`,
+    '',
+  ].join('\n');
+}
+
+function formatResult(result: BenchmarkResult | undefined): string {
+  return result ?
+    `${Number(result.mean.toPrecision(3))} ms ±${formatPercentage(result.relativeMarginOfError)}` :
+    'missing';
+}
+
+function formatPercentage(percentage: number, fractionDigits = 1): string {
+  return `${percentage.toFixed(fractionDigits)}%`;
+}

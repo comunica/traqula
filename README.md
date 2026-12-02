@@ -29,6 +29,16 @@ If you are building a project that depends on Traqula, see the [**guidelines for
 Additionally, a documentation website is generated based on the source code's documentation: [https://comunica.github.io/traqula/](https://comunica.github.io/traqula/).
 The source code itself is available on [GitHub](https://github.com/comunica/traqula/).
 
+## Benchmarks
+
+Each engine has [Vitest benchmarks](https://vitest.dev/guide/features.html#benchmarking) in its `test` directory:
+`regression.bench.ts` tracks Traqula's own performance, and `comparison.bench.ts` compares Traqula to SPARQL.js and SPARQLAlgebra.js.
+Run all benchmarks with `yarn bench`, or only the regression benchmarks with `yarn bench:regression`.
+To compare with another commit, run `yarn bench:regression --outputJson base.json` there, and `yarn bench:regression --compare base.json` on your changes.
+
+CI comments on each pull request how its regression benchmarks compare to its base commit,
+and stores those of the main branch in the [benchmark history](https://comunica.github.io/comunica-performance-results/traqula/main/benchmarks/).
+
 ## Versioning
 
 Traqula follows [semantic versioning](https://semver.org/).

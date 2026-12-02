@@ -1,7 +1,7 @@
 import type * as RDF from '@rdfjs/types';
 import { createAlgebraContext, findAllVariables, algebraUtils } from '@traqula/algebra-transformations-1-1';
 import { Parser as TraqulaParser } from '@traqula/parser-sparql-1-1';
-import { positiveTest } from '@traqula/test-utils';
+import { filterAcceptedQueries, readPositiveTestQueries } from '@traqula/test-utils';
 import { translate } from 'sparqlalgebrajs';
 import { Parser } from 'sparqljs';
 import { describe, bench } from 'vitest';
@@ -9,13 +9,17 @@ import { toAlgebra } from '../lib/index.js';
 import { queryLargeObjectList } from './heatmap.js';
 import * as Util from './sparqlAlgebraUtils.js';
 
-describe('toAlgebra 1.1, exclude parser construction', () => {
+describe('toAlgebra 1.1, exclude parser construction', async() => {
   const traqulaParser = new TraqulaParser();
+  const sparqlJs = new Parser();
+  // SPARQLAlgebra.js mutates some parsed queries, so only keep the queries it can translate twice
+  const allQueries = filterAcceptedQueries(await readPositiveTestQueries('sparql-1-1'), (query) => {
+    const sparqlJsAst = sparqlJs.parse(query);
+    translate(sparqlJsAst, { quads: true });
+    translate(sparqlJsAst, { quads: true });
+  });
 
-  describe('general queries', async() => {
-    const allQueries = await Promise.all([ ...positiveTest('sparql-1-1') ]
-      .map(x => x.statics().then(x => x.query)));
-
+  describe('general queries', () => {
     bench('traqula toAlgebra 1.1', () => {
       for (const query of allQueries) {
         toAlgebra(traqulaParser.parse(query), { quads: true });
@@ -31,12 +35,9 @@ describe('toAlgebra 1.1, exclude parser construction', () => {
   /**
    * This test benefits sparqlAlgebra since it needs to process a smaller AST, but it still provides usefull insights
    */
-  describe('general queries - only transformation', async() => {
-    const sparqlJs = new Parser();
-    const traqulaAsts = await Promise.all([ ...positiveTest('sparql-1-1') ]
-      .map(async x => traqulaParser.parse((await x.statics()).query)));
-    const sparqlJsAsts = await Promise.all([ ...positiveTest('sparql-1-1') ]
-      .map(async x => sparqlJs.parse((await x.statics()).query)));
+  describe('general queries - only transformation', () => {
+    const traqulaAsts = allQueries.map(query => traqulaParser.parse(query));
+    const sparqlJsAsts = allQueries.map(query => sparqlJs.parse(query));
 
     bench('traqula to algebra 1.1 RAW', () => {
       for (const ast of traqulaAsts) {

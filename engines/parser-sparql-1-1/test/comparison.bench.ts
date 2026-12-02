@@ -1,5 +1,5 @@
 import { AstFactory } from '@traqula/rules-sparql-1-1';
-import { positiveTest } from '@traqula/test-utils';
+import { filterAcceptedQueries, readPositiveTestQueries } from '@traqula/test-utils';
 import { Parser as SparqlJSparser } from 'sparqljs';
 import { describe, bench } from 'vitest';
 import { Parser as TraqulaParser } from '../lib/index.js';
@@ -25,8 +25,10 @@ describe('query 1.1, exclude construction', () => {
   });
 
   describe('general queries', async() => {
-    const allQueries = await Promise.all([ ...positiveTest('sparql-1-1') ]
-      .map(x => x.statics().then(x => x.query)));
+    const allQueries = filterAcceptedQueries(
+      await readPositiveTestQueries('sparql-1-1'),
+      query => sparqlJSparser.parse(query),
+    );
 
     bench('traqula parse 1.1', () => {
       for (const query of allQueries) {
@@ -39,7 +41,9 @@ describe('query 1.1, exclude construction', () => {
       }
     });
     bench('traqula no-source tracking', () => {
-      noSourceTrackingTraqula.parse(query);
+      for (const query of allQueries) {
+        noSourceTrackingTraqula.parse(query);
+      }
     });
   });
 });

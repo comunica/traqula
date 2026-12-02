@@ -43,6 +43,7 @@ export default defineConfig({
       include: [
         'packages/*/lib/**/*.ts',
         'engines/*/lib/**/*.ts',
+        'scripts/lib/**/*.ts',
       ],
       exclude: [
         // CJS-only entry point compiled by tsconfig.cjs.json; cannot be loaded in the
@@ -59,6 +60,7 @@ export default defineConfig({
     include: [
       'engines/*/test/**/*.test.ts',
       'packages/*/test/**/*.test.ts',
+      'scripts/test/**/*.test.ts',
     ],
     typecheck: {
       enabled: true,

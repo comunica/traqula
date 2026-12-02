@@ -3,6 +3,7 @@
   "include": [
     "engines/**/*.ts",
     "packages/**/*.ts",
+    "scripts/**/*.ts",
     "vitest.config.ts"
   ],
   "exclude": [

@@ -1,5 +1,5 @@
 import { AstFactory } from '@traqula/rules-sparql-1-1';
-import { readPositiveTestQueries } from '@traqula/test-utils';
+import { processEach, readPositiveTestQueries } from '@traqula/test-utils';
 import { bench, describe } from 'vitest';
 import { Parser } from '../lib/index.js';
 import { queryLargeObjectList } from './heatmap.js';
@@ -12,17 +12,12 @@ describe('SPARQL 1.1 parser', async() => {
     lexerConfig: { positionTracking: 'full' },
   });
 
-  bench('parse sparql-1-1 test queries', () => {
-    for (const query of queries) {
-      parser.parse(query);
-    }
-  });
+  bench('parse sparql-1-1 test queries', processEach(queries, query => parser.parse(query)));
 
-  bench('parse sparql-1-1 test queries with source tracking', () => {
-    for (const query of queries) {
-      sourceTrackingParser.parse(query);
-    }
-  });
+  bench(
+    'parse sparql-1-1 test queries with source tracking',
+    processEach(queries, query => sourceTrackingParser.parse(query)),
+  );
 
   bench('parse large object list', () => {
     parser.parse(queryLargeObjectList);

@@ -126,14 +126,12 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    env:
-      COMPARE_WITH_BASE: ${{ github.event_name == 'pull_request' }}
     steps:
       - uses: actions/checkout@v7
         with:
           path: head
       - name: Check out the base commit
-        if: env.COMPARE_WITH_BASE == 'true'
+        if: github.event_name == 'pull_request'
         uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.base.sha }}
@@ -142,26 +140,24 @@ jobs:
         with:
           node-version: ${{ env.DEFAULT_NODE_VERSION }}
           cache: yarn
-          cache-dependency-path: '*/yarn.lock'
+          cache-dependency-path: head/yarn.lock
       # The benchmarks run on the TypeScript sources, so no build is needed
       - name: Install dependencies
         run: yarn install --frozen-lockfile --ignore-scripts
         working-directory: head
-      - name: Install dependencies of the base commit
-        if: env.COMPARE_WITH_BASE == 'true'
-        run: yarn install --frozen-lockfile --ignore-scripts
-        working-directory: base
       - name: Run benchmarks of the base commit
         # The base commit has no results if it predates the regression benchmarks
-        if: env.COMPARE_WITH_BASE == 'true' && hashFiles('base/engines/*/test/regression.bench.ts') != ''
-        run: yarn bench:regression --outputJson ../base-benchmarks.json
+        if: github.event_name == 'pull_request' && hashFiles('base/engines/*/test/regression.bench.ts') != ''
+        run: |
+          yarn install --frozen-lockfile --ignore-scripts
+          yarn bench:regression --outputJson ../base-benchmarks.json
         working-directory: base
       - name: Run benchmarks
         run: yarn bench:regression --outputJson ../head-benchmarks.json
         working-directory: head
       - name: Compare with the base commit
         # Posted by the performance-comment workflow, as pull requests from forks receive a read-only token
-        if: env.COMPARE_WITH_BASE == 'true'
+        if: github.event_name == 'pull_request'
         env:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
@@ -172,22 +168,27 @@ jobs:
             "https://comunica.github.io/comunica-performance-results/$PERFORMANCE_HISTORY_PATH/" > comparison-comment.md
           echo "$PULL_REQUEST_NUMBER" > comparison-pull-request.txt
           cat comparison-comment.md >> "$GITHUB_STEP_SUMMARY"
-      - name: Convert the results for the history
-        if: env.COMPARE_WITH_BASE != 'true'
-        run: node head/scripts/bin/benchmark-history.ts head-benchmarks.json > benchmark-history.json
       - uses: actions/upload-artifact@v7
+        if: github.event_name == 'pull_request'
         with:
-          name: ${{ env.COMPARE_WITH_BASE == 'true' && 'performance-comparison' || 'performance-history' }}
+          name: performance-comparison
           path: |
             comparison-comment.md
             comparison-pull-request.txt
-            benchmark-history.json
+      - name: Convert the results for the history
+        if: github.event_name == 'push'
+        run: node head/scripts/bin/benchmark-history.ts head-benchmarks.json > benchmark-history.json
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'push'
+        with:
+          name: performance-history
+          path: benchmark-history.json
 
   performance-history:
     name: Store performance history
     # Separate from the benchmarks, so no repository code runs with access to the token
     needs: performance
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     env:
       PERFORMANCE_RESULTS_TOKEN: ${{ secrets.PAT }}

@@ -28,11 +28,11 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RUN_ID: ${{ github.event.workflow_run.id }}
         run: |
-          count=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID}/artifacts?name=performance-comparison" \
-            --jq '[ .artifacts[] | select(.name == "performance-comparison") ] | length')
-          echo "found=$([ "$count" -gt 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          set -eu
+          count=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID}/artifacts?name=performance-comparison" --jq '.total_count')
+          echo "count=$count" >> "$GITHUB_OUTPUT"
       - name: Download the benchmark comparison
-        if: steps.check.outputs.found == 'true'
+        if: steps.check.outputs.count != '0'
         uses: actions/download-artifact@v8
         with:
           name: performance-comparison
@@ -41,11 +41,16 @@ jobs:
       # Forks control the artifact contents, so only accept a pull request at the measured commit
       - name: Determine the pull request to comment on
         id: pull-request
-        if: steps.check.outputs.found == 'true'
+        if: steps.check.outputs.count != '0'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
+          set -eu
+          if [ ! -f comparison-pull-request.txt ]; then
+            echo "The artifact carries no pull request number, skipping the comment."
+            exit 0
+          fi
           number=$(tr -cd '0-9' < comparison-pull-request.txt)
           head=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${number:-0}" --jq '.head.sha' 2> /dev/null || true)
           if [ "$head" = "$HEAD_SHA" ]; then

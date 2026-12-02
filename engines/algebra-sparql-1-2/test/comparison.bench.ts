@@ -1,5 +1,5 @@
 import { Parser as TraqulaParser } from '@traqula/parser-sparql-1-2';
-import { filterAcceptedQueries, readPositiveTestQueries } from '@traqula/test-utils';
+import { filterAcceptedQueries, processEach, readPositiveTestQueries } from '@traqula/test-utils';
 import { translate } from 'sparqlalgebrajs';
 import { describe, bench } from 'vitest';
 import { toAlgebra } from '../lib/index.js';
@@ -13,15 +13,10 @@ describe('toAlgebra 1.2, exclude parser construction', () => {
       query => translate(query, { quads: true }),
     );
 
-    bench('traqula toAlgebra 1.2', () => {
-      for (const query of allQueries) {
-        toAlgebra(traqulaParser.parse(query), { quads: true });
-      }
-    });
-    bench('sparqlAlgebraJs to Algebra', () => {
-      for (const query of allQueries) {
-        translate(query, { quads: true });
-      }
-    });
+    bench('traqula toAlgebra 1.2', processEach(
+      allQueries,
+      query => toAlgebra(traqulaParser.parse(query), { quads: true }),
+    ));
+    bench('sparqlAlgebraJs to Algebra', processEach(allQueries, query => translate(query, { quads: true })));
   });
 });

@@ -1,5 +1,5 @@
 import { AstFactory } from '@traqula/rules-sparql-1-2';
-import { filterAcceptedQueries, readPositiveTestQueries } from '@traqula/test-utils';
+import { filterAcceptedQueries, processEach, readPositiveTestQueries } from '@traqula/test-utils';
 import { Parser as SparqlJSparser } from 'sparqljs';
 import { describe, bench } from 'vitest';
 import { Parser as TraqulaParser } from '../lib/index.js';
@@ -19,22 +19,13 @@ describe('query 1.2, exclude construction', () => {
       query => sparqlJSparser.parse(query),
     );
 
-    bench('traqula parse 1.2 no source tracking', () => {
-      for (const query of allQueries) {
-        traqulaParser.parse(query);
-      }
-    });
+    bench('traqula parse 1.2 no source tracking', processEach(allQueries, query => traqulaParser.parse(query)));
 
-    bench('traqula parse 1.2 with source tracking', () => {
-      for (const query of allQueries) {
-        traqulaSourceTracking.parse(query);
-      }
-    });
+    bench(
+      'traqula parse 1.2 with source tracking',
+      processEach(allQueries, query => traqulaSourceTracking.parse(query)),
+    );
 
-    bench('sparqljs', () => {
-      for (const query of allQueries) {
-        sparqlJSparser.parse(query);
-      }
-    });
+    bench('sparqljs', processEach(allQueries, query => sparqlJSparser.parse(query)));
   });
 });

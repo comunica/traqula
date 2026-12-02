@@ -2,13 +2,13 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'vitest';
-import type { BenchmarkResult, VitestBenchmarkReport } from '../lib/benchmarkResults.js';
+import type { BenchmarkResult, VitestBenchmarkReport } from '../lib/benchmarkResults.ts';
 import {
   getBenchmarkResults,
   readBenchmarkResults,
   renderComparisonComment,
   toGithubActionBenchmark,
-} from '../lib/benchmarkResults.js';
+} from '../lib/benchmarkResults.ts';
 
 const report: VitestBenchmarkReport = {
   files: [{

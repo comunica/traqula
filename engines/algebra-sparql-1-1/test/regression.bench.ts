@@ -1,5 +1,5 @@
 import { Parser } from '@traqula/parser-sparql-1-1';
-import { readPositiveTestQueries } from '@traqula/test-utils';
+import { processEach, readPositiveTestQueries } from '@traqula/test-utils';
 import { bench, describe } from 'vitest';
 import { toAlgebra, toAst } from '../lib/index.js';
 import { queryLargeObjectList } from './heatmap.js';
@@ -10,17 +10,9 @@ describe('SPARQL 1.1 algebra', async() => {
   const operations = asts.map(ast => toAlgebra(ast, { quads: true }));
   const largeObjectListAst = parser.parse(queryLargeObjectList);
 
-  bench('toAlgebra sparql-1-1 test queries', () => {
-    for (const ast of asts) {
-      toAlgebra(ast, { quads: true });
-    }
-  });
+  bench('toAlgebra sparql-1-1 test queries', processEach(asts, ast => toAlgebra(ast, { quads: true })));
 
-  bench('toAst sparql-1-1 test queries', () => {
-    for (const operation of operations) {
-      toAst(operation);
-    }
-  });
+  bench('toAst sparql-1-1 test queries', processEach(operations, operation => toAst(operation)));
 
   bench('toAlgebra large object list', () => {
     toAlgebra(largeObjectListAst, { quads: true });

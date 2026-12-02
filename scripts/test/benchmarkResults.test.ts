@@ -44,6 +44,12 @@ describe('benchmarkResults', () => {
         { name: 'top-level', mean: 3, relativeMarginOfError: 0.5 },
       ]);
     });
+
+    it('rejects benchmark names that are not unique', ({ expect }) => {
+      const group = report.files[0].groups[0];
+      expect(() => getBenchmarkResults({ files: [{ groups: [ group, group ]}]}))
+        .toThrow(`Benchmark name 'parser > nested > parse' is not unique, rename its describe block or benchmark`);
+    });
   });
 
   describe('readBenchmarkResults', () => {

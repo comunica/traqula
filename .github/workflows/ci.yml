@@ -206,6 +206,7 @@ jobs:
           output-file-path: benchmark-history.json
           github-token: ${{ env.PERFORMANCE_RESULTS_TOKEN }}
           auto-push: true
+          # Above the 20% of pull request comments, as consecutive runs on main may use different runners
           alert-threshold: '130%'
           comment-on-alert: true
           summary-always: true

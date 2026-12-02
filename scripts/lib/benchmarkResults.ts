@@ -52,7 +52,7 @@ export const SIGNIFICANT_RATIO = 1.2;
  * @returns The results, in report order.
  */
 export function getBenchmarkResults(report: VitestBenchmarkReport): BenchmarkResult[] {
-  return report.files.flatMap(file => file.groups.flatMap((group) => {
+  const results = report.files.flatMap(file => file.groups.flatMap((group) => {
     const describeBlocks = group.fullName.split(' > ').slice(1);
     return group.benchmarks.map(benchmark => ({
       name: [ ...describeBlocks, benchmark.name ].join(' > '),
@@ -60,6 +60,14 @@ export function getBenchmarkResults(report: VitestBenchmarkReport): BenchmarkRes
       relativeMarginOfError: benchmark.rme,
     }));
   }));
+  const names = new Set<string>();
+  for (const { name } of results) {
+    if (names.has(name)) {
+      throw new Error(`Benchmark name '${name}' is not unique, rename its describe block or benchmark`);
+    }
+    names.add(name);
+  }
+  return results;
 }
 
 /**

@@ -12,6 +12,11 @@ export const benchmarkWorkloads = <const> [ 'ldbc-snb-interactive/v1', 'sib-exam
 export type BenchmarkWorkload = typeof benchmarkWorkloads[number];
 
 /**
+ * Options for the regression benchmarks, measuring each for at least 2 seconds so slow workloads get enough samples.
+ */
+export const regressionBenchmarkOptions = { time: 2000 };
+
+/**
  * Read the queries of a benchmark workload, which never change so that results stay comparable over time.
  * @param workload - The workload to read.
  * @returns The queries, ordered by file name.

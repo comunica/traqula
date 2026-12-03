@@ -1,5 +1,10 @@
 import { Parser } from '@traqula/parser-sparql-1-2';
-import { benchmarkWorkloads, processEach, readBenchmarkWorkload } from '@traqula/test-utils';
+import {
+  benchmarkWorkloads,
+  processEach,
+  readBenchmarkWorkload,
+  regressionBenchmarkOptions,
+} from '@traqula/test-utils';
 import { bench, describe } from 'vitest';
 import { toAlgebra, toAst } from '../lib/index.js';
 
@@ -10,8 +15,12 @@ describe('SPARQL 1.2 algebra', async() => {
     const asts = (await readBenchmarkWorkload(workload)).map(query => parser.parse(query));
     const operations = asts.map(ast => toAlgebra(ast, { quads: true }));
 
-    bench(`toAlgebra ${workload}`, processEach(asts, ast => toAlgebra(ast, { quads: true })));
+    bench(
+      `toAlgebra ${workload}`,
+      processEach(asts, ast => toAlgebra(ast, { quads: true })),
+      regressionBenchmarkOptions,
+    );
 
-    bench(`toAst ${workload}`, processEach(operations, operation => toAst(operation)));
+    bench(`toAst ${workload}`, processEach(operations, operation => toAst(operation)), regressionBenchmarkOptions);
   }
 });

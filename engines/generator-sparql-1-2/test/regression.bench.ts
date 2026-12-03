@@ -1,5 +1,10 @@
 import { Parser } from '@traqula/parser-sparql-1-2';
-import { benchmarkWorkloads, processEach, readBenchmarkWorkload } from '@traqula/test-utils';
+import {
+  benchmarkWorkloads,
+  processEach,
+  readBenchmarkWorkload,
+  regressionBenchmarkOptions,
+} from '@traqula/test-utils';
 import { bench, describe } from 'vitest';
 import { Generator } from '../lib/index.js';
 
@@ -10,6 +15,6 @@ describe('SPARQL 1.2 generator', async() => {
   for (const workload of benchmarkWorkloads) {
     const asts = (await readBenchmarkWorkload(workload)).map(query => parser.parse(query));
 
-    bench(`generate ${workload}`, processEach(asts, ast => generator.generate(ast)));
+    bench(`generate ${workload}`, processEach(asts, ast => generator.generate(ast)), regressionBenchmarkOptions);
   }
 });

@@ -1,0 +1,15 @@
+SELECT ?var1  ?var2  ?var3 
+WHERE {
+  VALUES (  ?var1  ) {
+   (  <http://www.wikidata.org/entity/Q16994>  )
+  }
+  ?var1  <http://www.wikidata.org/prop/direct/P300>  ?var2 .
+ FILTER (  (  NOT EXISTS  {
+   ?var2  <http://www.wikidata.org/prop/direct/P580>  ?var4 .
+ }
+ ) 
+) .
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "fr".
+  }
+}

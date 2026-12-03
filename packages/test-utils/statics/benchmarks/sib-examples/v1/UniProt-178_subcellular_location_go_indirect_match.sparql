@@ -1,0 +1,25 @@
+PREFIX up: <http://purl.uniprot.org/core/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT DISTINCT
+  ?location
+  ?locationName
+  ?directGo
+  ?relatedGo
+WHERE {
+  ?location a up:Cellular_Component ;
+    skos:prefLabel ?locationName ;
+    skos:exactMatch ?directGo .
+  {
+    ?relatedGo rdfs:subClassOf+ ?directGo .
+  } UNION {
+    ?relatedGo rdfs:subClassOf [ a owl:Restriction ;
+                                   owl:onProperty
+                                  obo:BFO_0000050 ;
+                                  owl:someValuesFrom ?directGo
+    ] .
+  }
+}

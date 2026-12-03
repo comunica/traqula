@@ -1,0 +1,7 @@
+SELECT DISTINCT ?var1 
+WHERE {
+  ?var2  ?var3  <http://www.wikidata.org/entity/Q838948> .
+  ?var1  <http://wikiba.se/ontology#statementProperty>  ?var3 .
+ FILTER (  ( (  ?var1  !=  <http://www.wikidata.org/entity/P31>  ) ) 
+) .
+}

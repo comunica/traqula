@@ -1,0 +1,14 @@
+SELECT DISTINCT ?var1  ?var1Label  ?var2  ?var3  ?var4  ?var5 
+WHERE {
+ {
+   ?var1  <http://www.wikidata.org/prop/direct/P39>  <http://www.wikidata.org/entity/Q9045502> .
+ }
+  UNION
+ {
+   ?var1  <http://www.wikidata.org/prop/direct/P39>  <http://www.wikidata.org/entity/Q16159375> .
+ }
+  ?var1  <http://www.wikidata.org/prop/direct/P734>  ?var2 .
+  ?var2  <http://www.wikidata.org/prop/direct/P31>  ?var3 .
+  ?var2  <http://www.wikidata.org/prop/direct/P1705>  ?var4 .
+  ?var2  <http://www.wikidata.org/prop/direct/P282>  ?var5 .
+}

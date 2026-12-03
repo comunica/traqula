@@ -1,0 +1,5 @@
+SELECT ?var1  ?var2 
+WHERE {
+  ?var1  <http://www.w3.org/2000/01/rdf-schema#label>  "string1"@en .
+  ?var1  <http://www.w3.org/2000/01/rdf-schema#comment>  ?var2 .
+}

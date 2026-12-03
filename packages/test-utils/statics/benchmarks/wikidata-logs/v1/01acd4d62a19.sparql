@@ -1,0 +1,14 @@
+SELECT *
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q577> .
+  ?var1  <http://www.wikidata.org/prop/direct/P585>  ?var2 .
+  ?var1  <http://www.w3.org/2000/01/rdf-schema#label>  ?var3Label .
+ FILTER (  ( (  LANG (  ?var3Label  )  =  "si" ) ) 
+) .
+ OPTIONAL {
+  ?var4  <http://schema.org/about>  ?var1 ;
+ <http://schema.org/inLanguage>  "si";
+ <http://schema.org/name>  ?var5 .
+ }
+}
+ORDER BY ASC( ?var2 )

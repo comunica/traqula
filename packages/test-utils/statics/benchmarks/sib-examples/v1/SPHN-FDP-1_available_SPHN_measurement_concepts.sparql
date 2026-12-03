@@ -1,0 +1,14 @@
+PREFIX dcat: <http://www.w3.org/ns/dcat#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX sphn: <https://biomedit.ch/rdf/sphn-schema/sphn#>
+PREFIX sphn-metacat: <https://biomedit.ch/rdf/sphn-metacat/sphn/>
+PREFIX void: <http://rdfs.org/ns/void#>
+
+SELECT DISTINCT ?class
+WHERE {
+  <http://fdp.dcc.sib.swiss/dataset/58cd4839-5821-5dee-a859-72e4462c3659> dcat:distribution ?distribution .
+  ?distribution sphn-metacat:hasConceptAvailability ?concept_availability .
+  ?concept_availability void:classPartition/void:class ?class .
+  ?class rdfs:subClassOf sphn:Measurement .
+}

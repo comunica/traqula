@@ -1,0 +1,13 @@
+SELECT ?var1 (  MAX ( ?var2  ) AS  ?var2  )(  MAX ( ?var3  ) AS  ?var3  )
+WHERE {
+  BIND (  IF ( (  LANG (  ?var4  )  =  "es" ), ?var4 , "" )  AS  ?var3 ).
+  BIND (  IF ( (  LANG (  ?var5  )  =  "es" ), ?var5 , "" )  AS  ?var2 ).
+  ?var1 ( <http://www.wikidata.org/prop/direct/P31> */ <http://www.wikidata.org/prop/direct/P279> *) <http://www.wikidata.org/entity/Q2095> .
+  ?var1  <http://www.w3.org/2000/01/rdf-schema#label>  ?var5 .
+  ?var1  <http://www.wikidata.org/prop/direct/P361>  ?var6 .
+  ?var6 ( <http://www.wikidata.org/prop/direct/P31> */ <http://www.wikidata.org/prop/direct/P279> *) <http://www.wikidata.org/entity/Q1968435> .
+  ?var6  <http://www.w3.org/2000/01/rdf-schema#label>  ?var4 .
+}
+GROUP BY  ?var1  ?var6 
+ORDER BY ASC( ?var1 )
+LIMIT 1000

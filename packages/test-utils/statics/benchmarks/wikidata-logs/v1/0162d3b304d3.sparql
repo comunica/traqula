@@ -1,0 +1,9 @@
+SELECT ?var1 
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q11424> .
+  ?var1  <http://www.wikidata.org/prop/direct/P495>  <http://www.wikidata.org/entity/Q34> .
+  MINUS   {
+    ?var1  <http://www.wikidata.org/prop/direct/P345>  ?var2 .
+  }
+}
+GROUP BY  ?var1 

@@ -1,0 +1,8 @@
+SELECT ?var1 
+WHERE {
+  VALUES (  ?var2  ) {
+   (  "string1" )
+   (  "string2" )
+  }
+  ?var1  <http://www.wikidata.org/prop/direct/P356>  ?var2 .
+}

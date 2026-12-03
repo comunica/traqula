@@ -1,0 +1,18 @@
+SELECT DISTINCT ?var1  ?var2  ?var2Label  ?var3  ?var3Label 
+WHERE {
+ {
+   ?var4  <http://www.wikidata.org/prop/direct/P108>  <http://www.wikidata.org/entity/Q12334267> .
+ }
+  UNION
+ {
+   ?var4 ( <http://www.wikidata.org/prop/direct/P1416> / <http://www.wikidata.org/prop/direct/P361> *) <http://www.wikidata.org/entity/Q12334267> .
+ }
+  BIND (  <http://www.w3.org/2001/XMLSchema#date>  ( ?var5 )  AS  ?var1 ).
+  ?var3  <http://www.wikidata.org/prop/direct/P50>  ?var4 .
+  ?var2  <http://www.wikidata.org/prop/direct/P2860>  ?var3 .
+  ?var2  <http://www.wikidata.org/prop/direct/P577>  ?var5 .
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "en,da,de,es,fr,jp,nl,nl,ru,sv,zh".
+  }
+}
+ORDER BY  DESC( ?var1 )

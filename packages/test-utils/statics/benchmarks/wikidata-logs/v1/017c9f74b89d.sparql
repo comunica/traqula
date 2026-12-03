@@ -1,0 +1,28 @@
+SELECT ?var1 
+WHERE {
+ {
+  SELECT ?var1 ( COUNT ( ?var1  ) AS  ?var2  )
+  WHERE   {
+    ?var1  <http://www.wikidata.org/prop/P27>  [  <http://www.wikidata.org/prop/statement/P27>  <http://www.wikidata.org/entity/Q38>  ] .
+    ?var1  <http://www.wikidata.org/prop/P27>  ?var3 .
+    ?var1  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q5> .
+    ?var1  <http://www.w3.org/2000/01/rdf-schema#label>  ?var4 .
+ FILTER (    ( (  LANG (  ?var4  )  =  "en" ) ) 
+) .
+    ?var1  <http://www.w3.org/2000/01/rdf-schema#label>  ?var5 .
+ FILTER (    ( (  LANG (  ?var5  )  =  "it" ) ) 
+) .
+ FILTER (    (  NOT EXISTS    {
+     ?var1  <http://www.w3.org/2000/01/rdf-schema#label>  ?var6 .
+ FILTER (     ( (  LANG (  ?var6  )  =  "ro" ) ) 
+) .
+   }
+ ) 
+) .
+  }
+  GROUP BY  ?var1 
+  LIMIT 5000
+ }
+ FILTER (  ( (  ?var2  = "1"^^<http://www.w3.org/2001/XMLSchema#integer>  ) ) 
+) .
+}

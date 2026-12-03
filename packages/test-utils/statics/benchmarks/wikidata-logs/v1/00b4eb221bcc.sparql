@@ -1,0 +1,7 @@
+SELECT ?var1 
+WHERE {
+  ?var2  <http://www.wikidata.org/prop/direct/P3430>  "w6qc1cnk".
+ OPTIONAL {
+  ?var2  <http://www.wikidata.org/prop/direct/P18>  ?var1 .
+ }
+}

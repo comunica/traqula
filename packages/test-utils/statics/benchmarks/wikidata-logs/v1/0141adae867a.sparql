@@ -1,0 +1,17 @@
+SELECT DISTINCT ?var1 
+WHERE {
+ {
+   ?var1  <http://www.w3.org/2000/01/rdf-schema#label>  "Will Smith"@en .
+ }
+  UNION
+ {
+   ?var1  <http://www.w3.org/2004/02/skos/core#altLabel>  "Will Smith"@en .
+ }
+ {
+   ?var1  <http://www.wikidata.org/prop/direct/P106>  <http://www.wikidata.org/entity/Q10798782> .
+ }
+  UNION
+ {
+   ?var1  <http://www.wikidata.org/prop/direct/P106>  <http://www.wikidata.org/entity/Q10798782> .
+ }
+}

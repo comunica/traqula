@@ -1,0 +1,18 @@
+SELECT ?var1  ?var2  ?var3  ?var4  ?var5 
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q6256> .
+  ?var1  <http://www.wikidata.org/prop/direct/P36>  ?var6 .
+  ?var1  <http://www.wikidata.org/prop/direct/P571>  ?var4 .
+  ?var1  <http://www.wikidata.org/prop/direct/P85>  ?var5 .
+ OPTIONAL {
+  ?var1  <http://www.w3.org/2000/01/rdf-schema#label>  ?var2 .
+ FILTER (  ( (  LANG (  ?var2  )  =  "en" ) ) 
+) .
+ }
+ OPTIONAL {
+  ?var6  <http://www.w3.org/2000/01/rdf-schema#label>  ?var3 .
+ FILTER (  ( (  LANG (  ?var3  )  =  "en" ) ) 
+) .
+ }
+}
+LIMIT 20

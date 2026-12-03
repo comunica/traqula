@@ -1,0 +1,24 @@
+SELECT *
+WHERE {
+  ?var1  <http://www.w3.org/2000/01/rdf-schema#label>  "B P Stark"@en .
+  ?var2  <http://schema.org/about>  ?var1 .
+  ?var2  <http://schema.org/isPartOf>  <https://species.wikimedia.org/> .
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P213>  ?var3 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P214>  ?var4 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P18>  ?var5 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P496>  ?var6 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P586>  ?var7 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P2006>  ?var8 .
+ }
+}

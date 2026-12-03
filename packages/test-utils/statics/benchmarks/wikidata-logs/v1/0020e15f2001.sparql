@@ -1,0 +1,26 @@
+SELECT ?var1Label  ?var2  ?var3  ?var4Label  ?var5Label  ?var6Label  ?var7Label  ?var8  ?var9  ?var10 
+WHERE {
+  BIND (  MONTH (  NOW (  )  )  AS  ?var11 ).
+  BIND (  DAY (  NOW (  )  )  AS  ?var12 ).
+  ?var1  <http://www.wikidata.org/prop/direct/P569>  ?var2 .
+  ?var1  <http://www.wikidata.org/prop/direct/P106>  ?var4 .
+  ?var1  <http://www.wikidata.org/prop/direct/P800>  ?var5 .
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P570>  ?var3 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/p39>  ?var7 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P18>  ?var8 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P1442>  ?var9 .
+ }
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "fr,en".
+  }
+ FILTER (  ( (  MONTH (  ?var2  )  =  ?var11  ) && (  DAY (  ?var2  )  =  ?var12  ) ) 
+) .
+}
+ORDER BY ASC( DAY (  ?var2  ) )

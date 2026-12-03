@@ -1,0 +1,22 @@
+SELECT DISTINCT ?var1  ?var1Label  ?var2  ?var3  ?var4  ?var5 
+WHERE {
+ {
+   ?var1 ( <http://www.wikidata.org/prop/direct/P31> / <http://www.wikidata.org/prop/direct/P279> *) <http://www.wikidata.org/entity/Q16970> .
+ }
+  UNION
+ {
+   ?var1 ( <http://www.wikidata.org/prop/direct/P31> / <http://www.wikidata.org/prop/direct/P279> *) <http://www.wikidata.org/entity/Q44613> .
+ }
+  ?var1  <http://www.wikidata.org/prop/direct/P571>  ?var2 .
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P625>  ?var3 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P18>  ?var4 .
+ }
+ FILTER (  ( (  ?var2  >  "0400-01-01T00:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>  ) && (  ?var2  <  "1501-01-01T00:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>  ) ) 
+) .
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "en".
+  }
+}

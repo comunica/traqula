@@ -1,0 +1,8 @@
+SELECT *
+WHERE {
+  ?var1  <http://www.w3.org/2000/01/rdf-schema#label>  "Harry Shum"@en .
+  ?var1  <http://www.wikidata.org/prop/direct/P106>  ?var2 .
+  ?var2  <http://www.w3.org/2000/01/rdf-schema#label>  ?var3 .
+ FILTER (  ( (  LANG (  ?var3  )  =  "en" ) ) 
+) .
+}

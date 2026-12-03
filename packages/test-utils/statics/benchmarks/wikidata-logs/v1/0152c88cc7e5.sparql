@@ -1,0 +1,8 @@
+SELECT ?var1  ?var2 
+WHERE {
+  ?var1 ( <http://www.wikidata.org/prop/direct/P31> / <http://www.wikidata.org/prop/direct/P279> *) <http://www.wikidata.org/entity/Q15416> .
+  ?var1  <http://www.wikidata.org/prop/direct/P138>  ?var2 .
+ FILTER (  ( (  ?var2  =  "wd:Q751417" ) ) 
+) .
+}
+LIMIT 10

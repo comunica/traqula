@@ -1,0 +1,27 @@
+SELECT DISTINCT ?var1 
+WHERE {
+  ?var1 ( <http://www.wikidata.org/prop/direct/P31> / <http://www.wikidata.org/prop/direct/P279> *) <http://www.wikidata.org/entity/Q2001305> .
+ {
+   ?var1  <http://www.w3.org/2000/01/rdf-schema#label>  "BBC HD"@en .
+ }
+  UNION
+ {
+   ?var1  <http://www.w3.org/2004/02/skos/core#altLabel>  "BBC HD"@en .
+ }
+  UNION
+ {
+   ?var1  <http://www.w3.org/2000/01/rdf-schema#label>  "BBC HD"@fr .
+ }
+  UNION
+ {
+   ?var1  <http://www.w3.org/2004/02/skos/core#altLabel>  "BBC HD"@fr .
+ }
+  UNION
+ {
+   ?var1  <http://www.w3.org/2000/01/rdf-schema#label>  "BBC HD"@es .
+ }
+  UNION
+ {
+   ?var1  <http://www.w3.org/2004/02/skos/core#altLabel>  "BBC HD"@es .
+ }
+}

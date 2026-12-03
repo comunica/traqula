@@ -1,0 +1,7 @@
+SELECT *
+WHERE {
+  <http://www.wikidata.org/entity/Q37447>  <http://www.w3.org/2000/01/rdf-schema#label>  ?var1 .
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "en".
+  }
+}

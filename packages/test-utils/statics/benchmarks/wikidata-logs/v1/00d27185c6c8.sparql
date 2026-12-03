@@ -1,0 +1,4 @@
+SELECT DISTINCT ?var1 
+WHERE {
+  ?var2  <http://www.wikidata.org/prop/P1087>  [  <http://www.wikidata.org/prop/statement/value/P1087>  [  <http://wikiba.se/ontology#quantityUnit>  ?var1  ]  ] .
+}

@@ -1,0 +1,26 @@
+SELECT ?var1 ( COUNT ( DISTINCT  LANG (  ?var2  )  ) AS  ?var3  )(  MAX ( ?var4  ) AS  ?var4  )(  MAX ( ?var5  ) AS  ?var5  )(  MAX ( ?var6  ) AS  ?var6  )(  MAX ( ?var7  ) AS  ?var7  )(  MAX ( ?var8  ) AS  ?var8  )(  MAX ( ?var9  ) AS  ?var9  )(  SAMPLE ( ?var10  ) AS  ?var10  )(  SAMPLE ( ?var11  ) AS  ?var11  )(  SAMPLE ( ?var12  ) AS  ?var12  )
+WHERE {
+  BIND (  IF ( (  LANG (  ?var2  )  =  "es" ), ?var2 , "" )  AS  ?var4 ).
+  BIND (  IF ( (  LANG (  ?var2  )  =  "en" ), ?var2 , "" )  AS  ?var5 ).
+  BIND (  IF ( (  LANG (  ?var2  )  =  "fr" ), ?var2 , "" )  AS  ?var6 ).
+  BIND (  IF ( (  LANG (  ?var2  )  =  "it" ), ?var2 , "" )  AS  ?var7 ).
+  BIND (  IF ( (  LANG (  ?var2  )  =  "de" ), ?var2 , "" )  AS  ?var8 ).
+  ?var1 ( <http://www.wikidata.org/prop/direct/P31> */ <http://www.wikidata.org/prop/direct/P279> *) <http://www.wikidata.org/entity/Q2095> .
+  ?var1  <http://www.w3.org/2000/01/rdf-schema#label>  ?var2 .
+ FILTER (  ( (  CONCAT (  ?var4 , ?var5 , ?var6 , ?var7 , ?var8  )  !=  "" ) ) 
+) .
+ OPTIONAL {
+  ?var1  <http://schema.org/description>  ?var13 .
+  ?var1  <http://www.wikidata.org/prop/direct/P18>  ?var12 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P225>  ?var10 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P2521>  ?var11 .
+ }
+  BIND (  IF ( (  LANG (  ?var13  )  =  "es" ), ?var13 , "" )  AS  ?var9 ).
+}
+GROUP BY  ?var1 
+ORDER BY  DESC( ?var3 )
+LIMIT 5000

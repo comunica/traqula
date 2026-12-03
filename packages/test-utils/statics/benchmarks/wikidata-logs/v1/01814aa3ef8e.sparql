@@ -1,0 +1,11 @@
+SELECT ?var1 (  YEAR (  ?var2  )  AS  ?var3  ) ?var4  ?var5  ?var6  ?var2  ?var7  ?var8  ?var9  ?var10  ?var10Label  ?var9Label 
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q5398426> .
+  ?var1  <http://www.wikidata.org/prop/direct/P345>  ?var5 .
+  ?var1  <http://www.w3.org/2000/01/rdf-schema#label>  ?var4 .
+ FILTER (  (  CONTAINS (  LCASE (  ?var4  ) , "is the new" )  ) 
+) .
+}
+ORDER BY ASC( ?var5 )
+OFFSET 0
+LIMIT 250

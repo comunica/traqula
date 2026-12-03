@@ -1,0 +1,12 @@
+SELECT ?var1  ?var1Label 
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/P39>  ?var2 .
+  ?var2  <http://www.wikidata.org/prop/statement/P39>  <http://www.wikidata.org/entity/Q3044918> ;
+ <http://www.wikidata.org/prop/qualifier/P580>  ?var3 .
+ FILTER (  ( (  YEAR (  ?var3  )  = "2012"^^<http://www.w3.org/2001/XMLSchema#integer>  ) ) 
+) .
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "en".
+  }
+}
+ORDER BY ASC( ?var1Label )

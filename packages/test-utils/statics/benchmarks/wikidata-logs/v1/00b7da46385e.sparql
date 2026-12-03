@@ -1,0 +1,5 @@
+SELECT ?var1 
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/direct/P460>  <http://it.dbpedia.org/resource/Museo_archeologico_nazionale_di_Cosa> ;
+( <http://www.wikidata.org/prop/direct/P31> / <http://www.wikidata.org/prop/direct/P279> *) <http://www.wikidata.org/entity/Q33506> .
+}

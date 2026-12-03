@@ -1,0 +1,11 @@
+PREFIX up: <http://purl.uniprot.org/core/>
+PREFIX uniref: <http://purl.uniprot.org/uniref/>
+
+SELECT ?cluster (COUNT(?member) AS ?memberCount) (SAMPLE(?rawCommonTaxonName) AS ?commonTaxonName)
+WHERE {
+  BIND(uniref:UniRef100_P04637 AS ?cluster)
+  ?cluster up:member ?member ;
+    up:commonTaxon ?commonTaxon .
+  ?commonTaxon up:scientificName ?rawCommonTaxonName .
+}
+GROUP BY ?cluster

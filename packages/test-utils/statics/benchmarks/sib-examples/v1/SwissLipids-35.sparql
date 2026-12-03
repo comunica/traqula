@@ -1,0 +1,16 @@
+PREFIX CHEBI: <http://purl.obolibrary.org/obo/CHEBI_>
+PREFIX SWISSLIPID: <https://swisslipids.org/rdf/SLM_>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+
+SELECT 
+?swisslipid 
+WHERE {
+  VALUES (?chebi) {
+    (CHEBI:7896) #hexadecanoate
+  }
+  ?swisslipidHexadecanoate owl:equivalentClass ?chebi .
+  ?swisslipid SWISSLIPID:hasPart [
+    SWISSLIPID:derivedFrom ?swisslipidHexadecanoate ;
+    SWISSLIPID:position SWISSLIPID:sn1 
+  ]
+}

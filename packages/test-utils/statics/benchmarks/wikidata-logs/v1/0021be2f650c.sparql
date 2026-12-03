@@ -1,0 +1,12 @@
+SELECT(  isIRI (  ?var1  )  AS  ?var2  )(  isIRI (  ?var3  )  AS  ?var4  )
+WHERE {
+ {
+  SELECT ?var5  ?var1  ?var3 
+  WHERE   {
+    ?var5  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q2977> .
+    ?var5  <http://www.wikidata.org/prop/direct/P708>  ?var1 .
+    ?var5  <http://www.wikidata.org/prop/direct/P17>  ?var3 .
+  }
+ }
+}
+LIMIT 1

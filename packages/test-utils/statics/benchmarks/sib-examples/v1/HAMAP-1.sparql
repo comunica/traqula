@@ -1,0 +1,7 @@
+PREFIX sh: <http://www.w3.org/ns/shacl#>
+
+SELECT ?rule
+WHERE
+{
+    ?rule sh:construct ?query  .
+}

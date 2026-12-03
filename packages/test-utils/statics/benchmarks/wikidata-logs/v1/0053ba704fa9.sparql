@@ -1,0 +1,8 @@
+SELECT DISTINCT ?var1Label 
+WHERE {
+  <http://www.wikidata.org/entity/Q25188>  <http://www.wikidata.org/prop/P161>  [  <http://www.wikidata.org/prop/statement/P161>  ?var1  ] .
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "en,en".
+  }
+}
+LIMIT 10

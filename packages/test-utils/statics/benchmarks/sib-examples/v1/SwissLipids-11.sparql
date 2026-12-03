@@ -1,0 +1,13 @@
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX oboInOwl: <http://www.geneontology.org/formats/oboInOwl#>
+
+# Example 11
+prefix HMDB:<http://identifiers.org/hmdb/>
+SELECT ?hmdb ?slm ?slmName 
+WHERE {
+  VALUES ?hmdb {HMDB:HMDB00269 HMDB:HMDB00032 HMDB:HMDB01383}
+  ?slm rdfs:label ?slmName . 
+  # Corresponding SwissLipids entries
+  ?slm oboInOwl:hasDbXref ?hmdb .
+}
+ORDER BY ?hmdb

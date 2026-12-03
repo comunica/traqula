@@ -1,0 +1,69 @@
+SELECT ?var1  ?var1Label  ?var2  ?var3  ?var4  ?var5  ?var6  ?var7  ?var8  ?var9  ?var10  ?var11  ?var12  ?var13  ?var14  ?var15  ?var16  ?var17  ?var18  ?var19  ?var19Label  ?var20  ?var20Label 
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q5> .
+  ?var1  <http://www.wikidata.org/prop/P39>  ?var21 .
+ {
+   ?var21  <http://www.wikidata.org/prop/statement/P39>  <http://www.wikidata.org/entity/Q707631> .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P21>  ?var2 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P569>  ?var3 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P570>  ?var4 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P19>  ?var5 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P20>  ?var6 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P509>  ?var7 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P119>  ?var8 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P22>  ?var9 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P25>  ?var10 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P26>  ?var11 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P40>  ?var12 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P3373>  ?var13 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P102>  ?var14 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P69>  ?var15 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P140>  ?var16 .
+ }
+ OPTIONAL {
+  ?var21  <http://www.wikidata.org/prop/qualifier/P580>  ?var17 .
+ }
+ OPTIONAL {
+  ?var21  <http://www.wikidata.org/prop/qualifier/P582>  ?var18 .
+ }
+ OPTIONAL {
+  ?var21  <http://www.wikidata.org/prop/qualifier/P1365>  ?var19 .
+ }
+ OPTIONAL {
+  ?var21  <http://www.wikidata.org/prop/qualifier/P1366>  ?var20 .
+ }
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "en".
+  }
+}
+ORDER BY ASC( ?var17 )

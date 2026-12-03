@@ -1,0 +1,10 @@
+PREFIX snvoc: <http://www.ldbc.eu/ldbc_socialnet/1.0/vocabulary/>
+PREFIX sn: <http://www.ldbc.eu/ldbc_socialnet/1.0/data/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+
+INSERT DATA {
+    sn:forum00000004398046511333 snvoc:hasMember _:hasMember .
+    _:hasMember snvoc:hasPerson sn:pers00000004398046511333 ;
+    snvoc:joinDate "2010-06-01T00:00:00.000+00:00"^^xsd:dateTime .
+}

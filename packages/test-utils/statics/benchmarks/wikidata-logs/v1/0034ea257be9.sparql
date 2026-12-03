@@ -1,0 +1,16 @@
+SELECT ?var1Label ( COUNT ( ?var2  ) AS  ?var3  )(  GROUP_CONCAT (  ?var2 ; SEPARATOR =  ", " )  AS  ?var4  )
+WHERE {
+ {
+  SELECT ?var1  ?var1Label  ?var2  ?var2Label 
+  WHERE   {
+    ?var2  <http://www.wikidata.org/prop/direct/P138>  ?var1 .
+    ?var1  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q5> .
+  }
+ }
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "en,de,nl,fr,es,pl,ru,bg".
+  }
+}
+GROUP BY  ?var1  ?var1Label 
+ORDER BY  DESC( ?var3 )
+LIMIT 100

@@ -1,0 +1,23 @@
+SELECT ?var1  ?var2Label  ?var3  ?var4  ?var5Label 
+WHERE {
+  <http://www.wikidata.org/entity/Q30501545>  <http://www.wikidata.org/prop/P69>  ?var6 .
+  ?var6  <http://www.wikidata.org/prop/statement/P69>  ?var1 .
+  ?var1  <http://www.w3.org/2000/01/rdf-schema#label>  ?var2Label .
+ FILTER (  ( (  LANG (  ?var2Label  )  =  "en" ) ) 
+) .
+ OPTIONAL {
+  ?var6  <http://www.wikidata.org/prop/qualifier/P580>  ?var3 .
+ }
+ OPTIONAL {
+  ?var6  <http://www.wikidata.org/prop/qualifier/P582>  ?var4 .
+ }
+ OPTIONAL {
+  ?var6  <http://www.wikidata.org/prop/qualifier/P512>  ?var7 .
+  ?var7  <http://www.w3.org/2000/01/rdf-schema#label>  ?var5Label .
+ FILTER (  ( (  LANG (  ?var5Label  )  =  "en" ) ) 
+) .
+ }
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "en,fr,de,ru,es,zh,jp".
+  }
+}

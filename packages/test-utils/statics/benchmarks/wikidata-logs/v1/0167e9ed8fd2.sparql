@@ -1,0 +1,11 @@
+SELECT DISTINCT ?var1  ?var1Label  ?var2  ?var3 
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q811534> .
+  ?var1  <http://www.wikidata.org/prop/direct/P17>  <http://www.wikidata.org/entity/Q213> .
+  ?var1  <http://www.wikidata.org/prop/direct/P677>  ?var4 .
+ FILTER (  (  REGEX (  ?var4 , "101109" )  ) 
+) .
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "cs".
+  }
+}

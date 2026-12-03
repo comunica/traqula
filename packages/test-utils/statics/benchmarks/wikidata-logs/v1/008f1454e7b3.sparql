@@ -1,0 +1,17 @@
+SELECT ?var1 ( COUNT ( ?var1  ) AS  ?var2  )
+WHERE {
+  ?var3  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q5> .
+  ?var3  <http://www.wikidata.org/prop/direct/P69>  ?var4 .
+  ?var4  <http://www.wikidata.org/prop/direct/P17>  <http://www.wikidata.org/entity/Q298> .
+  ?var4  <http://www.w3.org/2000/01/rdf-schema#label>  ?var5 .
+  ?var3  <http://www.w3.org/2000/01/rdf-schema#label>  ?var6 .
+  ?var3  <http://www.wikidata.org/prop/direct/P1196>  ?var7 .
+  ?var7  <http://www.w3.org/2000/01/rdf-schema#label>  ?var1 .
+ FILTER (  ( (  LANG (  ?var6  )  =  "es" ) ) 
+) .
+ FILTER (  ( (  LANG (  ?var5  )  =  "es" ) ) 
+) .
+ FILTER (  ( (  LANG (  ?var1  )  =  "es" ) ) 
+) .
+}
+GROUP BY  ?var1 

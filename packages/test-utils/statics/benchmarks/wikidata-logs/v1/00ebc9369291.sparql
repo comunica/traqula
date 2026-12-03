@@ -1,0 +1,6 @@
+SELECT *
+WHERE {
+  <http://rdf.freebase.com/ns/m.014zcr>  ?var1  ?var2 .
+  ?var2  <http://rdf.freebase.com/ns/type.object.name>  ?var3 .
+}
+LIMIT 2000

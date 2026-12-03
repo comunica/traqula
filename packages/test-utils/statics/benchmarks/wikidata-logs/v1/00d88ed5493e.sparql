@@ -1,0 +1,13 @@
+SELECT ?var1 (  MIN ( ?var2  ) AS  ?var3  )(  SAMPLE ( ?var4  ) AS  ?var5  )
+WHERE {
+  ?var1 ( <http://www.wikidata.org/prop/direct/P31> / <http://www.wikidata.org/prop/direct/P279> *) <http://www.wikidata.org/entity/Q515> .
+  ?var1  <http://www.wikidata.org/prop/direct/P17>  <http://www.wikidata.org/entity/Q145> .
+  ?var1  <http://www.wikidata.org/prop/P1082>  ?var6 .
+  ?var6  <http://www.wikidata.org/prop/statement/value/P1082>  ?var7 ;
+ <http://www.wikidata.org/prop/qualifier/P585>  ?var2 .
+  ?var7  <http://wikiba.se/ontology#quantityAmount>  ?var8 .
+  ?var6  <http://www.wikidata.org/prop/qualifier/P459>  [  <http://www.wikidata.org/prop/P854>  ?var4  ] .
+ FILTER (  ( (  ?var8  > "1000000"^^<http://www.w3.org/2001/XMLSchema#integer>  ) ) 
+) .
+}
+GROUP BY  ?var1 

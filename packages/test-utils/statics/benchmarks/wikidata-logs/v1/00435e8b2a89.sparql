@@ -1,0 +1,9 @@
+SELECT DISTINCT ?var1 
+WHERE {
+  ?var2  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q811534> .
+  ?var2  <http://www.wikidata.org/prop/direct/P17>  <http://www.wikidata.org/entity/Q213> .
+  ?var2  <http://www.wikidata.org/prop/direct/P677>  ?var3 .
+  ?var2 ( <http://www.wikidata.org/prop/P31> / <http://www.wikidata.org/prop/qualifier/P580> ) ?var1 .
+ FILTER (  ( (  DAY (  ?var1  )  = "1"^^<http://www.w3.org/2001/XMLSchema#integer>  ) && (  MONTH (  ?var1  )  = "1"^^<http://www.w3.org/2001/XMLSchema#integer>  ) && (  YEAR (  ?var1  )  = "2014"^^<http://www.w3.org/2001/XMLSchema#integer>  ) ) 
+) .
+}

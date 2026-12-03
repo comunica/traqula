@@ -1,0 +1,25 @@
+SELECT ?var1  ?var2  ?var3  ?var4  ?var5  ?var6  ?var7  ?var8  ?var9 
+WHERE {
+  ?var10  <http://www.wikidata.org/prop/direct/P279>  <http://www.wikidata.org/entity/Q7187> ;
+ <http://www.wikidata.org/prop/direct/P703>  ?var11 ;
+ <http://www.wikidata.org/prop/direct/P351>  ?var3 ;
+ <http://www.wikidata.org/prop/direct/P351>  ?var6 ;
+ <http://www.wikidata.org/prop/direct/P2393>  ?var7 ;
+ <http://www.w3.org/2000/01/rdf-schema#label>  ?var8 ;
+ <http://www.wikidata.org/prop/direct/P644>  ?var1 ;
+ <http://www.wikidata.org/prop/direct/P645>  ?var2 ;
+ <http://www.wikidata.org/prop/direct/P2548>  ?var12 ;
+ <http://www.wikidata.org/prop/P644>  ?var13 .
+ OPTIONAL {
+  ?var13  <http://www.wikidata.org/prop/qualifier/P2249>  ?var9 .
+ FILTER (  ( (  LANG (  ?var8  )  =  "en" ) ) 
+) .
+ }
+  BIND (  IF ( (  ?var12  =  <http://www.wikidata.org/entity/Q22809680>  ), "1", "-1" )  AS  ?var4 ).
+  BIND (  STR (  ?var10  )  AS  ?var5 ).
+ FILTER (  ( (  ?var9  =  "string1" ) ) 
+) .
+  ?var11  <http://www.wikidata.org/prop/direct/P685>  "85962".
+ FILTER (  ( !((  <http://www.w3.org/2001/XMLSchema#integer>  ( ?var1 )  > "700000"^^<http://www.w3.org/2001/XMLSchema#integer>  ) || (  <http://www.w3.org/2001/XMLSchema#integer>  ( ?var2 )  < "600000"^^<http://www.w3.org/2001/XMLSchema#integer>  )) ) 
+) .
+}

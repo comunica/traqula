@@ -1,0 +1,10 @@
+PREFIX SWISSLIPID: <https://swisslipids.org/rdf/SLM_>
+PREFIX oboInOwl: <http://www.geneontology.org/formats/oboInOwl#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?lipid ?label ?xref
+WHERE {
+  VALUES ?lipid { SWISSLIPID:000000035 }
+  ?lipid rdfs:label ?label ;
+    oboInOwl:hasDbXref ?xref .
+}

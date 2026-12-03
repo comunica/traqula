@@ -1,0 +1,9 @@
+SELECT *
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q5> .
+  ?var1  <http://www.wikidata.org/prop/direct/P69>  ?var2 .
+  ?var2  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q3918> .
+  ?var2  <http://www.w3.org/2000/01/rdf-schema#label>  ?var3 .
+  ?var2  <http://www.wikidata.org/prop/direct/P17>  <http://www.wikidata.org/entity/Q298> .
+}
+LIMIT 10

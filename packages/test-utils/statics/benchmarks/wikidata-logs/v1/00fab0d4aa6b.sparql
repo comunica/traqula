@@ -1,0 +1,12 @@
+SELECT DISTINCT ?var1Label  ?var2  ?var3Label  ?var4 
+WHERE {
+  <http://www.wikidata.org/entity/Q9197118>  ?var1  ?var2 .
+  ?var5  <http://wikiba.se/ontology#directClaim>  ?var1 .
+  ?var5  <http://www.w3.org/2000/01/rdf-schema#label>  ?var1Label .
+ FILTER (  ( (  LANG (  ?var1Label  )  =  "en" ) ) 
+) .
+  ?var5  ?var3  ?var4 .
+  ?var3 (^ <http://wikiba.se/ontology#directClaim> / <http://www.w3.org/2000/01/rdf-schema#label> ) ?var3Label .
+ FILTER (  (  REGEX (  STR (  ?var3Label  ) , "string1" )  ) 
+) .
+}

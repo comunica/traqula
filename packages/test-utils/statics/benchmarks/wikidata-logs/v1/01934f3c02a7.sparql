@@ -1,0 +1,6 @@
+SELECT *
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/direct/P2093>  ?var2 .
+ FILTER (  (  REGEX (  ?var2 , "Smith$" )  ) 
+) .
+}

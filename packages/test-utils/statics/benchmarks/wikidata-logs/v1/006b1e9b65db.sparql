@@ -1,0 +1,12 @@
+SELECT ?var1 (  SAMPLE ( ?var2  ) AS  ?var2  )( COUNT ( ?var3  ) AS  ?var4  )(  GROUP_CONCAT (  ?var5 ; SEPARATOR =  ", " )  AS  ?var5  )
+WHERE {
+  <http://www.wikidata.org/entity/Q2169202>  ?var1  ?var3 .
+  ?var3  <http://www.w3.org/2000/01/rdf-schema#label>  ?var5 .
+ FILTER (  ( (  LANG (  ?var5  )  =  "en" ) ) 
+) .
+  ?var6  <http://wikiba.se/ontology#directClaim>  ?var1 .
+  ?var6  <http://www.w3.org/2000/01/rdf-schema#label>  ?var2 .
+ FILTER (  ( (  LANG (  ?var2  )  =  "en" ) ) 
+) .
+}
+GROUP BY  ?var1 

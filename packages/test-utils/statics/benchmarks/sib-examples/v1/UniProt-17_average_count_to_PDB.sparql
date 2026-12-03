@@ -1,0 +1,15 @@
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX up: <http://purl.uniprot.org/core/>
+
+SELECT (AVG(?linksToPdbPerEntry) AS ?avgLinksToPdbPerEntry)
+WHERE
+{
+	SELECT ?protein (COUNT(DISTINCT ?db) AS ?linksToPdbPerEntry)
+	WHERE
+	{
+		?protein a up:Protein .
+		?protein rdfs:seeAlso ?db .
+		?db up:database <http://purl.uniprot.org/database/PDB> .
+	}
+	GROUP BY ?protein ORDER BY DESC(?linksToPdbPerEntry)
+}

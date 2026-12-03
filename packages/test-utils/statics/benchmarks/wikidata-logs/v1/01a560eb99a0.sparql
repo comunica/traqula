@@ -1,0 +1,26 @@
+SELECT ?var1Label  ?var2 ( COUNT ( ?var3  ) AS  ?var4  )
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/direct/P106>  <http://www.wikidata.org/entity/Q33999> .
+  ?var1  <http://www.wikidata.org/prop/direct/P27>  <http://www.wikidata.org/entity/Q30> .
+  ?var1  <http://www.wikidata.org/prop/direct/P21>  <http://www.wikidata.org/entity/Q6581072> .
+  ?var1  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q5> .
+  ?var1  <http://www.wikidata.org/prop/direct/P18>  ?var5 .
+  ?var1  <http://www.wikidata.org/prop/P166>  ?var3 .
+  ?var3  <http://www.wikidata.org/prop/statement/P166>  ?var6 .
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P569>  ?var7 .
+ }
+ OPTIONAL {
+  ?var1  <http://wikiba.se/ontology#sitelinks>  ?var8 .
+ }
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "en".
+  }
+ FILTER (  ( (  <http://www.w3.org/2001/XMLSchema#dateTime>  ( ?var7 )  >  "1990-01-01T00:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>  ) ) 
+) .
+ FILTER (  ( (  <http://www.w3.org/2001/XMLSchema#dateTime>  ( ?var7 )  <  "2000-01-01T00:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>  ) ) 
+) .
+}
+GROUP BY  ?var1  ?var1Label  ?var2 
+ HAVING  ( ( COUNT ( ?var3  ) > "1"^^<http://www.w3.org/2001/XMLSchema#integer>  ) ) 
+ ORDER BY ASC( ?var1Label )

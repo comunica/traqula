@@ -1,0 +1,7 @@
+SELECT *
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/direct/P17>  <http://www.wikidata.org/entity/Q35> .
+  ?var1  <http://www.wikidata.org/prop/P625>  ?var2 .
+  ?var2  ?var3  ?var4 .
+}
+LIMIT 50

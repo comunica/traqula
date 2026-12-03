@@ -1,0 +1,15 @@
+SELECT ?var1 ( COUNT ( ?var2  ) AS  ?var3  )
+WHERE {
+ {
+  SELECT ?var2 ( COUNT ( ?var4  ) AS  ?var1  )
+  WHERE   {
+    ?var2  <http://www.wikidata.org/prop/direct/P1433>  <http://www.wikidata.org/entity/Q28941802> .
+   OPTIONAL {
+    ?var4  <http://www.wikidata.org/prop/direct/P2860>  ?var2 .
+   }
+  }
+  GROUP BY  ?var2 
+ }
+}
+GROUP BY  ?var1 
+ORDER BY  DESC( ?var1 )

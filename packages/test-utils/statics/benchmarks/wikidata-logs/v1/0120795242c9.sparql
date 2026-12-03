@@ -1,0 +1,18 @@
+SELECT ?var1  ?var2  ?var3  ?var4 
+WHERE {
+  ?var4  <http://www.wikidata.org/prop/direct/P352>  ?var3 ;
+ <http://www.wikidata.org/prop/direct/P129>  ?var2 ;
+ <http://www.wikidata.org/prop/direct/P2888>  <http://purl.uniprot.org/uniprot/P12235> ;
+ <http://www.wikidata.org/prop/direct/P703>  <http://www.wikidata.org/entity/Q15978631> ;
+ <http://www.wikidata.org/prop/P129>  ?var5 .
+  ?var5  <http://www.wikidata.org/prop/statement/P129>  ?var2 ;
+ <http://www.wikidata.org/prop/qualifier/P366>  ?var6 .
+  ?var6  <http://www.w3.org/2000/01/rdf-schema#label>  ?var6Label .
+  ?var2  <http://www.wikidata.org/prop/direct/P31>  ?var1 .
+ FILTER (  ( !( isLITERAL (  <http://purl.uniprot.org/uniprot/P12235>  ) ) ) 
+) .
+ FILTER (  ( (  ?var6  =  <http://www.wikidata.org/entity/Q427492>  ) ) 
+) .
+ FILTER (  ( (  "en" =  LANG (  ?var6Label  )  ) ) 
+) .
+}

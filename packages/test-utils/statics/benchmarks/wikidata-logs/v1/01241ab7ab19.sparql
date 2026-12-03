@@ -1,0 +1,33 @@
+SELECT DISTINCT ?var1 
+WHERE {
+ {
+   ?var2  <http://www.wikidata.org/prop/direct/P463>  <http://www.wikidata.org/entity/Q38104> .
+   ?var2  <http://www.wikidata.org/prop/direct/P1006>  ?var1 .
+ }
+  UNION
+ {
+   ?var2  <http://www.wikidata.org/prop/direct/P39>  <http://www.wikidata.org/entity/Q38104> .
+   ?var2  <http://www.wikidata.org/prop/direct/P1006>  ?var1 .
+ }
+  UNION
+ {
+   ?var2  <http://www.wikidata.org/prop/direct/P166>  <http://www.wikidata.org/entity/Q38104> .
+   ?var2  <http://www.wikidata.org/prop/direct/P1006>  ?var1 .
+ }
+  UNION
+ {
+   ?var2  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q38104> .
+   ?var2  <http://www.wikidata.org/prop/direct/P1006>  ?var1 .
+ }
+  UNION
+ {
+   ?var2  <http://www.wikidata.org/prop/direct/P102>  <http://www.wikidata.org/entity/Q38104> .
+   ?var2  <http://www.wikidata.org/prop/direct/P1006>  ?var1 .
+ }
+  UNION
+ {
+   ?var2  <http://www.wikidata.org/prop/direct/P106>  <http://www.wikidata.org/entity/Q38104> .
+   ?var2  <http://www.wikidata.org/prop/direct/P1006>  ?var1 .
+ }
+}
+LIMIT 1000

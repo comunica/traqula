@@ -1,0 +1,23 @@
+PREFIX sn: <http://www.ldbc.eu/ldbc_socialnet/1.0/data/>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX snvoc: <http://www.ldbc.eu/ldbc_socialnet/1.0/vocabulary/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX dbpedia-owl: <http://dbpedia.org/ontology/>
+
+INSERT DATA {
+    sn:pers00000004398046511333 rdf:type snvoc:Person ;
+    snvoc:id "00000004398046511333"^^xsd:long ;
+    snvoc:firstName "Jose" ;
+    snvoc:lastName "Garcia" ;
+    snvoc:gender "male" ;
+    snvoc:birthday "1989-01-01"^^xsd:date ;
+    snvoc:creationDate "2010-06-01T00:00:00.000+00:00"^^xsd:dateTime ;
+    snvoc:locationIP "1.2.3.4" ;
+    snvoc:browserUsed "Firefox" .
+};
+INSERT{
+     sn:pers00000004398046511333 snvoc:isLocatedIn ?countryIri .
+} WHERE {
+    ?countryIri rdf:type dbpedia-owl:City ;
+    			snvoc:id "00000004398046511333"^^xsd:int .
+};

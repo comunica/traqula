@@ -1,0 +1,24 @@
+SELECT DISTINCT ?var1  ?var1Label  ?var2Label  ?var3  ?var4  ?var5  ?var6  ?var7 
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/P31>  [  <http://www.wikidata.org/prop/statement/P31>  <http://www.wikidata.org/entity/Q15620943> ;
+ <http://www.wikidata.org/prop/qualifier/P1545>  ?var3  ] .
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P131>  ?var2 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P580>  ?var4 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P582>  ?var5 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P571>  ?var6 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P576>  ?var7 .
+ }
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "fr".
+  }
+}
+ORDER BY ASC( ?var2Label )ASC( ?var3 )ASC( ?var1Label )

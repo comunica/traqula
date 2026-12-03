@@ -1,0 +1,15 @@
+SELECT ?var1  ?var1Label (  SAMPLE ( ?var2  ) AS  ?var2  ) ?var3 
+WHERE {
+ SERVICE  <http://wikiba.se/ontology#box>   {
+    ?var1  <http://www.wikidata.org/prop/direct/P625>  ?var2 .
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#cornerWest>  "POINT(12 54)"^^<http://www.opengis.net/ont/geosparql#wktLiteral> .
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#cornerEast>  "POINT(12 54)"^^<http://www.opengis.net/ont/geosparql#wktLiteral> .
+  }
+  ?var3  <http://schema.org/about>  ?var1 .
+  ?var3  <http://schema.org/inLanguage>  "en".
+  ?var3  <http://schema.org/isPartOf>  <https://en.wikipedia.org/> .
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "en".
+  }
+}
+GROUP BY  ?var1  ?var1Label  ?var3 

@@ -1,0 +1,12 @@
+SELECT ?var1 (  SAMPLE ( ?var1Label  ) AS  ?var2  )(  SAMPLE ( ?var3  ) AS  ?var4  )(  GROUP_CONCAT (  ?var5 ; SEPARATOR =  "^^" )  AS  ?var6  )
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q11344> .
+  ?var1  <http://www.wikidata.org/prop/direct/P1086>  ?var3 .
+  ?var1  <http://www.wikidata.org/prop/direct/P2152>  ?var5 .
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "en".
+    ?var1  <http://www.w3.org/2000/01/rdf-schema#label>  ?var1Label .
+  }
+}
+GROUP BY  ?var1 
+ORDER BY ASC( ?var4 )

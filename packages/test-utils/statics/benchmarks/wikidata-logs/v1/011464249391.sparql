@@ -1,0 +1,29 @@
+SELECT ?var1  ?var1Label  ?var2Label  ?var3Label  ?var4Label  ?var5 
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/P31>  ?var6 .
+  ?var6 ( <http://www.wikidata.org/prop/statement/P31> / <http://www.wikidata.org/prop/direct/P279> *) <http://www.wikidata.org/entity/Q11410> .
+  MINUS   {
+    ?var6 ( <http://www.wikidata.org/prop/statement/P31> / <http://www.wikidata.org/prop/direct/P279> *) <http://www.wikidata.org/entity/Q7889> .
+  }
+  MINUS   {
+    ?var6 ( <http://www.wikidata.org/prop/statement/P31> / <http://www.wikidata.org/prop/direct/P279> *) <http://www.wikidata.org/entity/Q642946> .
+  }
+  MINUS   {
+    ?var6 ( <http://www.wikidata.org/prop/statement/P31> / <http://www.wikidata.org/prop/direct/P279> *) <http://www.wikidata.org/entity/Q653928> .
+  }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P166>  ?var3 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P178>  ?var2 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P123>  ?var4 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P577>  ?var5 .
+ }
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "en,en".
+  }
+}

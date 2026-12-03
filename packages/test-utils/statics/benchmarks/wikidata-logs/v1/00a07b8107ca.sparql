@@ -1,0 +1,23 @@
+SELECT DISTINCT ?var1  ?var2 (  YEAR (  ?var3  )  AS  ?var4  )(  MONTH (  ?var3  )  AS  ?var5  )(  DAY (  ?var3  )  AS  ?var6  ) ?var7  ?var8  ?var9 
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/direct/P106>  <http://www.wikidata.org/entity/Q10873124> .
+  ?var1  <http://www.wikidata.org/prop/direct/P19>  ?var10 .
+  ?var1  <http://wikiba.se/ontology#sitelinks>  ?var7 .
+  ?var1  <http://www.wikidata.org/prop/direct/P569>  ?var3 .
+  ?var1  <http://www.wikidata.org/prop/direct/Q105955>  ?var9 .
+ OPTIONAL {
+  ?var1  <http://www.w3.org/2000/01/rdf-schema#label>  ?var2 .
+ FILTER (  ( (  LANG (  ?var2  )  =  "en" ) ) 
+) .
+ }
+ OPTIONAL {
+  ?var10  <http://www.w3.org/2000/01/rdf-schema#label>  ?var8 .
+ FILTER (  ( (  LANG (  ?var8  )  =  "en" ) ) 
+) .
+ }
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "fr,en".
+  }
+}
+GROUP BY  ?var1  ?var2  ?var3  ?var7  ?var8  ?var9 
+ORDER BY  DESC( ?var7 )

@@ -1,0 +1,9 @@
+PREFIX SWISSLIPID: <https://swisslipids.org/rdf/SLM_>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?rank ?label ?rankPreference
+WHERE {
+  ?rank SWISSLIPID:rankPreference ?rankPreference ;
+    rdfs:label ?label .
+}
+ORDER BY ?rankPreference

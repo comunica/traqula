@@ -5,13 +5,21 @@ import { readFile } from './fileUtils.js';
 import { getStaticFilePath } from './generators/utils.js';
 
 /**
- * Read the query strings of all positive tests in a suite, for use as benchmark workload.
- * @param type - The test suite to read.
- * @returns The query strings.
+ * The fixed benchmark workloads, as `<name>/<version>` directories in `statics/benchmarks`.
  */
-export async function readPositiveTestQueries(type: 'sparql-1-1' | 'sparql-1-2'): Promise<string[]> {
-  const queryDirectory = join(getStaticFilePath('ast'), 'sparql', type);
-  return Promise.all(readdirSync(queryDirectory).map(file => readFile(join(queryDirectory, file))));
+export const benchmarkWorkloads = <const> [ 'ldbc-snb-interactive/v1', 'sib-examples/v1', 'wikidata-logs/v1' ];
+
+export type BenchmarkWorkload = typeof benchmarkWorkloads[number];
+
+/**
+ * Read the queries of a benchmark workload, which never change so that results stay comparable over time.
+ * @param workload - The workload to read.
+ * @returns The queries, ordered by file name.
+ */
+export async function readBenchmarkWorkload(workload: BenchmarkWorkload): Promise<string[]> {
+  const workloadDirectory = getStaticFilePath('benchmarks', workload);
+  const queryFiles = readdirSync(workloadDirectory).filter(file => file.endsWith('.sparql')).sort();
+  return Promise.all(queryFiles.map(file => readFile(join(workloadDirectory, file))));
 }
 
 /**

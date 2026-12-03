@@ -1,5 +1,5 @@
 import { AstFactory } from '@traqula/rules-sparql-1-2';
-import { processEach, readPositiveTestQueries } from '@traqula/test-utils';
+import { benchmarkWorkloads, processEach, readBenchmarkWorkload } from '@traqula/test-utils';
 import { bench, describe } from 'vitest';
 import { Parser } from '../lib/index.js';
 
@@ -10,13 +10,13 @@ describe('SPARQL 1.2 parser', async() => {
     lexerConfig: { positionTracking: 'full' },
   });
 
-  for (const suite of <const> [ 'sparql-1-1', 'sparql-1-2' ]) {
-    const queries = await readPositiveTestQueries(suite);
+  for (const workload of benchmarkWorkloads) {
+    const queries = await readBenchmarkWorkload(workload);
 
-    bench(`parse ${suite} test queries`, processEach(queries, query => parser.parse(query)));
+    bench(`parse ${workload}`, processEach(queries, query => parser.parse(query)));
 
     bench(
-      `parse ${suite} test queries with source tracking`,
+      `parse ${workload} with source tracking`,
       processEach(queries, query => sourceTrackingParser.parse(query)),
     );
   }

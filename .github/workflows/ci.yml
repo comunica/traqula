@@ -145,16 +145,24 @@ jobs:
       - name: Install dependencies
         run: yarn install --frozen-lockfile --ignore-scripts
         working-directory: head
-      - name: Run benchmarks of the base commit
+      - name: Install dependencies of the base commit
+        id: base
         # The base commit has no results if it predates the regression benchmarks
         if: github.event_name == 'pull_request' && hashFiles('base/engines/*/test/regression.bench.ts') != ''
-        run: |
-          yarn install --frozen-lockfile --ignore-scripts
-          yarn bench:regression --outputJson ../base-benchmarks.json
+        run: yarn install --frozen-lockfile --ignore-scripts
         working-directory: base
       - name: Run benchmarks
-        run: yarn bench:regression --outputJson ../head-benchmarks.json
-        working-directory: head
+        # Alternating rounds, of which the fastest results are kept, reduce the effect of noise on the runner
+        env:
+          RUN_BASE_BENCHMARKS: ${{ steps.base.conclusion == 'success' }}
+        run: |
+          mkdir base-benchmarks head-benchmarks
+          for round in 1 2; do
+            if [ "$RUN_BASE_BENCHMARKS" = true ]; then
+              (cd base && yarn bench:regression --outputJson "../base-benchmarks/$round.json")
+            fi
+            (cd head && yarn bench:regression --outputJson "../head-benchmarks/$round.json")
+          done
       - name: Compare with the base commit
         # Posted by the performance-comment workflow, as pull requests from forks receive a read-only token
         if: github.event_name == 'pull_request'
@@ -163,7 +171,7 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          node head/scripts/bin/benchmark-comparison.ts head-benchmarks.json base-benchmarks.json \
+          node head/scripts/bin/benchmark-comparison.ts head-benchmarks base-benchmarks \
             "$HEAD_SHA" "$BASE_SHA" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
             "https://comunica.github.io/comunica-performance-results/$PERFORMANCE_HISTORY_PATH/" > comparison-comment.md
           echo "$PULL_REQUEST_NUMBER" > comparison-pull-request.txt
@@ -177,7 +185,7 @@ jobs:
             comparison-pull-request.txt
       - name: Convert the results for the history
         if: github.event_name == 'push'
-        run: node head/scripts/bin/benchmark-history.ts head-benchmarks.json > benchmark-history.json
+        run: node head/scripts/bin/benchmark-history.ts head-benchmarks > benchmark-history.json
       - uses: actions/upload-artifact@v7
         if: github.event_name == 'push'
         with:

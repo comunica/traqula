@@ -37,7 +37,7 @@ Both run the [fixed benchmark workloads](packages/test-utils/statics/benchmarks)
 Run all benchmarks with `yarn bench`, or only the regression benchmarks with `yarn bench:regression`.
 To compare with another commit, run `yarn bench:regression --outputJson base.json` there, and `yarn bench:regression --compare base.json` on your changes.
 
-CI comments on each pull request how its regression benchmarks compare to its base commit,
+CI comments on each pull request how its regression benchmarks compare to its base commit, using the fastest of two alternating runs,
 and stores those of the main branch in the [benchmark history](https://comunica.github.io/comunica-performance-results/traqula/main/benchmarks/).
 
 ## Versioning

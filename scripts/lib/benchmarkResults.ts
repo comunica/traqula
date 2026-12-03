@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 /**
  * A benchmark result, named after its describe blocks and benchmark, with its mean duration in milliseconds.
@@ -71,12 +72,22 @@ export function getBenchmarkResults(report: VitestBenchmarkReport): BenchmarkRes
 }
 
 /**
- * Read the results of a `vitest bench --outputJson` report file.
- * @param path - Path of the report file.
- * @returns The results, in report order.
+ * Read the `vitest bench --outputJson` reports of repeated runs, keeping the fastest result of each benchmark,
+ * as noise on the machine only slows a run down.
+ * @param directory - The directory of the report files, absent if there are no results.
+ * @returns The fastest result of each benchmark, in report order.
  */
-export function readBenchmarkResults(path: string): BenchmarkResult[] {
-  return getBenchmarkResults(JSON.parse(readFileSync(path, 'utf8')));
+export function readFastestBenchmarkResults(directory: string): BenchmarkResult[] {
+  const fastestByName = new Map<string, BenchmarkResult>();
+  const reportFiles = existsSync(directory) ? readdirSync(directory).filter(file => file.endsWith('.json')).sort() : [];
+  for (const reportFile of reportFiles) {
+    for (const result of getBenchmarkResults(JSON.parse(readFileSync(join(directory, reportFile), 'utf8')))) {
+      if (result.mean < (fastestByName.get(result.name)?.mean ?? Number.POSITIVE_INFINITY)) {
+        fastestByName.set(result.name, result);
+      }
+    }
+  }
+  return [ ...fastestByName.values() ];
 }
 
 /**

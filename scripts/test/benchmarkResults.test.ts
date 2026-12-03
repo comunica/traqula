@@ -5,7 +5,7 @@ import { describe, it } from 'vitest';
 import type { BenchmarkResult, VitestBenchmarkReport } from '../lib/benchmarkResults.ts';
 import {
   getBenchmarkResults,
-  readBenchmarkResults,
+  readFastestBenchmarkResults,
   renderComparisonComment,
   toGithubActionBenchmark,
 } from '../lib/benchmarkResults.ts';
@@ -52,11 +52,36 @@ describe('benchmarkResults', () => {
     });
   });
 
-  describe('readBenchmarkResults', () => {
-    it('reads the results of a report file', ({ expect }) => {
-      const path = join(mkdtempSync(join(tmpdir(), 'traqula-benchmark-')), 'report.json');
-      writeFileSync(path, JSON.stringify(report));
-      expect(readBenchmarkResults(path)).toEqual(getBenchmarkResults(report));
+  describe('readFastestBenchmarkResults', () => {
+    it('keeps the fastest result of each benchmark across the reports in a directory', ({ expect }) => {
+      const directory = mkdtempSync(join(tmpdir(), 'traqula-benchmark-'));
+      const otherRunReport: VitestBenchmarkReport = {
+        files: [{
+          groups: [
+            {
+              fullName: 'engines/parser/test/regression.bench.ts > parser > nested',
+              benchmarks: [{ name: 'parse', mean: 4, rme: 3 }],
+            },
+            {
+              fullName: 'engines/parser/test/regression.bench.ts',
+              benchmarks: [{ name: 'top-level', mean: 1, rme: 2 }],
+            },
+          ],
+        }],
+      };
+      writeFileSync(join(directory, '1.json'), JSON.stringify(otherRunReport));
+      writeFileSync(join(directory, '2.json'), JSON.stringify(report));
+      writeFileSync(join(directory, 'notes.txt'), 'not a report');
+      expect(readFastestBenchmarkResults(directory)).toEqual([
+        { name: 'parser > nested > parse', mean: 2, relativeMarginOfError: 1.25 },
+        { name: 'top-level', mean: 1, relativeMarginOfError: 2 },
+      ]);
+    });
+
+    it('returns no results for an empty or absent directory', ({ expect }) => {
+      const directory = mkdtempSync(join(tmpdir(), 'traqula-benchmark-'));
+      expect(readFastestBenchmarkResults(directory)).toEqual([]);
+      expect(readFastestBenchmarkResults(join(directory, 'absent'))).toEqual([]);
     });
   });
 

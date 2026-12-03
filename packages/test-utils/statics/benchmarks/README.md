@@ -3,6 +3,7 @@
 Fixed query workloads for the benchmarks in `engines/*/test/*.bench.ts`.
 A version never changes, so its results stay comparable over time: to change a workload, add a new version.
 A test in `packages/test-utils/test/benchmarks.test.ts` pins the content of every version.
+`node scripts/bin/create-benchmark-workloads.ts <directory>` recreates them from their pinned sources, as a base for new versions.
 
 | Workload | Queries | Origin | License |
 |-|-|-|-|

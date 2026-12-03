@@ -1,0 +1,98 @@
+import { execFileSync } from 'node:child_process';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { gunzipSync } from 'node:zlib';
+import {
+  instantiateLdbcQueries,
+  selectSibExampleQueries,
+  selectWikidataLogQueries,
+  sha256,
+} from '../lib/benchmarkWorkloads.ts';
+
+// Usage: create-benchmark-workloads <output directory>
+// Recreates the benchmark workloads from their pinned sources. A changed workload needs a new version directory.
+const [ outputDirectory ] = process.argv.slice(2);
+const wikidataLogUrl = 'https://analytics.wikimedia.org/published/datasets/one-off/wikidata/sparql_query_logs/' +
+  '2017-06-12_2017-07-09/2017-06-12_2017-07-09_organic.tsv.gz';
+const wikidataLogHash = '1cf943c70530264d599d66a1fe15ea8eb670c548112e65bfa0702fc2db1cc5cf';
+const sibExamplesCommit = '6f58c059d1451da52e6e89e64fcf98927d89bf0a';
+const ldbcImplementationsCommit = '11db98cc2ba14c33492f6c0c34e68c8be7e22e5f';
+
+/**
+ * Write a workload version, refusing to change an existing one.
+ * @param workload - The `<name>/<version>` directory of the workload.
+ * @param queryByFileName - The queries, keyed by file name.
+ */
+function writeWorkload(workload: string, queryByFileName: Map<string, string>): void {
+  const directory = join(outputDirectory, workload);
+  if (existsSync(directory)) {
+    throw new Error(`${directory} already exists, while workload versions never change`);
+  }
+  mkdirSync(directory, { recursive: true });
+  for (const [ fileName, query ] of queryByFileName) {
+    writeFileSync(join(directory, fileName), query);
+  }
+  process.stdout.write(`${workload}: ${queryByFileName.size} queries\n`);
+}
+
+/**
+ * Check out a directory of a GitHub repository at a commit.
+ * @param repository - The `<owner>/<name>` of the repository.
+ * @param commit - The commit to check out.
+ * @param directory - The directory to check out.
+ * @returns The path of the checked out directory.
+ */
+function checkoutGithubDirectory(repository: string, commit: string, directory: string): string {
+  const checkout = mkdtempSync(join(tmpdir(), 'benchmark-workload-'));
+  execFileSync('git', [ 'init', '-q', checkout ]);
+  execFileSync('git', [ '-C', checkout, 'fetch', '-q', '--depth', '1', `https://github.com/${repository}.git`, commit ]);
+  execFileSync('git', [ '-C', checkout, 'checkout', '-q', 'FETCH_HEAD', '--', directory ]);
+  return join(checkout, directory);
+}
+
+/**
+ * List the files below a directory, sorting the entries of each directory by name.
+ * @param directory - The directory to list.
+ * @returns The file paths, relative to the directory and separated by `/`.
+ */
+function listFiles(directory: string): string[] {
+  return readdirSync(directory).sort().flatMap((name) => {
+    const path = join(directory, name);
+    return statSync(path).isDirectory() ? listFiles(path).map(file => `${name}/${file}`) : [ name ];
+  });
+}
+
+const wikidataLog = Buffer.from(await (await fetch(wikidataLogUrl)).arrayBuffer());
+if (sha256(wikidataLog) !== wikidataLogHash) {
+  throw new Error(`The Wikidata query log at ${wikidataLogUrl} changed`);
+}
+writeWorkload('wikidata-logs/v1', selectWikidataLogQueries(gunzipSync(wikidataLog).toString(), 600));
+
+const sibExamples = checkoutGithubDirectory('sib-swiss/sparql-examples', sibExamplesCommit, 'examples');
+const sibExamplePaths = listFiles(sibExamples)
+  .filter(path => path.endsWith('.ttl') && !/(?:prefixes|sparql-examples-ontology)\.ttl$/u.test(path));
+writeWorkload('sib-examples/v1', selectSibExampleQueries(
+  new Map(sibExamplePaths.map(path => [ path, readFileSync(join(sibExamples, path), 'utf8') ])),
+  40,
+));
+rmSync(join(sibExamples, '..'), { recursive: true });
+
+const ldbcQueries = checkoutGithubDirectory(
+  'ldbc/ldbc_snb_interactive_v1_impls',
+  ldbcImplementationsCommit,
+  'graphdb/queries',
+);
+writeWorkload('ldbc-snb-interactive/v1', instantiateLdbcQueries(new Map(listFiles(ldbcQueries)
+  .filter(fileName => fileName.endsWith('.rq'))
+  .map(fileName => [ fileName, readFileSync(join(ldbcQueries, fileName), 'utf8') ]))));
+rmSync(join(ldbcQueries, '..', '..'), { recursive: true });

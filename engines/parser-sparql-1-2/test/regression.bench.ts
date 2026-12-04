@@ -3,14 +3,14 @@ import { processEach, readBenchmarkWorkloads, regressionBenchmarkOptions } from 
 import { bench, describe } from 'vitest';
 import { Parser } from '../lib/index.js';
 
-describe('SPARQL 1.2 parser', async() => {
+describe('SPARQL 1.2 parser', () => {
   const parser = new Parser();
   const sourceTrackingParser = new Parser({
     defaultContext: { astFactory: new AstFactory() },
     lexerConfig: { positionTracking: 'full' },
   });
 
-  for (const [ workload, queries ] of await readBenchmarkWorkloads('sparql')) {
+  for (const [ workload, queries ] of readBenchmarkWorkloads('sparql')) {
     bench(`parse ${workload}`, processEach(queries, query => parser.parse(query)), regressionBenchmarkOptions);
 
     bench(

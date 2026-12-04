@@ -122,7 +122,7 @@ jobs:
   performance:
     name: Performance benchmarks
     # Pull requests are compared with their base commit, and the main branch is stored in the history
-    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    if: github.event_name == 'pull_request' || (github.ref == 'refs/heads/main' && github.repository == 'comunica/traqula')
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -133,11 +133,8 @@ jobs:
           # On pull requests, the merge commit and its first parent, the base commit to compare with
           fetch-depth: 2
       - name: Check out the base commit
-        id: base-commit
         if: github.event_name == 'pull_request'
-        run: |
-          git -C head worktree add --detach ../base HEAD^1
-          echo "sha=$(git -C head rev-parse HEAD^1)" >> "$GITHUB_OUTPUT"
+        run: git -C head worktree add --detach ../base HEAD^1
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.DEFAULT_NODE_VERSION }}
@@ -148,20 +145,16 @@ jobs:
         run: yarn install --frozen-lockfile --ignore-scripts
         working-directory: head
       - name: Install dependencies of the base commit
-        id: base
-        # The base commit has no results if it predates the regression benchmarks
-        if: github.event_name == 'pull_request' && hashFiles('base/engines/*/test/regression.bench.ts') != ''
+        if: github.event_name == 'pull_request'
         run: yarn install --frozen-lockfile --ignore-scripts
         working-directory: base
       - name: Run benchmarks
         # Alternating rounds, of which the fastest results are kept, reduce the effect of noise on the runner
-        env:
-          RUN_BASE_BENCHMARKS: ${{ steps.base.conclusion == 'success' }}
         run: |
-          mkdir base-benchmarks head-benchmarks
           for round in 1 2; do
-            if [ "$RUN_BASE_BENCHMARKS" = true ]; then
-              # Only failures of the pull request fail the job, as it may fix a failing benchmark of its base commit
+            if [ -d base ]; then
+              # Only failures of the pull request fail the job, as it may fix a failing benchmark of its base commit,
+              # and its base commit has no regression benchmarks if it predates them
               (cd base && yarn bench:regression --outputJson "../base-benchmarks/$round.json") ||
                 echo "::warning::The benchmarks of the base commit failed"
             fi
@@ -172,11 +165,10 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          BASE_SHA: ${{ steps.base-commit.outputs.sha }}
           PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           node head/scripts/bin/benchmark-comparison.ts head-benchmarks base-benchmarks \
-            "$HEAD_SHA" "$BASE_SHA" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            "$HEAD_SHA" "$(git -C base rev-parse HEAD)" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
             "https://comunica.github.io/comunica-performance-results/$PERFORMANCE_HISTORY_PATH/" > comparison-comment.md
           echo "$PULL_REQUEST_NUMBER" > comparison-pull-request.txt
           cat comparison-comment.md >> "$GITHUB_STEP_SUMMARY"

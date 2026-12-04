@@ -6,7 +6,6 @@ import { readFastestBenchmarkResults, renderComparisonComment } from '../lib/ben
 const [ headReportsDirectory, baseReportsDirectory, headSha, baseSha, runUrl, historyUrl ] = process.argv.slice(2);
 process.stdout.write(renderComparisonComment(
   readFastestBenchmarkResults(headReportsDirectory),
-  // The pull request may fix a benchmark that fails on its base commit
-  readFastestBenchmarkResults(baseReportsDirectory, { skipFailedBenchmarks: true }),
+  readFastestBenchmarkResults(baseReportsDirectory),
   { headSha, baseSha, runUrl, historyUrl },
 ));

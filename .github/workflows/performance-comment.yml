@@ -22,36 +22,20 @@ jobs:
       actions: read
       pull-requests: write
     steps:
-      - name: Check for a benchmark comparison
-        id: check
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          RUN_ID: ${{ github.event.workflow_run.id }}
-        run: |
-          set -eu
-          count=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID}/artifacts?name=performance-comparison" --jq '.total_count')
-          echo "count=$count" >> "$GITHUB_OUTPUT"
-      - name: Download the benchmark comparison
-        if: steps.check.outputs.count != '0'
-        uses: actions/download-artifact@v8
-        with:
-          name: performance-comparison
-          run-id: ${{ github.event.workflow_run.id }}
-          github-token: ${{ secrets.GITHUB_TOKEN }}
       # Forks control the artifact contents, so only accept a pull request at the measured commit
       - name: Determine the pull request to comment on
         id: pull-request
-        if: steps.check.outputs.count != '0'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -eu
-          if [ ! -f comparison-pull-request.txt ]; then
-            echo "The artifact carries no pull request number, skipping the comment."
+          if ! gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name performance-comparison; then
+            echo "The CI run has no benchmark comparison, skipping the comment."
             exit 0
           fi
-          number=$(tr -cd '0-9' < comparison-pull-request.txt)
+          number=$(tr -cd '0-9' < comparison-pull-request.txt 2> /dev/null || true)
           head=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${number:-0}" --jq '.head.sha' 2> /dev/null || true)
           if [ "$head" = "$HEAD_SHA" ]; then
             echo "number=$number" >> "$GITHUB_OUTPUT"

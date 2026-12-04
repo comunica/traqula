@@ -1,24 +1,20 @@
 import { Parser as TraqulaParser } from '@traqula/parser-sparql-1-2';
-import { filterAcceptedQueries, processEach, readBenchmarkWorkloads } from '@traqula/test-utils';
+import { compareOnAcceptedQueries, readBenchmarkWorkloads } from '@traqula/test-utils';
 import { translate } from 'sparqlalgebrajs';
 import { describe, bench } from 'vitest';
 import { toAlgebra } from '../lib/index.js';
 
-describe('toAlgebra 1.2, exclude parser construction', async() => {
+describe('toAlgebra 1.2, exclude parser construction', () => {
   const traqulaParser = new TraqulaParser();
 
-  for (const [ workload, workloadQueries ] of await readBenchmarkWorkloads('sparql')) {
-    const queries = filterAcceptedQueries(workloadQueries, [
-      query => toAlgebra(traqulaParser.parse(query), { quads: true }),
-      query => translate(query, { quads: true }),
-    ]);
-
+  for (const [ workload, queries ] of readBenchmarkWorkloads('sparql')) {
     describe(`${workload} queries`, () => {
-      bench('traqula toAlgebra 1.2', processEach(
-        queries,
-        query => toAlgebra(traqulaParser.parse(query), { quads: true }),
-      ));
-      bench('sparqlAlgebraJs to Algebra', processEach(queries, query => translate(query, { quads: true })));
+      for (const [ name, benchmark ] of compareOnAcceptedQueries(queries, {
+        'traqula toAlgebra 1.2': query => toAlgebra(traqulaParser.parse(query), { quads: true }),
+        'sparqlAlgebraJs to Algebra': query => translate(query, { quads: true }),
+      })) {
+        bench(name, benchmark);
+      }
     });
   }
 });

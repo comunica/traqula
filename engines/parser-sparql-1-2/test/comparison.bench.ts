@@ -1,10 +1,10 @@
 import { AstFactory } from '@traqula/rules-sparql-1-2';
-import { filterAcceptedQueries, processEach, readBenchmarkWorkloads } from '@traqula/test-utils';
+import { compareOnAcceptedQueries, readBenchmarkWorkloads } from '@traqula/test-utils';
 import { Parser as SparqlJSparser } from 'sparqljs';
 import { describe, bench } from 'vitest';
 import { Parser as TraqulaParser } from '../lib/index.js';
 
-describe('query 1.2, exclude construction', async() => {
+describe('query 1.2, exclude construction', () => {
   const traqulaParser = new TraqulaParser();
   const astFactory = new AstFactory();
   const traqulaSourceTracking = new TraqulaParser({
@@ -13,20 +13,15 @@ describe('query 1.2, exclude construction', async() => {
   });
   const sparqlJSparser = new SparqlJSparser();
 
-  for (const [ workload, workloadQueries ] of await readBenchmarkWorkloads('sparql')) {
-    const queries = filterAcceptedQueries(workloadQueries, [
-      query => traqulaParser.parse(query),
-      query => traqulaSourceTracking.parse(query),
-      query => sparqlJSparser.parse(query),
-    ]);
-
+  for (const [ workload, queries ] of readBenchmarkWorkloads('sparql')) {
     describe(`${workload} queries`, () => {
-      bench('traqula parse 1.2 no source tracking', processEach(queries, query => traqulaParser.parse(query)));
-      bench(
-        'traqula parse 1.2 with source tracking',
-        processEach(queries, query => traqulaSourceTracking.parse(query)),
-      );
-      bench('sparqljs', processEach(queries, query => sparqlJSparser.parse(query)));
+      for (const [ name, benchmark ] of compareOnAcceptedQueries(queries, {
+        'traqula parse 1.2 no source tracking': query => traqulaParser.parse(query),
+        'traqula parse 1.2 with source tracking': query => traqulaSourceTracking.parse(query),
+        sparqljs: query => sparqlJSparser.parse(query),
+      })) {
+        bench(name, benchmark);
+      }
     });
   }
 });

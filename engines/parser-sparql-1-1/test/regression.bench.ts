@@ -2,16 +2,15 @@ import { AstFactory } from '@traqula/rules-sparql-1-1';
 import { processEach, readBenchmarkWorkloads, regressionBenchmarkOptions } from '@traqula/test-utils';
 import { bench, describe } from 'vitest';
 import { Parser } from '../lib/index.js';
-import { queryLargeObjectList } from './heatmap.js';
 
-describe('SPARQL 1.1 parser', async() => {
+describe('SPARQL 1.1 parser', () => {
   const parser = new Parser();
   const sourceTrackingParser = new Parser({
     defaultContext: { astFactory: new AstFactory() },
     lexerConfig: { positionTracking: 'full' },
   });
 
-  for (const [ workload, queries ] of await readBenchmarkWorkloads('sparql')) {
+  for (const [ workload, queries ] of readBenchmarkWorkloads('sparql')) {
     bench(`parse ${workload}`, processEach(queries, query => parser.parse(query)), regressionBenchmarkOptions);
 
     bench(
@@ -20,10 +19,6 @@ describe('SPARQL 1.1 parser', async() => {
       regressionBenchmarkOptions,
     );
   }
-
-  bench('parse large object list', () => {
-    parser.parse(queryLargeObjectList);
-  }, regressionBenchmarkOptions);
 
   bench('construct parser', () => {
     new Parser();

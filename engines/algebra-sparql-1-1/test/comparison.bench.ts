@@ -1,7 +1,12 @@
 import type * as RDF from '@rdfjs/types';
 import { createAlgebraContext, findAllVariables, algebraUtils } from '@traqula/algebra-transformations-1-1';
 import { Parser as TraqulaParser } from '@traqula/parser-sparql-1-1';
-import { filterAcceptedQueries, processEach, readBenchmarkWorkloads } from '@traqula/test-utils';
+import {
+  compareOnAcceptedQueries,
+  filterAcceptedQueries,
+  processEach,
+  readBenchmarkWorkloads,
+} from '@traqula/test-utils';
 import { translate } from 'sparqlalgebrajs';
 import { Parser } from 'sparqljs';
 import { describe, bench } from 'vitest';
@@ -9,35 +14,36 @@ import { toAlgebra } from '../lib/index.js';
 import { queryLargeObjectList } from './heatmap.js';
 import * as Util from './sparqlAlgebraUtils.js';
 
-describe('toAlgebra 1.1, exclude parser construction', async() => {
+describe('toAlgebra 1.1, exclude parser construction', () => {
   const traqulaParser = new TraqulaParser();
   const sparqlJs = new Parser();
 
-  for (const [ workload, workloadQueries ] of await readBenchmarkWorkloads('sparql')) {
-    const queries = filterAcceptedQueries(workloadQueries, [
-      query => toAlgebra(traqulaParser.parse(query), { quads: true }),
-      query => translate(query, { quads: true }),
-    ]);
-
+  for (const [ workload, queries ] of readBenchmarkWorkloads('sparql')) {
     describe(`${workload} queries`, () => {
-      bench('traqula toAlgebra 1.1', processEach(
-        queries,
-        query => toAlgebra(traqulaParser.parse(query), { quads: true }),
-      ));
-      bench('sparqlAlgebraJs to Algebra', processEach(queries, query => translate(query, { quads: true })));
+      for (const [ name, benchmark ] of compareOnAcceptedQueries(queries, {
+        'traqula toAlgebra 1.1': query => toAlgebra(traqulaParser.parse(query), { quads: true }),
+        'sparqlAlgebraJs to Algebra': query => translate(query, { quads: true }),
+      })) {
+        bench(name, benchmark);
+      }
     });
 
     /**
      * This test benefits sparqlAlgebra since it needs to process a smaller AST, but it still provides usefull insights
      */
     describe(`${workload} queries - only transformation`, () => {
-      // SPARQLAlgebra.js mutates some parsed queries, which every iteration would then reuse
-      const unmutatedQueries = queries.filter((query) => {
-        const sparqlJsAst = sparqlJs.parse(query);
-        const serializedAst = JSON.stringify(sparqlJsAst);
-        translate(sparqlJsAst, { quads: true });
-        return JSON.stringify(sparqlJsAst) === serializedAst;
-      });
+      const unmutatedQueries = filterAcceptedQueries(queries, [
+        query => toAlgebra(traqulaParser.parse(query), { quads: true }),
+        (query) => {
+          // SPARQLAlgebra.js mutates some parsed queries, which every iteration would then reuse
+          const sparqlJsAst = sparqlJs.parse(query);
+          const serializedAst = JSON.stringify(sparqlJsAst);
+          translate(sparqlJsAst, { quads: true });
+          if (JSON.stringify(sparqlJsAst) !== serializedAst) {
+            throw new Error('SPARQLAlgebra.js mutated the parsed query');
+          }
+        },
+      ]);
       const traqulaAsts = unmutatedQueries.map(query => traqulaParser.parse(query));
       const sparqlJsAsts = unmutatedQueries.map(query => sparqlJs.parse(query));
 

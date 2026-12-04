@@ -51,7 +51,7 @@ describe('benchmarkResults', () => {
         .toThrow(`Benchmark name 'parser > nested > parse' is not unique, rename its describe block or benchmark`);
     });
 
-    it('rejects benchmarks that failed, which have no mean', ({ expect }) => {
+    it('leaves out benchmarks that failed, which have no mean', ({ expect }) => {
       const failedReport: VitestBenchmarkReport = {
         files: [{
           groups: [{
@@ -60,9 +60,7 @@ describe('benchmarkResults', () => {
           }],
         }],
       };
-      expect(() => getBenchmarkResults(failedReport))
-        .toThrow(`Benchmark 'parser > parse' failed, see the error in the vitest output`);
-      expect(getBenchmarkResults(failedReport, { skipFailedBenchmarks: true })).toEqual([]);
+      expect(getBenchmarkResults(failedReport)).toEqual([]);
     });
   });
 

@@ -1,7 +1,7 @@
 /* eslint-disable import/no-nodejs-modules */
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { readFile } from './fileUtils.js';
+import { readFileSync } from './fileUtils.js';
 import { getStaticFilePath } from './generators/utils.js';
 
 /**
@@ -11,14 +11,11 @@ import { getStaticFilePath } from './generators/utils.js';
 export const benchmarkWorkloads = <const> {
   sparql: {
     queryFileExtension: '.sparql',
-    workloads: [ 'ldbc-snb-interactive/v1', 'sib-examples/v1', 'wikidata-logs/v1' ],
+    workloads: [ 'large-object-list/v1', 'ldbc-snb-interactive/v1', 'sib-examples/v1', 'wikidata-logs/v1' ],
   },
 };
 
 export type BenchmarkLanguage = keyof typeof benchmarkWorkloads;
-
-export type BenchmarkWorkload<Language extends BenchmarkLanguage> =
-  typeof benchmarkWorkloads[Language]['workloads'][number];
 
 /**
  * Options for the regression benchmarks, measuring each for at least 1 second so slow workloads get enough samples.
@@ -30,15 +27,27 @@ export const regressionBenchmarkOptions = { time: 1000 };
  * @param language - The language of the workloads.
  * @returns Each workload with its queries, ordered by file name.
  */
-export async function readBenchmarkWorkloads<Language extends BenchmarkLanguage>(
-  language: Language,
-): Promise<[BenchmarkWorkload<Language>, string[]][]> {
+export function readBenchmarkWorkloads(language: BenchmarkLanguage): [string, string[]][] {
   const { queryFileExtension, workloads } = benchmarkWorkloads[language];
-  return Promise.all(workloads.map(async(workload): Promise<[BenchmarkWorkload<Language>, string[]]> => {
+  return workloads.map((workload): [string, string[]] => {
     const workloadDirectory = getStaticFilePath('benchmarks', language, workload);
     const queryFiles = readdirSync(workloadDirectory).filter(file => file.endsWith(queryFileExtension)).sort();
-    return [ workload, await Promise.all(queryFiles.map(file => readFile(join(workloadDirectory, file)))) ];
-  }));
+    return [ workload, queryFiles.map(file => readFileSync(join(workloadDirectory, file))) ];
+  });
+}
+
+/**
+ * Create a benchmark function that processes every item of a workload.
+ * @param items - The items of the workload.
+ * @param processItem - The function to benchmark on each item.
+ * @returns A function that calls `processItem` on every item.
+ */
+export function processEach<T>(items: T[], processItem: (item: T) => unknown): () => void {
+  return () => {
+    for (const item of items) {
+      processItem(item);
+    }
+  };
 }
 
 /**
@@ -64,15 +73,16 @@ export function filterAcceptedQueries(
 }
 
 /**
- * Create a benchmark function that processes every item of a workload.
- * @param items - The items of the workload.
- * @param processItem - The function to benchmark on each item.
- * @returns A function that calls `processItem` on every item.
+ * Create benchmarks that compare engines on the queries that all of them accept.
+ * @param queries - The queries of the workload.
+ * @param processorByBenchmarkName - The function that each benchmark runs on every query, keyed by benchmark name.
+ * @returns The name and function of each benchmark.
  */
-export function processEach<T>(items: T[], processItem: (item: T) => unknown): () => void {
-  return () => {
-    for (const item of items) {
-      processItem(item);
-    }
-  };
+export function compareOnAcceptedQueries(
+  queries: string[],
+  processorByBenchmarkName: Record<string, (query: string) => unknown>,
+): [string, () => void][] {
+  const acceptedQueries = filterAcceptedQueries(queries, Object.values(processorByBenchmarkName));
+  return Object.entries(processorByBenchmarkName)
+    .map(([ name, processQuery ]) => [ name, processEach(acceptedQueries, processQuery) ]);
 }

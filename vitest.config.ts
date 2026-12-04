@@ -3,8 +3,25 @@
 // eslint-disable-next-line import/no-nodejs-modules
 import path from 'node:path';
 import { defineConfig } from 'vite';
+import type { Reporter } from 'vitest/reporters';
 
 const root = path.resolve();
+
+/**
+ * Fail the benchmark run when a benchmark throws, which vitest reports as pending while still exiting successfully.
+ */
+const failedBenchmarkReporter: Reporter = {
+  onTestRunEnd(testModules) {
+    const failedBenchmarks = testModules
+      .flatMap(testModule => [ ...testModule.children.allTests() ])
+      .filter(benchmark => benchmark.options.mode === 'run' && benchmark.result().state !== 'passed')
+      .map(benchmark => benchmark.fullName);
+    if (failedBenchmarks.length > 0) {
+      process.stderr.write(`Failed benchmarks: ${failedBenchmarks.join(', ')}\n`);
+      process.exitCode = 1;
+    }
+  },
+};
 
 /**
  * Redirect every @traqula/* import through vite's TypeScript transform so that
@@ -75,6 +92,7 @@ export default defineConfig({
         '**/node_modules/**',
         '**/dist/**',
       ],
+      reporters: [ 'default', failedBenchmarkReporter ],
     },
   },
 });

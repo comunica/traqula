@@ -46,18 +46,18 @@ function writeWorkload(workload: string, queryByFileName: Map<string, string>): 
 }
 
 /**
- * Check out a directory of a GitHub repository at a commit.
+ * Check out a directory of a GitHub repository at a commit, in a new temporary directory.
  * @param repository - The `<owner>/<name>` of the repository.
  * @param commit - The commit to check out.
  * @param directory - The directory to check out.
- * @returns The path of the checked out directory.
+ * @returns The path of the checkout, which holds the directory at its path in the repository.
  */
 function checkoutGithubDirectory(repository: string, commit: string, directory: string): string {
   const checkout = mkdtempSync(join(tmpdir(), 'benchmark-workload-'));
   execFileSync('git', [ 'init', '-q', checkout ]);
   execFileSync('git', [ '-C', checkout, 'fetch', '-q', '--depth', '1', `https://github.com/${repository}.git`, commit ]);
   execFileSync('git', [ '-C', checkout, 'checkout', '-q', 'FETCH_HEAD', '--', directory ]);
-  return join(checkout, directory);
+  return checkout;
 }
 
 /**
@@ -78,21 +78,24 @@ if (sha256(wikidataLog) !== wikidataLogHash) {
 }
 writeWorkload('sparql/wikidata-logs/v1', selectWikidataLogQueries(gunzipSync(wikidataLog).toString(), 600));
 
-const sibExamples = checkoutGithubDirectory('sib-swiss/sparql-examples', sibExamplesCommit, 'examples');
+const sibCheckout = checkoutGithubDirectory('sib-swiss/sparql-examples', sibExamplesCommit, 'examples');
+const sibExamples = join(sibCheckout, 'examples');
 const sibExamplePaths = listFiles(sibExamples)
   .filter(path => path.endsWith('.ttl') && !/(?:prefixes|sparql-examples-ontology)\.ttl$/u.test(path));
 writeWorkload('sparql/sib-examples/v1', selectSibExampleQueries(
   new Map(sibExamplePaths.map(path => [ path, readFileSync(join(sibExamples, path), 'utf8') ])),
   40,
 ));
-rmSync(join(sibExamples, '..'), { recursive: true });
+rmSync(sibCheckout, { recursive: true });
 
-const ldbcQueries = checkoutGithubDirectory(
+const ldbcQueriesDirectory = 'graphdb/queries';
+const ldbcCheckout = checkoutGithubDirectory(
   'ldbc/ldbc_snb_interactive_v1_impls',
   ldbcImplementationsCommit,
-  'graphdb/queries',
+  ldbcQueriesDirectory,
 );
+const ldbcQueries = join(ldbcCheckout, ldbcQueriesDirectory);
 writeWorkload('sparql/ldbc-snb-interactive/v1', instantiateLdbcQueries(new Map(listFiles(ldbcQueries)
   .filter(fileName => fileName.endsWith('.rq'))
   .map(fileName => [ fileName, readFileSync(join(ldbcQueries, fileName), 'utf8') ]))));
-rmSync(join(ldbcQueries, '..', '..'), { recursive: true });
+rmSync(ldbcCheckout, { recursive: true });

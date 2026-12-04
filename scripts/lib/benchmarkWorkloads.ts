@@ -36,6 +36,7 @@ const ldbcParameterValues: Record<string, string> = {
 };
 const ldbcIdValue = '00000004398046511333';
 const rdfsPrefixDeclaration = 'PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n';
+const utf8Decoder = new TextDecoder();
 
 /**
  * Hash content with SHA-256.
@@ -68,7 +69,7 @@ function selectLowestHashQueries(queries: Iterable<string>, count: number): stri
 function decodeFormValue(value: string): string {
   return value.replaceAll('+', ' ').replaceAll(
     /(?:%[\dA-Fa-f]{2})+/gu,
-    encoded => new TextDecoder().decode(Buffer.from(encoded.replaceAll('%', ''), 'hex')),
+    encoded => utf8Decoder.decode(Buffer.from(encoded.replaceAll('%', ''), 'hex')),
   );
 }
 

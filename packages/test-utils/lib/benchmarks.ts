@@ -5,15 +5,20 @@ import { readFile } from './fileUtils.js';
 import { getStaticFilePath } from './generators/utils.js';
 
 /**
- * The fixed benchmark workloads per language, as `<name>/<version>` directories in `statics/benchmarks/<language>`.
+ * The fixed benchmark workloads per language, as `<name>/<version>` directories in `statics/benchmarks/<language>`
+ * that hold one query per file with the extension of the language.
  */
 export const benchmarkWorkloads = <const> {
-  sparql: [ 'ldbc-snb-interactive/v1', 'sib-examples/v1', 'wikidata-logs/v1' ],
+  sparql: {
+    queryFileExtension: '.sparql',
+    workloads: [ 'ldbc-snb-interactive/v1', 'sib-examples/v1', 'wikidata-logs/v1' ],
+  },
 };
 
 export type BenchmarkLanguage = keyof typeof benchmarkWorkloads;
 
-export type BenchmarkWorkload<Language extends BenchmarkLanguage> = typeof benchmarkWorkloads[Language][number];
+export type BenchmarkWorkload<Language extends BenchmarkLanguage> =
+  typeof benchmarkWorkloads[Language]['workloads'][number];
 
 /**
  * Options for the regression benchmarks, measuring each for at least 1 second so slow workloads get enough samples.
@@ -21,18 +26,19 @@ export type BenchmarkWorkload<Language extends BenchmarkLanguage> = typeof bench
 export const regressionBenchmarkOptions = { time: 1000 };
 
 /**
- * Read the queries of a benchmark workload, which never change so that results stay comparable over time.
- * @param language - The language of the workload.
- * @param workload - The workload to read.
- * @returns The queries, ordered by file name.
+ * Read the benchmark workloads of a language, which never change so that results stay comparable over time.
+ * @param language - The language of the workloads.
+ * @returns Each workload with its queries, ordered by file name.
  */
-export async function readBenchmarkWorkload<Language extends BenchmarkLanguage>(
+export async function readBenchmarkWorkloads<Language extends BenchmarkLanguage>(
   language: Language,
-  workload: BenchmarkWorkload<Language>,
-): Promise<string[]> {
-  const workloadDirectory = getStaticFilePath('benchmarks', language, workload);
-  const queryFiles = readdirSync(workloadDirectory).sort();
-  return Promise.all(queryFiles.map(file => readFile(join(workloadDirectory, file))));
+): Promise<[BenchmarkWorkload<Language>, string[]][]> {
+  const { queryFileExtension, workloads } = benchmarkWorkloads[language];
+  return Promise.all(workloads.map(async(workload): Promise<[BenchmarkWorkload<Language>, string[]]> => {
+    const workloadDirectory = getStaticFilePath('benchmarks', language, workload);
+    const queryFiles = readdirSync(workloadDirectory).filter(file => file.endsWith(queryFileExtension)).sort();
+    return [ workload, await Promise.all(queryFiles.map(file => readFile(join(workloadDirectory, file)))) ];
+  }));
 }
 
 /**

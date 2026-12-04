@@ -1,10 +1,11 @@
 # Benchmark workloads
 
-Fixed query workloads for the benchmarks in `engines/*/test/*.bench.ts`, as `<language>/<name>/<version>` directories,
-listed per language in `benchmarkWorkloads`.
+Fixed query workloads for the benchmarks in `engines/*/test/*.bench.ts`, as `<language>/<name>/<version>` directories
+that hold one query per file, listed per language in `benchmarkWorkloads`.
 A version never changes, so its results stay comparable over time: to change a workload, add a new version.
 A test in `packages/test-utils/test/benchmarks.test.ts` pins the content of every version.
 `node scripts/bin/create-benchmark-workloads.ts <directory>` recreates them from their pinned sources, as a base for new versions.
+Like the other scripts, it runs TypeScript directly, which requires Node.js 22.18 or later.
 
 ## SPARQL
 

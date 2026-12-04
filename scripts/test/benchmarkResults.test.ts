@@ -62,6 +62,7 @@ describe('benchmarkResults', () => {
       };
       expect(() => getBenchmarkResults(failedReport))
         .toThrow(`Benchmark 'parser > parse' failed, see the error in the vitest output`);
+      expect(getBenchmarkResults(failedReport, { skipFailedBenchmarks: true })).toEqual([]);
     });
   });
 
@@ -132,8 +133,18 @@ Measured by [this CI run](https://example.org/run). See also the [history on the
     });
 
     it('reports when no benchmark is slower', ({ expect }) => {
-      expect(renderComparisonComment([ result('parse', 1) ], [], options))
+      expect(renderComparisonComment([ result('parse', 1) ], [ result('parse', 1) ], options))
         .toContain('No benchmark is at least 20% slower than on the base commit.');
+    });
+
+    it('reports when no benchmark can be compared', ({ expect }) => {
+      expect(renderComparisonComment([ result('parse', 1) ], [], options))
+        .toContain('No benchmark has a result on the base commit to compare with.');
+    });
+
+    it('marks ratios as they are rounded', ({ expect }) => {
+      expect(renderComparisonComment([ result('parse', 1.196) ], [ result('parse', 1) ], options))
+        .toContain('| 1.20 :warning: |');
     });
   });
 });

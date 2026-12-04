@@ -1,5 +1,5 @@
 import { AstFactory } from '@traqula/rules-sparql-1-1';
-import { benchmarkWorkloads, filterAcceptedQueries, processEach, readBenchmarkWorkload } from '@traqula/test-utils';
+import { filterAcceptedQueries, processEach, readBenchmarkWorkloads } from '@traqula/test-utils';
 import { Parser as SparqlJSparser } from 'sparqljs';
 import { describe, bench } from 'vitest';
 import { Parser as TraqulaParser } from '../lib/index.js';
@@ -24,8 +24,8 @@ describe('query 1.1, exclude construction', async() => {
     });
   });
 
-  for (const workload of benchmarkWorkloads.sparql) {
-    const queries = filterAcceptedQueries(await readBenchmarkWorkload('sparql', workload), [
+  for (const [ workload, workloadQueries ] of await readBenchmarkWorkloads('sparql')) {
+    const queries = filterAcceptedQueries(workloadQueries, [
       query => sourceTrackingParser.parse(query),
       query => noSourceTrackingTraqula.parse(query),
       query => sparqlJSparser.parse(query),

@@ -48,20 +48,34 @@ export interface ComparisonOptions {
 export const SIGNIFICANT_RATIO = 1.2;
 
 /**
- * Flatten a vitest benchmark report into results, named without their file path, failing if a benchmark failed.
+ * How to read benchmark reports.
+ */
+export interface ReadOptions {
+  /**
+   * Leave out failed benchmarks instead of failing, such as those of a base commit that a pull request fixes.
+   */
+  skipFailedBenchmarks?: boolean;
+}
+
+/**
+ * Flatten a vitest benchmark report into results, named without their file path.
  * @param report - The parsed `vitest bench --outputJson` report.
+ * @param options - How to read the report.
  * @returns The results, in report order.
  */
-export function getBenchmarkResults(report: VitestBenchmarkReport): BenchmarkResult[] {
+export function getBenchmarkResults(report: VitestBenchmarkReport, options: ReadOptions = {}): BenchmarkResult[] {
   const results = report.files.flatMap(file => file.groups.flatMap((group) => {
     const describeBlocks = group.fullName.split(' > ').slice(1);
-    return group.benchmarks.map((benchmark) => {
+    return group.benchmarks.flatMap((benchmark) => {
       const name = [ ...describeBlocks, benchmark.name ].join(' > ');
       // Vitest reports a benchmark that throws without a mean, but still exits successfully
       if (benchmark.mean === undefined) {
+        if (options.skipFailedBenchmarks) {
+          return [];
+        }
         throw new Error(`Benchmark '${name}' failed, see the error in the vitest output`);
       }
-      return { name, mean: benchmark.mean, relativeMarginOfError: benchmark.rme };
+      return [{ name, mean: benchmark.mean, relativeMarginOfError: benchmark.rme }];
     });
   }));
   const names = new Set<string>();
@@ -78,13 +92,14 @@ export function getBenchmarkResults(report: VitestBenchmarkReport): BenchmarkRes
  * Read the `vitest bench --outputJson` reports of repeated runs, keeping the fastest result of each benchmark,
  * as noise on the machine only slows a run down.
  * @param directory - The directory of the report files, absent if there are no results.
+ * @param options - How to read the reports.
  * @returns The fastest result of each benchmark, in report order.
  */
-export function readFastestBenchmarkResults(directory: string): BenchmarkResult[] {
+export function readFastestBenchmarkResults(directory: string, options: ReadOptions = {}): BenchmarkResult[] {
   const fastestByName = new Map<string, BenchmarkResult>();
   const reportFiles = existsSync(directory) ? readdirSync(directory).filter(file => file.endsWith('.json')).sort() : [];
   for (const reportFile of reportFiles) {
-    for (const result of getBenchmarkResults(JSON.parse(readFileSync(join(directory, reportFile), 'utf8')))) {
+    for (const result of getBenchmarkResults(JSON.parse(readFileSync(join(directory, reportFile), 'utf8')), options)) {
       if (result.mean < (fastestByName.get(result.name)?.mean ?? Number.POSITIVE_INFINITY)) {
         fastestByName.set(result.name, result);
       }
@@ -130,7 +145,8 @@ export function renderComparisonComment(
     let ratio = '';
     if (head && base) {
       comparedCount++;
-      const headToBaseRatio = head.mean / base.mean;
+      // Rounded as shown, so a ratio shown as the threshold is marked as well
+      const headToBaseRatio = Number((head.mean / base.mean).toFixed(2));
       ratio = headToBaseRatio.toFixed(2);
       if (headToBaseRatio >= SIGNIFICANT_RATIO) {
         slowerCount++;
@@ -142,9 +158,12 @@ export function renderComparisonComment(
     return `| \`${name}\` | ${formatResult(head)} | ${formatResult(base)} | ${ratio} |`;
   });
   const significantPercentage = formatPercentage((SIGNIFICANT_RATIO - 1) * 100, 0);
-  const summary = slowerCount > 0 ?
-    `:warning: At least ${significantPercentage} slower than on the base commit: ${slowerCount} of ${comparedCount} benchmarks.` :
-    `No benchmark is at least ${significantPercentage} slower than on the base commit.`;
+  let summary = `No benchmark is at least ${significantPercentage} slower than on the base commit.`;
+  if (comparedCount === 0) {
+    summary = 'No benchmark has a result on the base commit to compare with.';
+  } else if (slowerCount > 0) {
+    summary = `:warning: At least ${significantPercentage} slower than on the base commit: ${slowerCount} of ${comparedCount} benchmarks.`;
+  }
   return [
     '<!-- performance-comparison -->',
     '',

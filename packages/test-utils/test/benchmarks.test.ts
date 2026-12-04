@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { describe, it } from 'vitest';
 import type { BenchmarkLanguage } from '../lib/index.js';
-import { benchmarkWorkloads, filterAcceptedQueries, processEach, readBenchmarkWorkload } from '../lib/index.js';
+import { benchmarkWorkloads, filterAcceptedQueries, processEach, readBenchmarkWorkloads } from '../lib/index.js';
 
 // Benchmark results are only comparable over time while their workload stays the same.
 // Add a new workload version instead of changing these.
@@ -12,12 +12,12 @@ const pinnedWorkloadHashes: Record<string, string> = {
 };
 
 describe('benchmarks', () => {
-  describe('readBenchmarkWorkload', () => {
+  describe('readBenchmarkWorkloads', async() => {
     for (const language of <BenchmarkLanguage[]> Object.keys(benchmarkWorkloads)) {
-      for (const workload of benchmarkWorkloads[language]) {
-        it(`reads the unchanged queries of ${language}/${workload}`, async({ expect }) => {
+      for (const [ workload, queries ] of await readBenchmarkWorkloads(language)) {
+        it(`reads the unchanged queries of ${language}/${workload}`, ({ expect }) => {
           const hash = createHash('sha256');
-          for (const query of await readBenchmarkWorkload(language, workload)) {
+          for (const query of queries) {
             hash.update(query).update('\0');
           }
           expect(hash.digest('hex')).toBe(pinnedWorkloadHashes[`${language}/${workload}`]);

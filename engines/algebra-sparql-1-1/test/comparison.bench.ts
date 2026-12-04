@@ -1,7 +1,7 @@
 import type * as RDF from '@rdfjs/types';
 import { createAlgebraContext, findAllVariables, algebraUtils } from '@traqula/algebra-transformations-1-1';
 import { Parser as TraqulaParser } from '@traqula/parser-sparql-1-1';
-import { benchmarkWorkloads, filterAcceptedQueries, processEach, readBenchmarkWorkload } from '@traqula/test-utils';
+import { filterAcceptedQueries, processEach, readBenchmarkWorkloads } from '@traqula/test-utils';
 import { translate } from 'sparqlalgebrajs';
 import { Parser } from 'sparqljs';
 import { describe, bench } from 'vitest';
@@ -13,8 +13,8 @@ describe('toAlgebra 1.1, exclude parser construction', async() => {
   const traqulaParser = new TraqulaParser();
   const sparqlJs = new Parser();
 
-  for (const workload of benchmarkWorkloads.sparql) {
-    const queries = filterAcceptedQueries(await readBenchmarkWorkload('sparql', workload), [
+  for (const [ workload, workloadQueries ] of await readBenchmarkWorkloads('sparql')) {
+    const queries = filterAcceptedQueries(workloadQueries, [
       query => toAlgebra(traqulaParser.parse(query), { quads: true }),
       query => translate(query, { quads: true }),
     ]);

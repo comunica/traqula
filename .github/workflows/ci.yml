@@ -130,12 +130,14 @@ jobs:
       - uses: actions/checkout@v7
         with:
           path: head
+          # On pull requests, the merge commit and its first parent, the base commit to compare with
+          fetch-depth: 2
       - name: Check out the base commit
+        id: base-commit
         if: github.event_name == 'pull_request'
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event.pull_request.base.sha }}
-          path: base
+        run: |
+          git -C head worktree add --detach ../base HEAD^1
+          echo "sha=$(git -C head rev-parse HEAD^1)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.DEFAULT_NODE_VERSION }}
@@ -159,7 +161,9 @@ jobs:
           mkdir base-benchmarks head-benchmarks
           for round in 1 2; do
             if [ "$RUN_BASE_BENCHMARKS" = true ]; then
-              (cd base && yarn bench:regression --outputJson "../base-benchmarks/$round.json")
+              # Only failures of the pull request fail the job, as it may fix a failing benchmark of its base commit
+              (cd base && yarn bench:regression --outputJson "../base-benchmarks/$round.json") ||
+                echo "::warning::The benchmarks of the base commit failed"
             fi
             (cd head && yarn bench:regression --outputJson "../head-benchmarks/$round.json")
           done
@@ -168,7 +172,7 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_SHA: ${{ steps.base-commit.outputs.sha }}
           PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           node head/scripts/bin/benchmark-comparison.ts head-benchmarks base-benchmarks \
@@ -198,6 +202,8 @@ jobs:
     needs: performance
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     env:
       PERFORMANCE_RESULTS_TOKEN: ${{ secrets.PAT }}
     steps:
@@ -207,7 +213,8 @@ jobs:
       - name: Store the results in the history
         # Requires a token with write access to comunica/comunica-performance-results
         if: env.PERFORMANCE_RESULTS_TOKEN != ''
-        uses: benchmark-action/github-action-benchmark@v1
+        # Pinned to a commit, as it receives the token
+        uses: benchmark-action/github-action-benchmark@4322e5726e6334590d251fc4f92bec0efafc45dc # v1.22.2
         with:
           name: Benchmarks
           tool: customSmallerIsBetter

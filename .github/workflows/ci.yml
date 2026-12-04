@@ -208,7 +208,8 @@ jobs:
     env:
       PERFORMANCE_RESULTS_TOKEN: ${{ secrets.PAT }}
     steps:
-      - uses: actions/download-artifact@v8
+      # Pinned to a commit, as it receives the token through the job environment
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: performance-history
       - name: Store the results in the history

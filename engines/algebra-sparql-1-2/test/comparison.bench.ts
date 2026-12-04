@@ -7,11 +7,11 @@ import { toAlgebra } from '../lib/index.js';
 describe('toAlgebra 1.2, exclude parser construction', async() => {
   const traqulaParser = new TraqulaParser();
 
-  for (const workload of benchmarkWorkloads) {
-    const queries = filterAcceptedQueries(
-      await readBenchmarkWorkload(workload),
+  for (const workload of benchmarkWorkloads.sparql) {
+    const queries = filterAcceptedQueries(await readBenchmarkWorkload('sparql', workload), [
+      query => toAlgebra(traqulaParser.parse(query), { quads: true }),
       query => translate(query, { quads: true }),
-    );
+    ]);
 
     describe(`${workload} queries`, () => {
       bench('traqula toAlgebra 1.2', processEach(

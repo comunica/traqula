@@ -12,8 +12,8 @@ describe('SPARQL 1.1 generator', async() => {
   const parser = new Parser();
   const generator = new Generator();
 
-  for (const workload of benchmarkWorkloads) {
-    const asts = (await readBenchmarkWorkload(workload)).map(query => parser.parse(query));
+  for (const workload of benchmarkWorkloads.sparql) {
+    const asts = (await readBenchmarkWorkload('sparql', workload)).map(query => parser.parse(query));
 
     bench(`generate ${workload}`, processEach(asts, ast => generator.generate(ast)), regressionBenchmarkOptions);
   }

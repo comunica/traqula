@@ -17,7 +17,7 @@ export interface VitestBenchmarkReport {
   files: {
     groups: {
       fullName: string;
-      benchmarks: { name: string; mean: number; rme: number }[];
+      benchmarks: { name: string; mean?: number; rme: number }[];
     }[];
   }[];
 }
@@ -48,18 +48,21 @@ export interface ComparisonOptions {
 export const SIGNIFICANT_RATIO = 1.2;
 
 /**
- * Flatten a vitest benchmark report into results, named without their file path.
+ * Flatten a vitest benchmark report into results, named without their file path, failing if a benchmark failed.
  * @param report - The parsed `vitest bench --outputJson` report.
  * @returns The results, in report order.
  */
 export function getBenchmarkResults(report: VitestBenchmarkReport): BenchmarkResult[] {
   const results = report.files.flatMap(file => file.groups.flatMap((group) => {
     const describeBlocks = group.fullName.split(' > ').slice(1);
-    return group.benchmarks.map(benchmark => ({
-      name: [ ...describeBlocks, benchmark.name ].join(' > '),
-      mean: benchmark.mean,
-      relativeMarginOfError: benchmark.rme,
-    }));
+    return group.benchmarks.map((benchmark) => {
+      const name = [ ...describeBlocks, benchmark.name ].join(' > ');
+      // Vitest reports a benchmark that throws without a mean, but still exits successfully
+      if (benchmark.mean === undefined) {
+        throw new Error(`Benchmark '${name}' failed, see the error in the vitest output`);
+      }
+      return { name, mean: benchmark.mean, relativeMarginOfError: benchmark.rme };
+    });
   }));
   const names = new Set<string>();
   for (const { name } of results) {

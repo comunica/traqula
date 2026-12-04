@@ -12,8 +12,8 @@ import { queryLargeObjectList } from './heatmap.js';
 describe('SPARQL 1.1 algebra', async() => {
   const parser = new Parser();
 
-  for (const workload of benchmarkWorkloads) {
-    const asts = (await readBenchmarkWorkload(workload)).map(query => parser.parse(query));
+  for (const workload of benchmarkWorkloads.sparql) {
+    const asts = (await readBenchmarkWorkload('sparql', workload)).map(query => parser.parse(query));
     const operations = asts.map(ast => toAlgebra(ast, { quads: true }));
 
     bench(

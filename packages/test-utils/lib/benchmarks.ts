@@ -5,11 +5,15 @@ import { readFile } from './fileUtils.js';
 import { getStaticFilePath } from './generators/utils.js';
 
 /**
- * The fixed benchmark workloads, as `<name>/<version>` directories in `statics/benchmarks`.
+ * The fixed benchmark workloads per language, as `<name>/<version>` directories in `statics/benchmarks/<language>`.
  */
-export const benchmarkWorkloads = <const> [ 'ldbc-snb-interactive/v1', 'sib-examples/v1', 'wikidata-logs/v1' ];
+export const benchmarkWorkloads = <const> {
+  sparql: [ 'ldbc-snb-interactive/v1', 'sib-examples/v1', 'wikidata-logs/v1' ],
+};
 
-export type BenchmarkWorkload = typeof benchmarkWorkloads[number];
+export type BenchmarkLanguage = keyof typeof benchmarkWorkloads;
+
+export type BenchmarkWorkload<Language extends BenchmarkLanguage> = typeof benchmarkWorkloads[Language][number];
 
 /**
  * Options for the regression benchmarks, measuring each for at least 1 second so slow workloads get enough samples.
@@ -18,25 +22,34 @@ export const regressionBenchmarkOptions = { time: 1000 };
 
 /**
  * Read the queries of a benchmark workload, which never change so that results stay comparable over time.
+ * @param language - The language of the workload.
  * @param workload - The workload to read.
  * @returns The queries, ordered by file name.
  */
-export async function readBenchmarkWorkload(workload: BenchmarkWorkload): Promise<string[]> {
-  const workloadDirectory = getStaticFilePath('benchmarks', workload);
-  const queryFiles = readdirSync(workloadDirectory).filter(file => file.endsWith('.sparql')).sort();
+export async function readBenchmarkWorkload<Language extends BenchmarkLanguage>(
+  language: Language,
+  workload: BenchmarkWorkload<Language>,
+): Promise<string[]> {
+  const workloadDirectory = getStaticFilePath('benchmarks', language, workload);
+  const queryFiles = readdirSync(workloadDirectory).sort();
   return Promise.all(queryFiles.map(file => readFile(join(workloadDirectory, file))));
 }
 
 /**
- * Keep the queries that a function processes without throwing, so that compared libraries share one workload.
+ * Keep the queries that every compared engine processes without throwing, so that they are compared on one workload.
  * @param queries - The queries to filter.
- * @param processQuery - The function that must accept a query, such as the parser of another library.
+ * @param processorsOfQuery - The functions that must accept a query, one per compared engine.
  * @returns The accepted queries, in their original order.
  */
-export function filterAcceptedQueries(queries: string[], processQuery: (query: string) => unknown): string[] {
+export function filterAcceptedQueries(
+  queries: string[],
+  processorsOfQuery: ((query: string) => unknown)[],
+): string[] {
   return queries.filter((query) => {
     try {
-      processQuery(query);
+      for (const processQuery of processorsOfQuery) {
+        processQuery(query);
+      }
       return true;
     } catch {
       return false;

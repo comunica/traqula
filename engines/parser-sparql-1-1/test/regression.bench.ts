@@ -16,8 +16,8 @@ describe('SPARQL 1.1 parser', async() => {
     lexerConfig: { positionTracking: 'full' },
   });
 
-  for (const workload of benchmarkWorkloads) {
-    const queries = await readBenchmarkWorkload(workload);
+  for (const workload of benchmarkWorkloads.sparql) {
+    const queries = await readBenchmarkWorkload('sparql', workload);
 
     bench(`parse ${workload}`, processEach(queries, query => parser.parse(query)), regressionBenchmarkOptions);
 

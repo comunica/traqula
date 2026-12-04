@@ -33,7 +33,8 @@ The source code itself is available on [GitHub](https://github.com/comunica/traq
 
 Each engine has [Vitest benchmarks](https://vitest.dev/guide/features.html#benchmarking) in its `test` directory:
 `regression.bench.ts` tracks Traqula's own performance, and `comparison.bench.ts` compares Traqula to SPARQL.js and SPARQLAlgebra.js.
-Both run the [fixed benchmark workloads](packages/test-utils/statics/benchmarks), which never change so results stay comparable over time.
+Both run the [fixed benchmark workloads](packages/test-utils/statics/benchmarks) of their language, which never change so results stay comparable over time.
+An engine for another language, such as ShEx, adds workloads for that language and its own `regression.bench.ts`, which CI picks up automatically.
 Run all benchmarks with `yarn bench`, or only the regression benchmarks with `yarn bench:regression`.
 To compare with another commit, run `yarn bench:regression --outputJson base.json` there, and `yarn bench:regression --compare base.json` on your changes.
 

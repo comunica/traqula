@@ -30,7 +30,7 @@ const ldbcImplementationsCommit = '11db98cc2ba14c33492f6c0c34e68c8be7e22e5f';
 
 /**
  * Write a workload version, refusing to change an existing one.
- * @param workload - The `<name>/<version>` directory of the workload.
+ * @param workload - The `<language>/<name>/<version>` directory of the workload.
  * @param queryByFileName - The queries, keyed by file name.
  */
 function writeWorkload(workload: string, queryByFileName: Map<string, string>): void {
@@ -76,12 +76,12 @@ const wikidataLog = Buffer.from(await (await fetch(wikidataLogUrl)).arrayBuffer(
 if (sha256(wikidataLog) !== wikidataLogHash) {
   throw new Error(`The Wikidata query log at ${wikidataLogUrl} changed`);
 }
-writeWorkload('wikidata-logs/v1', selectWikidataLogQueries(gunzipSync(wikidataLog).toString(), 600));
+writeWorkload('sparql/wikidata-logs/v1', selectWikidataLogQueries(gunzipSync(wikidataLog).toString(), 600));
 
 const sibExamples = checkoutGithubDirectory('sib-swiss/sparql-examples', sibExamplesCommit, 'examples');
 const sibExamplePaths = listFiles(sibExamples)
   .filter(path => path.endsWith('.ttl') && !/(?:prefixes|sparql-examples-ontology)\.ttl$/u.test(path));
-writeWorkload('sib-examples/v1', selectSibExampleQueries(
+writeWorkload('sparql/sib-examples/v1', selectSibExampleQueries(
   new Map(sibExamplePaths.map(path => [ path, readFileSync(join(sibExamples, path), 'utf8') ])),
   40,
 ));
@@ -92,7 +92,7 @@ const ldbcQueries = checkoutGithubDirectory(
   ldbcImplementationsCommit,
   'graphdb/queries',
 );
-writeWorkload('ldbc-snb-interactive/v1', instantiateLdbcQueries(new Map(listFiles(ldbcQueries)
+writeWorkload('sparql/ldbc-snb-interactive/v1', instantiateLdbcQueries(new Map(listFiles(ldbcQueries)
   .filter(fileName => fileName.endsWith('.rq'))
   .map(fileName => [ fileName, readFileSync(join(ldbcQueries, fileName), 'utf8') ]))));
 rmSync(join(ldbcQueries, '..', '..'), { recursive: true });

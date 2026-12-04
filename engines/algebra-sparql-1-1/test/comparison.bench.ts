@@ -28,22 +28,24 @@ describe('toAlgebra 1.1, exclude parser construction', () => {
       }
     });
 
+    const unmutatedQueries = filterAcceptedQueries(queries, [
+      query => toAlgebra(traqulaParser.parse(query), { quads: true }),
+      (query) => {
+        // SPARQLAlgebra.js mutates some parsed queries, which every iteration would then reuse
+        const sparqlJsAst = sparqlJs.parse(query);
+        const serializedAst = JSON.stringify(sparqlJsAst);
+        translate(sparqlJsAst, { quads: true });
+        if (JSON.stringify(sparqlJsAst) !== serializedAst) {
+          throw new Error('SPARQLAlgebra.js mutated the parsed query');
+        }
+      },
+    ]);
+
     /**
-     * This test benefits sparqlAlgebra since it needs to process a smaller AST, but it still provides usefull insights
+     * This test benefits sparqlAlgebra since it needs to process a smaller AST, but it still provides usefull insights.
+     * It is skipped for workloads of which SPARQLAlgebra.js mutates every query, such as the large object list.
      */
-    describe(`${workload} queries - only transformation`, () => {
-      const unmutatedQueries = filterAcceptedQueries(queries, [
-        query => toAlgebra(traqulaParser.parse(query), { quads: true }),
-        (query) => {
-          // SPARQLAlgebra.js mutates some parsed queries, which every iteration would then reuse
-          const sparqlJsAst = sparqlJs.parse(query);
-          const serializedAst = JSON.stringify(sparqlJsAst);
-          translate(sparqlJsAst, { quads: true });
-          if (JSON.stringify(sparqlJsAst) !== serializedAst) {
-            throw new Error('SPARQLAlgebra.js mutated the parsed query');
-          }
-        },
-      ]);
+    describe.skipIf(unmutatedQueries.length === 0)(`${workload} queries - only transformation`, () => {
       const traqulaAsts = unmutatedQueries.map(query => traqulaParser.parse(query));
       const sparqlJsAsts = unmutatedQueries.map(query => sparqlJs.parse(query));
 

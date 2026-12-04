@@ -37,13 +37,17 @@ export function readBenchmarkWorkloads(language: BenchmarkLanguage): [string, st
 }
 
 /**
- * Create a benchmark function that processes every item of a workload.
+ * Create a benchmark function that processes every item of a workload, and fails on an empty workload,
+ * which would only measure an empty loop.
  * @param items - The items of the workload.
  * @param processItem - The function to benchmark on each item.
  * @returns A function that calls `processItem` on every item.
  */
 export function processEach<T>(items: T[], processItem: (item: T) => unknown): () => void {
   return () => {
+    if (items.length === 0) {
+      throw new Error('The benchmark has no items to process');
+    }
     for (const item of items) {
       processItem(item);
     }

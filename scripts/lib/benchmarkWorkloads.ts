@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto';
 import { Parser } from 'n3';
 
-const sibQueryPredicates = new Set([ 'ask', 'construct', 'describe', 'select', 'update' ]
+// The SIB examples hold their DESCRIBE queries in `spex:describe`, which the v1 workload does not include
+const sibQueryPredicates = new Set([ 'ask', 'construct', 'select', 'update' ]
   .map(name => `http://www.w3.org/ns/shacl#${name}`));
 
 const ldbcParameterValues: Record<string, string> = {

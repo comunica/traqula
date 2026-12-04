@@ -76,5 +76,9 @@ describe('benchmarks', () => {
       processAll();
       expect(processed).toEqual([ 'a', 'b' ]);
     });
+
+    it('fails on an empty workload', ({ expect }) => {
+      expect(processEach([], () => {})).toThrow('The benchmark has no items to process');
+    });
   });
 });

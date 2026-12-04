@@ -1,7 +1,7 @@
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, it } from 'vitest';
+import { describe, it, onTestFinished } from 'vitest';
 import type { BenchmarkResult, VitestBenchmarkReport } from '../lib/benchmarkResults.ts';
 import {
   getBenchmarkResults,
@@ -67,6 +67,7 @@ describe('benchmarkResults', () => {
   describe('readFastestBenchmarkResults', () => {
     it('keeps the fastest result of each benchmark across the reports in a directory', ({ expect }) => {
       const directory = mkdtempSync(join(tmpdir(), 'traqula-benchmark-'));
+      onTestFinished(() => rmSync(directory, { recursive: true }));
       const otherRunReport: VitestBenchmarkReport = {
         files: [{
           groups: [
@@ -92,6 +93,7 @@ describe('benchmarkResults', () => {
 
     it('returns no results for an empty or absent directory', ({ expect }) => {
       const directory = mkdtempSync(join(tmpdir(), 'traqula-benchmark-'));
+      onTestFinished(() => rmSync(directory, { recursive: true }));
       expect(readFastestBenchmarkResults(directory)).toEqual([]);
       expect(readFastestBenchmarkResults(join(directory, 'absent'))).toEqual([]);
     });

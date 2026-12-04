@@ -1,0 +1,13 @@
+SELECT ?var1  ?var2  ?var3 
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q13442814> .
+  ?var1  <http://www.wikidata.org/prop/direct/P2093>  ?var3 .
+ FILTER (  (  CONTAINS (  ?var3 , "Steinhardt" )  ) 
+) .
+ OPTIONAL {
+  ?var1  <http://www.w3.org/2000/01/rdf-schema#label>  ?var2 .
+ FILTER (  ( (  LANG (  ?var2  )  =  "en" ) ) 
+) .
+ }
+}
+LIMIT 100

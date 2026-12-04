@@ -1,0 +1,12 @@
+SELECT ?var1  ?var1Label  ?var2  ?var3 
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/direct/P31>  ?var2 .
+ FILTER (  ( (  ?var2  =  <http://www.wikidata.org/entity/Q4022>  ) ) 
+) .
+ FILTER (  (  EXISTS  {
+   ?var3  <http://schema.org/about>  ?var1 .
+   ?var3  <http://schema.org/inLanguage>  "it".
+ }
+ ) 
+) .
+}

@@ -1,0 +1,16 @@
+SELECT ?var1Label ( COUNT ( ?var2  ) AS  ?var3  )(  SUM ( IF ( (  ?var4  =  <http://www.wikidata.org/entity/Q205218>  ),"1"^^<http://www.w3.org/2001/XMLSchema#integer> ,"0"^^<http://www.w3.org/2001/XMLSchema#integer>  )  ) AS  ?var5  )
+WHERE {
+  ?var2  <http://www.wikidata.org/prop/direct/P31>  ?var1 .
+  VALUES (  ?var4  ) {
+   (  <http://www.wikidata.org/entity/Q205218>  )
+   (  <http://www.wikidata.org/entity/Q103732>  )
+   (  <http://www.wikidata.org/entity/Q12360708>  )
+  }
+  ?var2  <http://www.wikidata.org/prop/direct/P131>  ?var4 .
+  ?var4  <http://www.wikidata.org/prop/direct/P31>  ?var6 .
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "sv".
+  }
+}
+GROUP BY  ?var1Label 
+ORDER BY ASC( ?var4Label )

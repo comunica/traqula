@@ -1,0 +1,8 @@
+SELECT ?var1  ?var2 
+WHERE {
+  BIND (  <http://www.wikidata.org/entity/Q2323760>  AS  ?var3 ).
+  ?var1  <http://schema.org/about>  ?var3 .
+ FILTER (  (  REGEX (  STR (  ?var1  ) , "string1" )  ) 
+) .
+  <http://www.wikidata.org/entity/Q2323760>  <http://www.wikidata.org/prop/direct/P373>  ?var2 .
+}

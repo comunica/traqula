@@ -1,0 +1,15 @@
+SELECT ?var1 
+WHERE {
+  BIND (  <http://www.wikidata.org/entity/Q5>  AS  ?var2 ).
+  BIND (  <http://www.wikidata.org/entity/Q5>  AS  ?var3 ).
+ {
+   BIND (   True
+ AS  ?var1 ).
+ }
+  UNION
+ {
+   BIND (   False
+ AS  ?var1 ).
+ }
+}
+LIMIT 2

@@ -1,0 +1,4 @@
+SELECT *
+WHERE {
+  <http://www.wikidata.org/entity/Q40>  ?var1  <https://vec.wikipedia.org/wiki/%C3%80ustria> .
+}

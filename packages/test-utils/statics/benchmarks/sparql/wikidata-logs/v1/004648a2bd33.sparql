@@ -1,0 +1,21 @@
+SELECT ?var1  ?var1Label (  GROUP_CONCAT (  DISTINCT  ?var2Label ; SEPARATOR =  ", " )  AS  ?var3  )
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/direct/P18>  ?var4 .
+  ?var1  <http://www.wikidata.org/prop/direct/P31>  ?var2 .
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P1082>  ?var5 .
+  ?var1  <http://www.wikidata.org/prop/direct/P2046>  ?var6 .
+ }
+ SERVICE  <http://wikiba.se/ontology#around>   {
+    ?var1  <http://www.wikidata.org/prop/direct/P625>  ?var7 .
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#center>  "POINT(-1 45)"^^<http://www.opengis.net/ont/geosparql#wktLiteral> .
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#radius>  "5".
+  }
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "string1".
+    ?var2  <http://www.w3.org/2000/01/rdf-schema#label>  ?var2Label .
+    ?var1  <http://www.w3.org/2000/01/rdf-schema#label>  ?var1Label .
+  }
+}
+GROUP BY  ?var1  ?var1Label 
+LIMIT 100

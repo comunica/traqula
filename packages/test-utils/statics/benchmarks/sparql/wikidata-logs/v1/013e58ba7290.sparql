@@ -1,0 +1,5 @@
+SELECT *
+WHERE {
+  <http://www.wikidata.org/entity/Q90>  <http://www.wikidata.org/entity/P6>  ?var1 .
+}
+LIMIT 1000

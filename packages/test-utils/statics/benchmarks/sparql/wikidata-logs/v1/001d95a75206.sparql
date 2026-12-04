@@ -1,0 +1,9 @@
+SELECT DISTINCT ?var1 
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/direct/P580>  ?var2 .
+  ?var1  <http://www.wikidata.org/prop/direct/P582>  ?var3 .
+ FILTER (  ( (  ?var2  >=  "1956-01-01T00:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>  ) && (  ?var2  <=  "1966-12-31T23:59:59Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>  ) ) 
+) .
+ FILTER (  ( (  ?var3  >=  "1966-01-01T00:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>  ) && (  ?var3  <=  "1976-12-31T23:59:59Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>  ) ) 
+) .
+}

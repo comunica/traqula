@@ -1,0 +1,15 @@
+SELECT ?var1  ?var1Label  ?var2  ?var3 
+WHERE {
+  ?var1 ( <http://www.wikidata.org/prop/direct/P31> / <http://www.wikidata.org/prop/direct/P279> *) <http://www.wikidata.org/entity/Q1357601> .
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P729>  ?var2 .
+ }
+  BIND (  (  NOW (  ) - ?var2  )  AS  ?var3 ).
+ FILTER (  ( ( "0"^^<http://www.w3.org/2001/XMLSchema#integer>  <=  ?var3  ) ) 
+) .
+ OPTIONAL {
+  ?var1  <http://www.w3.org/2000/01/rdf-schema#label>  ?var1Label .
+ FILTER (  ( (  LANG (  ?var4Label  )  =  "en" ) ) 
+) .
+ }
+}

@@ -1,0 +1,14 @@
+SELECT ?var1  ?var1Label  ?var2Label  ?var3 
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/direct/P1459>  ?var3 .
+  ?var1  <http://www.w3.org/2000/01/rdf-schema#label>  ?var1Label .
+  ?var1  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q811979> .
+  ?var1  <http://www.wikidata.org/prop/direct/P31>  ?var2 .
+  ?var2  <http://www.w3.org/2000/01/rdf-schema#label>  ?var2Label .
+ FILTER (  (  CONTAINS (  LCASE (  ?var1Label  ) , "cross " )  ) 
+) .
+ FILTER (  ( (  LANG (  ?var1Label  )  =  "en" ) ) 
+) .
+ FILTER (  ( (  LANG (  ?var2Label  )  =  "en" ) ) 
+) .
+}

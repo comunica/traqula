@@ -1,0 +1,17 @@
+SELECT ?var1  ?var1Label  ?var2 
+WHERE {
+ {
+  SELECT ?var1 ( COUNT ( ?var3  ) AS  ?var2  )
+  WHERE   {
+    ?var3  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q5> .
+    ?var3  <http://www.wikidata.org/prop/direct/P21>  <http://www.wikidata.org/entity/Q6581072> .
+    ?var3 ( <http://www.wikidata.org/prop/P53> / <http://www.wikidata.org/prop/P97> ) ?var4 .
+    ?var3  <http://www.wikidata.org/prop/direct/P735>  ?var1 .
+  }
+  GROUP BY  ?var1 
+ }
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "en".
+  }
+}
+ORDER BY  DESC( ?var2 )

@@ -29,6 +29,19 @@ If you are building a project that depends on Traqula, see the [**guidelines for
 Additionally, a documentation website is generated based on the source code's documentation: [https://comunica.github.io/traqula/](https://comunica.github.io/traqula/).
 The source code itself is available on [GitHub](https://github.com/comunica/traqula/).
 
+## Benchmarks
+
+The SPARQL engines have [Vitest benchmarks](https://vitest.dev/guide/features.html#benchmarking) in their `test` directory:
+`regression.bench.ts` tracks Traqula's own performance, and the parsers and algebra transformers have a `comparison.bench.ts` that compares Traqula to SPARQL.js and SPARQLAlgebra.js.
+Both run the [fixed benchmark workloads](packages/test-utils/statics/benchmarks) of their language, which never change so results stay comparable over time.
+These SPARQL workloads only use SPARQL 1.1 syntax, so the SPARQL 1.2 engines are not yet benchmarked on SPARQL 1.2 features.
+An engine for another language, such as ShEx, adds workloads for that language and its own `regression.bench.ts`, which CI picks up automatically.
+Run all benchmarks with `yarn bench`, or only the regression benchmarks with `yarn bench:regression`.
+To compare with another commit, run `yarn bench:regression --outputJson base.json` there, and `yarn bench:regression --compare base.json` on your changes.
+
+CI comments on each pull request how its regression benchmarks compare to its base commit, using the fastest of two alternating runs,
+and stores those of the main branch in the [benchmark history](https://comunica.github.io/comunica-performance-results/traqula/main/benchmarks/).
+
 ## Versioning
 
 Traqula follows [semantic versioning](https://semver.org/).

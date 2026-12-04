@@ -1,0 +1,8 @@
+PREFIX up: <http://purl.uniprot.org/core/>
+
+SELECT ?species ?sciname
+WHERE {
+    ?species a up:Taxon ;
+        up:scientificName ?sciname ;
+        up:rank up:Species .
+}

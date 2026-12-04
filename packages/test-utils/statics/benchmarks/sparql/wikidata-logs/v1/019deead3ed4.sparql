@@ -1,0 +1,5 @@
+SELECT ?var1  ?var2 
+WHERE {
+  <http://www.wikidata.org/entity/Q10312048>  ?var1  ?var2 .
+}
+LIMIT 10

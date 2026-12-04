@@ -1,0 +1,15 @@
+SELECT DISTINCT ?var1  ?var1Label  ?var2  ?var2Label  ?var3  ?var3Label 
+WHERE {
+  VALUES (  ?var4  ) {
+   (  <http://www.wikidata.org/entity/Q47574>  )
+   (  <http://www.wikidata.org/entity/Q309314>  )
+  }
+  BIND (  <http://www.wikidata.org/entity/Q16684844>  AS  ?var1 ).
+  ?var1 ( <http://www.wikidata.org/prop/direct/P31> ?/ <http://www.wikidata.org/prop/direct/P279> *) ?var4 .
+  ?var2 ^ <http://www.wikidata.org/prop/direct/P279> * ?var1 .
+  ?var3 ^ <http://www.wikidata.org/prop/direct/P279>  ?var2 .
+  ?var3  <http://www.wikidata.org/prop/direct/P279> * ?var4 .
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "de, en".
+  }
+}

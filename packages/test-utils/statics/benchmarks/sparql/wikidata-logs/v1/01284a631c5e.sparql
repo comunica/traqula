@@ -1,0 +1,30 @@
+SELECT DISTINCT ?var1  ?var2 (  ?var3  AS  ?var4  )(  ?var5  AS  ?var6  )(  ?var7  AS  ?var8  )(  ?var9  AS  ?var10  )
+WHERE {
+  ?var11  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q5> .
+  ?var11  <http://www.w3.org/2000/01/rdf-schema#label>  ?var1 .
+ FILTER (  ( (  LANG (  ?var1  )  =  "en" ) ) 
+) .
+  ?var11  <http://www.wikidata.org/prop/P39>  ?var12 .
+  ?var12  <http://www.wikidata.org/prop/statement/P39>  <http://www.wikidata.org/entity/Q11696> .
+  ?var12  <http://www.wikidata.org/prop/qualifier/P580>  ?var13 .
+  ?var12  <http://www.wikidata.org/prop/qualifier/P1545>  ?var9 .
+  ?var11  <http://www.wikidata.org/prop/direct/P26>  ?var14 .
+  ?var14  <http://www.w3.org/2000/01/rdf-schema#label>  ?var2 .
+ FILTER (  ( (  LANG (  ?var2  )  =  "en" ) ) 
+) .
+ {
+  SELECT( COUNT ( ?var15  ) AS  ?var7  ) ?var11 
+  WHERE   {
+    ?var11  <http://www.wikidata.org/prop/direct/P40>  ?var15 .
+    ?var15  <http://www.wikidata.org/prop/direct/P21>  <http://www.wikidata.org/entity/Q6581072> .
+  }
+  GROUP BY  ?var11 
+ }
+ OPTIONAL {
+  ?var11  <http://www.wikidata.org/prop/direct/P18>  ?var3 .
+  ?var14  <http://www.wikidata.org/prop/direct/P18>  ?var5 .
+ }
+ FILTER (  ( (  YEAR (  ?var13  )  >= "1970"^^<http://www.w3.org/2001/XMLSchema#integer>  ) ) 
+) .
+}
+ORDER BY ASC( ?var13 )

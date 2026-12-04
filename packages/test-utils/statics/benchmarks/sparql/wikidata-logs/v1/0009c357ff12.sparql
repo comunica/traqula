@@ -1,0 +1,25 @@
+SELECT DISTINCT ?var1  ?var2  ?var3Label (  SUBSTR (  STR (  ?var1  ) ,"32"^^<http://www.w3.org/2001/XMLSchema#integer> ,"250"^^<http://www.w3.org/2001/XMLSchema#integer>  )  AS  ?var4  ) ?var1Label  ?var5  ?var6  ?var7  ?var8 
+WHERE {
+ {
+   ?var1  <http://www.wikidata.org/prop/direct/P361>  ?var5 .
+   ?var5  <http://www.wikidata.org/prop/direct/P4009>  ?var6 .
+ }
+  UNION
+ {
+   ?var1  <http://www.wikidata.org/prop/direct/P4009>  ?var6 .
+ }
+  ?var1  <http://www.wikidata.org/prop/direct/P131> * <http://www.wikidata.org/entity/Q1757> .
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P170> * ?var3 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/P625>  ?var9 .
+  ?var9  <http://www.wikidata.org/prop/statement/value/P625>  ?var10 .
+  ?var10  <http://wikiba.se/ontology#geoLatitude>  ?var7 .
+  ?var10  <http://wikiba.se/ontology#geoLongitude>  ?var8 .
+ }
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "fi".
+  }
+}
+ORDER BY ASC( ?var6 )ASC( ?var5 )

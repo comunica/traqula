@@ -1,0 +1,9 @@
+PREFIX : <http://nextprot.org/rdf/>
+PREFIX cv: <http://nextprot.org/rdf/terminology/>
+PREFIX source: <http://nextprot.org/rdf/source/>
+
+select distinct ?entry where {
+  ?entry :isoform /:variant /:evidence ?ev1.
+  ?ev1 :assignedBy source:gnomAD.
+  ?ev1 :quality :SILVER.
+}

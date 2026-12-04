@@ -1,0 +1,7 @@
+SELECT *
+WHERE {
+ SELECT *
+ WHERE  {
+   <http://www.wikidata.org/entity/Q76>  <http://www.wikidata.org/entity/Q2389905>  ?var1 .
+ }
+}

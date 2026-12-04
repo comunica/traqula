@@ -1,0 +1,15 @@
+SELECT DISTINCT ?var1Label  ?var2  ?var3Label  ?var4Label  ?var5  ?var5Label  ?var6  ?var7  ?var8  ?var9  ?var10  ?var11 
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/direct/P641>  ?var12 .
+  <https://fr.wikipedia.org/wiki/Layvin%20Kurzawa>  <http://schema.org/about>  ?var1 .
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/P166>  ?var13 .
+  ?var13  <http://www.wikidata.org/prop/statement/P166>  ?var3 .
+ OPTIONAL {
+  ?var13  <http://www.wikidata.org/prop/qualifier/P585>  ?var2 .
+ }
+ }
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "fr".
+  }
+}

@@ -1,0 +1,5 @@
+SELECT ?var1 
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/direct/P19>  <http://www.wikidata.org/entity/Q5813> .
+  ?var1  <http://www.wikidata.org/prop/direct/P106>  <http://www.wikidata.org/entity/Q177220> .
+}

@@ -1,0 +1,11 @@
+SELECT ?var1  ?var1Label  ?var2Label 
+WHERE {
+  <http://www.bigdata.com/queryHints#Query>  <http://www.bigdata.com/queryHints#optimizer>  "None".
+  ?var3  <http://www.wikidata.org/prop/statement/P166>  <http://www.wikidata.org/entity/Q31757249> .
+  ?var2  <http://www.wikidata.org/prop/P166>  ?var3 .
+  ?var3  ?var4  ?var5 .
+  ?var1  <http://wikiba.se/ontology#qualifier>  ?var4 .
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "en,fre,eu".
+  }
+}

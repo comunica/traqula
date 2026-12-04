@@ -1,0 +1,12 @@
+PREFIX up: <http://purl.uniprot.org/core/>
+
+SELECT
+  ?protein
+  ?activity
+  ?physReaction
+WHERE {
+  ?protein a up:Protein ;
+    up:annotation ?activity .
+  ?activity a up:Catalytic_Activity_Annotation ;
+    up:catalyzedPhysiologicalReaction ?physReaction .
+}

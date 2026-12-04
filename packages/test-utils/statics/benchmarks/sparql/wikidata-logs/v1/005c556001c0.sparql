@@ -1,0 +1,13 @@
+SELECT DISTINCT ?var1  ?var2  ?var3 
+WHERE {
+  ?var4  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q16970> .
+  ?var4  <http://www.w3.org/2000/01/rdf-schema#label>  ?var1 .
+  ?var4  <http://www.wikidata.org/prop/direct/P149>  <http://www.wikidata.org/entity/Q245188> .
+  ?var4  <http://www.wikidata.org/prop/direct/P571>  ?var2 .
+ FILTER (  ( (  LANG (  ?var1  )  =  "en" ) ) 
+) .
+ OPTIONAL {
+  ?var4  <http://www.wikidata.org/prop/direct/P276>  ?var5 .
+ }
+}
+ORDER BY  DESC( ?var2 )

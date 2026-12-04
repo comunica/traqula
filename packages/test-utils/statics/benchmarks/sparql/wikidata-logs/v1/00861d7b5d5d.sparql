@@ -1,0 +1,10 @@
+SELECT DISTINCT ?var1 
+WHERE {
+  ?var2  <http://www.wikidata.org/entity/Q6422240> ? <http://www.wikidata.org/entity/Q1310000> .
+  ?var2  ?var1  ?var3 .
+  <http://www.bigdata.com/queryHints#Query>  <http://www.bigdata.com/queryHints#optimizer>  "None".
+  ?var4  <http://wikiba.se/ontology#directClaim>  ?var1 .
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "en".
+  }
+}

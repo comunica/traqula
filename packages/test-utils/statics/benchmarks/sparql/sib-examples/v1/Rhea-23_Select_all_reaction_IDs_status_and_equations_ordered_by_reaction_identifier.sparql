@@ -1,0 +1,14 @@
+PREFIX rh:<http://rdf.rhea-db.org/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT 
+  ?reactionId
+  ?status
+  ?equation
+WHERE {
+  ?reaction rdfs:subClassOf rh:Reaction .
+  ?reaction rh:equation ?equation .
+  ?reaction rh:status ?status .
+  ?reaction rh:id ?reactionId . 
+}
+ORDER BY ?reaction

@@ -1,0 +1,15 @@
+SELECT DISTINCT ?var1  ?var2  ?var2Label  ?var3 (  ?var4Label  AS  ?var5  )
+WHERE {
+  <http://www.wikidata.org/entity/Q28746244>  ?var6  ?var2 .
+  ?var2 (( <http://www.wikidata.org/prop/P159> / <http://www.wikidata.org/prop/qualifier/P625> )|( <http://www.wikidata.org/prop/direct/P276> */ <http://www.wikidata.org/prop/direct/P625> )) ?var3 .
+  ?var7  <http://wikiba.se/ontology#directClaim>  ?var6 .
+ OPTIONAL {
+  ?var2  <http://www.wikidata.org/prop/direct/P18>  ?var1 .
+ }
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "en,da,de,es,fr,jp,nl,no,ru,sv,zh".
+  }
+  ?var7  <http://www.w3.org/2000/01/rdf-schema#label>  ?var4Label .
+ FILTER (  ( (  LANG (  ?var4Label  )  =  "en" ) ) 
+) .
+}

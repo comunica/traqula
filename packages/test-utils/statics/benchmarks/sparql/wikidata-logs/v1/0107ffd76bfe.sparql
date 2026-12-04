@@ -1,0 +1,7 @@
+SELECT ?var1 
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/P2049>  [  <http://www.wikidata.org/prop/statement/value/P2049>  [  <http://wikiba.se/ontology#quantityUnit>  <http://www.wikidata.org/entity/Q199>  ]  ] .
+  MINUS   {
+    ?var1  <http://www.wikidata.org/prop/direct/P527>  <http://www.wikidata.org/entity/Q21542493> .
+  }
+}

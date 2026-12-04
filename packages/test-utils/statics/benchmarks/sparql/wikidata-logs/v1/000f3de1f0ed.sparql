@@ -1,0 +1,12 @@
+SELECT ?var1  ?var1Label ( COUNT ( ?var2  ) AS  ?var3  )
+WHERE {
+  BIND (  YEAR (  ?var4  )  AS  ?var2 ).
+  ?var1  <http://www.wikidata.org/prop/P1411>  [  <http://www.wikidata.org/prop/qualifier/P585>  ?var4  ] .
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "en".
+  }
+}
+GROUP BY  ?var1  ?var1Label 
+ HAVING  ( (  ?var3  < "20"^^<http://www.w3.org/2001/XMLSchema#integer>  ) ) 
+ ORDER BY  DESC( ?var3 )ASC( ?var1Label )
+LIMIT 5

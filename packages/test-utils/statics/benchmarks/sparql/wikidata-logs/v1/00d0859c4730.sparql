@@ -1,0 +1,9 @@
+SELECT ?var1  ?var2 
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q5> ;
+ <http://www.wikidata.org/prop/direct/P1015>  ?var3 ;
+ <http://www.w3.org/2004/02/skos/core#altLabel>  ?var2 .
+ FILTER (  ( (  LANG (  ?var2  )  =  "nb" ) || (  LANG (  ?var4Label  )  =  "en" ) ) 
+) .
+}
+LIMIT 10

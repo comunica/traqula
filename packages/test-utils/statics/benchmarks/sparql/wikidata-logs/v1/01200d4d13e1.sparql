@@ -1,0 +1,8 @@
+SELECT DISTINCT ?var1 
+WHERE {
+  <http://www.wikidata.org/entity/Q9197118>  ?var2  ?var3 .
+ FILTER (  (  isLITERAL (  ?var3  )  ) 
+) .
+  ?var4  <http://wikiba.se/ontology#directClaim>  ?var2 .
+  ?var4  ?var1  ?var5 .
+}

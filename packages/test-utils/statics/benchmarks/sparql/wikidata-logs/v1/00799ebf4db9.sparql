@@ -1,0 +1,18 @@
+SELECT ?var1  ?var2 
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/direct/P105>  ?var3 .
+  ?var1  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q16521> .
+  ?var1  <http://www.wikidata.org/prop/direct/P171> * <http://www.wikidata.org/entity/Q1422487> .
+ {
+   ?var3  <http://www.w3.org/2000/01/rdf-schema#label>  ?var2 .
+ FILTER (   ( (  LANG (  ?var2  )  =  "ar" ) ) 
+) .
+ }
+ OPTIONAL {
+  ?var1  <http://schema.org/description>  ?var4 .
+ FILTER (  ( (  LANG (  ?var4  )  =  "ar" ) ) 
+) .
+ }
+ FILTER (  ( !( BOUND (  ?var4  ) ) ) 
+) .
+}

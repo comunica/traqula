@@ -1,0 +1,7 @@
+PREFIX : <http://nextprot.org/rdf/>
+PREFIX cv: <http://nextprot.org/rdf/terminology/>
+
+select distinct ?nstdaa where {
+  ?nstdaa a :NonStandardAminoAcidCv .
+  filter not exists {?member :isoform /:selenocysteine / :term ?nstdaa .}
+}

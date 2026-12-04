@@ -1,0 +1,15 @@
+SELECT *
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/direct/P305>  ?var2 .
+ OPTIONAL {
+  ?var1  <http://www.w3.org/2000/01/rdf-schema#label>  ?var3Label .
+ FILTER (  ( (  LANG (  ?var3Label  )  =  "en" ) ) 
+) .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P220>  ?var4 .
+ }
+ FILTER (  ( !( BOUND (  ?var4  ) ) ) 
+) .
+}
+ORDER BY ASC( ?var2 )

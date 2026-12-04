@@ -1,0 +1,13 @@
+PREFIX CHEBI: <http://purl.obolibrary.org/obo/CHEBI_>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Example 13
+SELECT ?chebi ?slm ?slmName 
+WHERE {
+  VALUES ?chebi {CHEBI:70846 CHEBI:70771 CHEBI:70829}
+  ?slm rdfs:label ?slmName . 
+  # Corresponding SwissLipids entries
+  ?slm owl:equivalentClass ?chebi .
+}
+ORDER BY ?chebi

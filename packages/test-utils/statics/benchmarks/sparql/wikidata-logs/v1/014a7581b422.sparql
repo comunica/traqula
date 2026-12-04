@@ -1,0 +1,9 @@
+SELECT(  CONCAT (  "label-", STR (  ?var1  )  )  AS  ?var2  )(  ?var3Label  AS  ?var4  )
+WHERE {
+  ?var3  <http://www.wikidata.org/prop/direct/P1628>  ?var1 .
+ FILTER (  (  CONTAINS (  STR (  ?var1  ) , "string1" )  ) 
+) .
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "fr".
+  }
+}

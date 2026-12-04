@@ -1,0 +1,13 @@
+PREFIX up: <http://purl.uniprot.org/core/>
+
+SELECT
+  ?protein
+  ?maxWavelength
+  ?certain
+WHERE {
+  ?protein a up:Protein ;
+    up:annotation ?annotation .
+  ?annotation a up:Absorption_Annotation ;
+    up:maximum ?maxWavelength .
+  OPTIONAL { ?annotation up:certain ?certain }
+}

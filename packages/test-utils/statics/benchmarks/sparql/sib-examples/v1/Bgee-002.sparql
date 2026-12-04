@@ -1,0 +1,8 @@
+PREFIX up: <http://purl.uniprot.org/core/>
+
+SELECT ?species ?sci_name ?common_name WHERE {
+    ?species a up:Taxon ;
+        up:scientificName ?sci_name ;
+        up:rank up:Species .
+    OPTIONAL { ?species up:commonName ?common_name . }
+}

@@ -7,6 +7,8 @@ concurrency:
 
 env:
   DEFAULT_NODE_VERSION: 22.x
+  # Location of the benchmark history in comunica/comunica-performance-results
+  PERFORMANCE_HISTORY_PATH: traqula/main/benchmarks
 
 jobs:
   tooling:
@@ -116,6 +118,118 @@ jobs:
         with:
           name: earl report
           path: engines/*/spec/earl-*.ttl
+
+  performance:
+    name: Performance benchmarks
+    # Pull requests are compared with their base commit, and the main branch is stored in the history
+    if: github.event_name == 'pull_request' || (github.ref == 'refs/heads/main' && github.repository == 'comunica/traqula')
+    runs-on: ubuntu-latest
+    # A hanging benchmark, also one of the base commit, should not block the job for hours
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: head
+          # On pull requests, the merge commit and its first parent, the base commit to compare with
+          fetch-depth: 2
+      - name: Check out the base commit
+        if: github.event_name == 'pull_request'
+        run: git -C head worktree add --detach ../base HEAD^1
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.DEFAULT_NODE_VERSION }}
+          cache: yarn
+          cache-dependency-path: head/yarn.lock
+      # The benchmarks run on the TypeScript sources, so no build is needed
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile --ignore-scripts
+        working-directory: head
+      - name: Install dependencies of the base commit
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        run: yarn install --frozen-lockfile --ignore-scripts
+        working-directory: base
+      - name: Run benchmarks
+        # Two rounds, of which the fastest results are kept, reduce the effect of noise on the runner.
+        # They run in the order base, head, head, base, so a runner that slows down over time favors neither.
+        run: |
+          benchmark() { # <checkout directory> <round>
+            (cd "$1" && yarn bench:regression --outputJson "../$1-benchmarks/$2.json")
+          }
+          benchmark_base() { # <round>
+            if [ -d base ]; then
+              # Only failures of the pull request fail the job, as it may fix a failing benchmark of its base commit,
+              # and its base commit has no regression benchmarks if it predates them
+              benchmark base "$1" || echo "::warning::The benchmarks of the base commit failed"
+            fi
+          }
+          benchmark_base 1
+          benchmark head 1
+          benchmark head 2
+          benchmark_base 2
+      - name: Compare with the base commit
+        # Posted by the performance-comment workflow, as pull requests from forks receive a read-only token
+        if: github.event_name == 'pull_request'
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          node head/scripts/bin/benchmark-comparison.ts head-benchmarks base-benchmarks \
+            "$HEAD_SHA" "$(git -C base rev-parse HEAD)" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            "https://comunica.github.io/comunica-performance-results/$PERFORMANCE_HISTORY_PATH/" > comparison-comment.md
+          echo "$PULL_REQUEST_NUMBER" > comparison-pull-request.txt
+          cat comparison-comment.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'pull_request'
+        with:
+          name: performance-comparison
+          path: |
+            comparison-comment.md
+            comparison-pull-request.txt
+      - name: Convert the results for the history
+        if: github.event_name == 'push'
+        run: node head/scripts/bin/benchmark-history.ts head-benchmarks > benchmark-history.json
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'push'
+        with:
+          name: performance-history
+          path: benchmark-history.json
+
+  performance-history:
+    name: Store performance history
+    # Separate from the benchmarks, so no repository code runs with access to the token
+    needs: performance
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      PERFORMANCE_RESULTS_TOKEN: ${{ secrets.PAT }}
+    steps:
+      # Pinned to a commit, as it receives the token through the job environment
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: performance-history
+      - name: Store the results in the history
+        # Requires a token with write access to comunica/comunica-performance-results
+        if: env.PERFORMANCE_RESULTS_TOKEN != ''
+        # Pinned to a commit, as it receives the token
+        uses: benchmark-action/github-action-benchmark@4322e5726e6334590d251fc4f92bec0efafc45dc # v1.22.2
+        with:
+          name: Benchmarks
+          tool: customSmallerIsBetter
+          output-file-path: benchmark-history.json
+          github-token: ${{ env.PERFORMANCE_RESULTS_TOKEN }}
+          auto-push: true
+          # Above the 20% of pull request comments, as consecutive runs on main may use different runners
+          alert-threshold: '130%'
+          comment-on-alert: true
+          summary-always: true
+          gh-repository: github.com/comunica/comunica-performance-results
+          gh-pages-branch: master
+          benchmark-data-dir-path: ${{ env.PERFORMANCE_HISTORY_PATH }}
 
   documentation:
     name: Prepare documentation

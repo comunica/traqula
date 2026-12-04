@@ -1,0 +1,16 @@
+SELECT ?var1  ?var2 ( COUNT ( DISTINCT  ?var3  ) AS  ?var4  )
+WHERE {
+  BIND (  <http://www.wikidata.org/entity/Q247073>  AS  ?var5 ).
+  ?var3  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q247073> .
+  ?var3  <http://www.wikidata.org/prop/direct/P131>  ?var6 .
+  ?var6  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q150093> .
+  ?var3  ?var1  ?var7 .
+  ?var5  <http://www.wikidata.org/prop/direct/P279> * ?var8 .
+  ?var8  <http://www.wikidata.org/prop/direct/P1963>  ?var1 .
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "en".
+    ?var8  <http://www.w3.org/2000/01/rdf-schema#label>  ?var9 .
+    ?var1  <http://www.w3.org/2000/01/rdf-schema#label>  ?var10 .
+  }
+}
+GROUP BY  ?var1  ?var2 

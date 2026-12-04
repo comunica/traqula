@@ -1,0 +1,32 @@
+SELECT(  MIN ( ?var1  ) AS  ?var2  ) ?var3  ?var3Label (  GROUP_CONCAT (  DISTINCT  ?var4Label ; SEPARATOR =  ", " )  AS  ?var5  )(  SAMPLE ( ?var6  ) AS  ?var7  ) ?var8  ?var8Label (  GROUP_CONCAT (  DISTINCT  ?var9Label ; SEPARATOR =  ", " )  AS  ?var10  )
+WHERE {
+  ?var3  <http://www.wikidata.org/prop/direct/P50>  <http://www.wikidata.org/entity/Q30140889> .
+  ?var3  <http://www.wikidata.org/prop/direct/P50>  ?var11 .
+ OPTIONAL {
+  ?var11  <http://www.w3.org/2000/01/rdf-schema#label>  ?var12 .
+ FILTER (  ( (  LANG (  ?var12  )  =  "en" ) ) 
+) .
+ }
+  BIND (  COALESCE (  ?var12 , SUBSTR (  STR (  ?var11  ) ,"32"^^<http://www.w3.org/2001/XMLSchema#integer>  )  )  AS  ?var9Label ).
+ OPTIONAL {
+  ?var3  <http://www.wikidata.org/prop/direct/P31>  ?var4 .
+  ?var4  <http://www.w3.org/2000/01/rdf-schema#label>  ?var4Label .
+ FILTER (  ( (  LANG (  ?var4Label  )  =  "en" ) ) 
+) .
+ }
+ OPTIONAL {
+  BIND (  <http://www.w3.org/2001/XMLSchema#date>  ( ?var13 )  AS  ?var1 ).
+  ?var3  <http://www.wikidata.org/prop/direct/P577>  ?var13 .
+ }
+ OPTIONAL {
+  ?var3  <http://www.wikidata.org/prop/direct/P1104>  ?var6 .
+ }
+ OPTIONAL {
+  ?var3  <http://www.wikidata.org/prop/direct/P1433>  ?var8 .
+ }
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "en,da,de,es,fr,jp,no,ru,sv,zh".
+  }
+}
+GROUP BY  ?var3  ?var3Label  ?var8  ?var8Label 
+ORDER BY  DESC( ?var2 )

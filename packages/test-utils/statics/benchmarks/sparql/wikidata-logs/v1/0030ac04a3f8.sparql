@@ -1,0 +1,16 @@
+SELECT ?var1Label  ?var2  ?var3 
+WHERE {
+ OPTIONAL {
+  <http://www.wikidata.org/entity/Q3526124>  <http://www.w3.org/2000/01/rdf-schema#label>  ?var1Label .
+ FILTER (  ( (  LANG (  ?var1Label  )  =  "en" ) ) 
+) .
+ }
+ OPTIONAL {
+  <http://www.wikidata.org/entity/Q3526124>  <http://www.wikidata.org/prop/direct/P18>  ?var3 .
+ }
+ OPTIONAL {
+  <http://www.wikidata.org/entity/Q3526124>  <http://schema.org/description>  ?var2 .
+ FILTER (  ( (  LANG (  ?var2  )  =  "en" ) ) 
+) .
+ }
+}

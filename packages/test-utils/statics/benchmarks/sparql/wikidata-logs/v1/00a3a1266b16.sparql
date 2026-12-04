@@ -1,0 +1,14 @@
+SELECT ?var1  ?var2  ?var3Label 
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q23442> .
+  ?var1  <http://www.w3.org/2000/01/rdf-schema#label>  ?var2 .
+ FILTER (  ( (  LANG (  ?var2  )  =  "en" ) ) 
+) .
+ FILTER (  (  NOT EXISTS  {
+   ?var1  <http://www.wikidata.org/prop/direct/P131>  ?var4 .
+ }
+ ) 
+) .
+ FILTER (  (  REGEX (  ?var2 , ".*Flores.*" )  ) 
+) .
+}

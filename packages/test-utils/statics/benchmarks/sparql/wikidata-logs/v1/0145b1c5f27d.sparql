@@ -1,0 +1,20 @@
+SELECT ?var1  ?var2Label  ?var1Label  ?var3  ?var4  ?var5 
+WHERE {
+ {
+  SELECT DISTINCT ?var1 (  SAMPLE ( ?var3  ) AS  ?var3  )(  SAMPLE ( ?var4  ) AS  ?var4  )
+  WHERE   {
+    ?var2  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q5> .
+    ?var2  <http://www.w3.org/2000/01/rdf-schema#label>  ?var4 .
+    ?var1  <http://www.wikidata.org/prop/direct/P20>  ?var2 .
+    ?var1  <http://www.wikidata.org/prop/direct/P625>  ?var3 .
+ FILTER (    ( (  LANG (  ?var4  )  =  "fr" ) ) 
+) .
+  }
+  GROUP BY  ?var1  ?var1Label 
+ }
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "fr".
+  }
+  ?var5  <http://www.wikidata.org/prop/direct/P19>  <http://www.wikidata.org/entity/Q1718> .
+}
+LIMIT 50

@@ -1,0 +1,10 @@
+SELECT DISTINCT ?var1  ?var1Label 
+WHERE {
+  ?var2  <http://www.wikidata.org/prop/direct/P149>  ?var3 .
+  ?var2  <http://www.wikidata.org/prop/direct/P31>  ?var1 .
+ FILTER (  (  NOT EXISTS  {
+   ?var1  <http://www.w3.org/2000/01/rdf-schema#label>  ?var4Label .
+ }
+ ) 
+) .
+}

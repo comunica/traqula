@@ -1,0 +1,14 @@
+SELECT ?var1  ?var1Label  ?var2  ?var2Label 
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q5> .
+  ?var1  <http://www.wikidata.org/prop/P91>  ?var3 .
+  ?var3  <http://www.wikidata.org/prop/statement/P91>  ?var2 .
+ OPTIONAL {
+  ?var3  <http://www.w3.org/ns/prov#wasDerivedFrom>  ?var4 .
+ }
+ FILTER (  ( !( BOUND (  ?var4  ) ) ) 
+) .
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "en".
+  }
+}

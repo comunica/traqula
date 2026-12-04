@@ -1,0 +1,29 @@
+SELECT DISTINCT ?var1  ?var1Label (  SAMPLE ( ?var2  ) AS  ?var2  )(  SAMPLE ( ?var2Label  ) AS  ?var2Label  )(  SAMPLE ( ?var3  ) AS  ?var3  )(  SAMPLE ( ?var4  ) AS  ?var4  ) ?var5  ?var5Label  ?var6  ?var6Label  ?var7  ?var7Label 
+WHERE {
+  <http://www.bigdata.com/queryHints#Query>  <http://www.bigdata.com/queryHints#optimizer>  "None".
+  ?var2  <http://www.wikidata.org/prop/direct/P131> * <http://www.wikidata.org/entity/Q9920> .
+  ?var1  <http://www.wikidata.org/prop/direct/P131>  ?var2 .
+  ?var1  <http://www.wikidata.org/prop/direct/P625>  ?var3 .
+  ?var1  <http://www.wikidata.org/prop/P1435>  ?var8 .
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P18>  ?var4 .
+ }
+  ?var1  <http://www.wikidata.org/prop/direct/P31>  ?var5 .
+  ?var5  <http://www.wikidata.org/prop/direct/P279> * <http://www.wikidata.org/entity/Q41176> .
+ OPTIONAL {
+  ?var2  <http://www.w3.org/2000/01/rdf-schema#label>  ?var2Label .
+ FILTER (  (  LANG (  ?var2Label  )  IN (  "en" )  ) 
+) .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P149>  ?var6 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P84>  ?var7 .
+ }
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "en,nl,fy".
+  }
+}
+GROUP BY  ?var1  ?var1Label  ?var5  ?var5Label  ?var6  ?var6Label  ?var7  ?var7Label 
+ORDER BY ASC( ?var1Label )

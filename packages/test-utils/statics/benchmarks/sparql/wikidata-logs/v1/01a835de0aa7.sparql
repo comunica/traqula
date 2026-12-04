@@ -1,0 +1,20 @@
+SELECT( COUNT ( ?var1  ) AS  ?var2  ) ?var3  ?var3Label 
+WHERE {
+ {
+   ?var1 ( <http://www.wikidata.org/prop/direct/P921> / <http://www.wikidata.org/prop/direct/P31> */ <http://www.wikidata.org/prop/direct/P279> *) <http://www.wikidata.org/entity/Q27088015> .
+ }
+  UNION
+ {
+   ?var1 ( <http://www.wikidata.org/prop/direct/P921> / <http://www.wikidata.org/prop/direct/P361> +) <http://www.wikidata.org/entity/Q27088015> .
+ }
+  UNION
+ {
+   ?var1 ( <http://www.wikidata.org/prop/direct/P921> / <http://www.wikidata.org/prop/direct/P1269> +) <http://www.wikidata.org/entity/Q27088015> .
+ }
+  ?var1  <http://www.wikidata.org/prop/direct/P1433>  ?var3 .
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "en,fr,de,ru,es,zh,jp".
+  }
+}
+GROUP BY  ?var3  ?var3Label 
+ORDER BY  DESC( ?var2 )

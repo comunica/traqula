@@ -1,0 +1,19 @@
+SELECT ?var1  ?var1Label  ?var2  ?var3 
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/P31>  ?var4 .
+  ?var4  <http://www.wikidata.org/prop/statement/P31>  <http://www.wikidata.org/entity/Q15978299> .
+  ?var1  <http://www.wikidata.org/prop/direct/P17>  <http://www.wikidata.org/entity/Q213> .
+  ?var1  <http://www.wikidata.org/prop/direct/P1082>  ?var2 .
+  MINUS   {
+    ?var4  <http://www.wikidata.org/prop/qualifier/P582>  ?var5 .
+  }
+  BIND (  (  ?var6 /"1000000"^^<http://www.w3.org/2001/XMLSchema#integer>  )  AS  ?var3 ).
+  ?var1  <http://www.wikidata.org/prop/P2046>  [  <http://www.wikidata.org/prop/statement/value-normalized/P2046>  [  <http://wikiba.se/ontology#quantityAmount>  ?var6 ;
+ <http://wikiba.se/ontology#quantityUnit>  ?var7  ]  ] .
+  ?var1  <http://www.wikidata.org/prop/P2046>  [  <http://www.wikidata.org/prop/statement/value/P2046>  [  <http://wikiba.se/ontology#quantityAmount>  ?var8 ;
+ <http://wikiba.se/ontology#quantityUnit>  ?var9  ]  ] .
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "cs".
+  }
+}
+ORDER BY  DESC( ?var2 )

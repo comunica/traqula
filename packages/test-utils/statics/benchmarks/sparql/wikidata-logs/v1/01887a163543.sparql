@@ -1,0 +1,31 @@
+SELECT DISTINCT ?var1Label  ?var2  ?var3  ?var4  ?var5 
+WHERE {
+ {
+   ?var1 ( <http://www.wikidata.org/prop/direct/P31> / <http://www.wikidata.org/prop/direct/P279> *) <http://www.wikidata.org/entity/Q16970> .
+ }
+  UNION
+ {
+   ?var1 ( <http://www.wikidata.org/prop/direct/P31> / <http://www.wikidata.org/prop/direct/P279> *) <http://www.wikidata.org/entity/Q44613> .
+ }
+  ?var1  <http://www.wikidata.org/prop/direct/P571>  ?var6 .
+  ?var1  <http://www.wikidata.org/prop/direct/P17>  <http://www.wikidata.org/entity/Q145> .
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P612>  ?var2 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P611>  ?var3 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P417>  ?var4 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P825>  ?var5 .
+ }
+  BIND (  YEAR (  ?var6  )  AS  ?var7 ).
+  BIND (  CEIL (  (  ?var7 /"100"^^<http://www.w3.org/2001/XMLSchema#integer>  )  )  AS  ?var8 ).
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "en".
+  }
+ FILTER (  ( (  ?var7  > "400"^^<http://www.w3.org/2001/XMLSchema#integer>  ) && (  ?var7  < "1501"^^<http://www.w3.org/2001/XMLSchema#integer>  ) ) 
+) .
+}

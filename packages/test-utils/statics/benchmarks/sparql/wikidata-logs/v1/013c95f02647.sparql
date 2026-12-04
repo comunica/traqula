@@ -1,0 +1,35 @@
+SELECT ?var1Label  ?var2 (  GROUP_CONCAT (  DISTINCT  ?var3Label ; SEPARATOR =  ", " )  AS  ?var4  )( COUNT ( DISTINCT  ?var4  ) AS  ?var5  )
+WHERE {
+  ?var4  <http://www.wikidata.org/prop/direct/P179>  <http://www.wikidata.org/entity/Q6603742> ;
+ <http://www.wikidata.org/prop/direct/P136>  <http://www.wikidata.org/entity/Q28968511> ;
+ <http://www.w3.org/2000/01/rdf-schema#label>  ?var3Label ;
+ <http://www.wikidata.org/prop/P3092>  ?var6 .
+  ?var6  <http://www.wikidata.org/prop/statement/P3092>  ?var1 ;
+( <http://www.wikidata.org/prop/qualifier/P794> | <http://www.wikidata.org/prop/qualifier/P3831> ) <http://www.wikidata.org/entity/Q28007056> ;
+ <http://www.w3.org/ns/prov#wasDerivedFrom>  ?var7 .
+ {
+   ?var7 ( <http://www.wikidata.org/prop/reference/P248> / <http://www.wikidata.org/prop/direct/P279> *) <http://www.wikidata.org/entity/Q20820424> .
+ }
+  UNION
+ {
+   ?var7  <http://www.wikidata.org/prop/reference/P248>  ?var8 .
+ }
+  UNION
+ {
+   ?var7  <http://www.wikidata.org/prop/reference/P248>  ?var9 .
+   ?var9  <http://www.w3.org/2002/07/owl#sameAs>  ?var10 .
+   ?var10  <http://www.wikidata.org/prop/direct/P279> * <http://www.wikidata.org/entity/Q20820424> .
+ }
+ OPTIONAL {
+  ?var2  <http://schema.org/about>  ?var1 ;
+ <http://schema.org/isPartOf>  <https://en.wikipedia.org/> ;
+ <http://schema.org/inLanguage>  "en".
+ }
+ FILTER (  ( (  LANG (  ?var3Label  )  =  "en" ) ) 
+) .
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "en".
+  }
+}
+GROUP BY  ?var1Label  ?var2 
+ORDER BY  DESC( ?var5 )

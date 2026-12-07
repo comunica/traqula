@@ -70,6 +70,7 @@ import {
   putExtensionsInGroup,
   filterReplace,
   translateAlgUpdateOperation,
+  isAlgUpdateOperation,
   translateAlgDeleteInsert,
   translateAlgCompositeUpdate,
   translateAlgLoad,
@@ -181,6 +182,7 @@ export const toAst11Builder = IndirBuilder
     objectContainsVariable,
     // UpdateUnit
     translateAlgUpdateOperation,
+    isAlgUpdateOperation,
     toUpdate,
     translateAlgCompositeUpdate,
     translateAlgDeleteInsert,

@@ -50,8 +50,8 @@ const ruleAddingOne: IndirDef<Context, 'addingOne', number, [ number ]> = {
 > Always provide explicit type parameters for your `IndirDef` definitions.
 > See the [guidelines](../guidelines.md) for more details on typing rules.
 
-When using `SUBRULE`, the call is resolved at runtime to whatever definition is _currently registered_ under that name.
-This means that if someone later patches `ruleReturningOne`, all callers automatically use the new implementation — this is the key to modularity.
+When using `SUBRULE`, the call is resolved to whatever definition is registered under that name when the transformer is built.
+This means that if someone patches `ruleReturningOne` in a builder, all callers automatically use the new implementation — this is the key to modularity.
 
 ## Building a Transformer
 

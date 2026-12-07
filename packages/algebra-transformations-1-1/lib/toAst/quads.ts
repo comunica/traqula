@@ -83,38 +83,46 @@ function graphOf(quad: Algebra.Pattern | Algebra.Path, defaultGraph: RDF.Default
 }
 
 /**
- * Whether a pattern or path that {@link removeAlgQuadsRecursive} handles lies in a graph other than the default graph.
+ * Whether {@link removeAlgQuadsRecursive} can change the operation: when a pattern or path lies in a named graph,
+ * or when an operation occurs in several places, since it copies those apart.
  * @param algebraTransformer the transformer deciding which keys hold operations.
  * @param defaultGraph the default graph.
  * @param op the operation to search.
- * @return whether the operation has graphs to remove.
+ * @return whether the operation needs its quads removed.
  */
-function mentionsNamedGraph(
+function needsQuadRemoval(
   algebraTransformer: TransformerSubTyped<Algebra.Operation>,
   defaultGraph: RDF.DefaultGraph,
   op: Algebra.Operation,
 ): boolean {
-  let found = false;
-  const stopAtNamedGraph = { preVisitor: (quad: Algebra.Pattern | Algebra.Path) => {
-    found = !defaultGraph.equals(graphOf(quad, defaultGraph));
-    return { continue: false, shortcut: found };
+  let needed = false;
+  const visited = new Set<object>();
+  const stopAtSharedOperation = { preVisitor: (operation: object) => {
+    needed = visited.has(operation);
+    visited.add(operation);
+    return { shortcut: needed };
   } };
-  algebraTransformer.visitNode(op, {
-    [types.PATTERN]: stopAtNamedGraph,
-    [types.PATH]: stopAtNamedGraph,
+  const stopAtNamedGraphOrSharedQuad = { preVisitor: (quad: Algebra.Pattern | Algebra.Path) => {
+    needed = visited.has(quad) || !defaultGraph.equals(graphOf(quad, defaultGraph));
+    visited.add(quad);
+    return { continue: false, shortcut: needed };
+  } };
+  algebraTransformer.visitNode(op, forEveryNodeType(stopAtSharedOperation, {
+    [types.PATTERN]: stopAtNamedGraphOrSharedQuad,
+    [types.PATH]: stopAtNamedGraphOrSharedQuad,
     [types.DELETE_INSERT]: keepUpdateGraphs,
-  });
-  return found;
+  }));
+  return needed;
 }
 
 /**
  * Removes the graphs of patterns and paths, wrapping them in GRAPH operations instead.
- * Returns the operation as is when all of them are in the default graph.
+ * Returns the operation as is, without calling {@link removeAlgQuadsRecursive}, when that cannot change it.
  */
 export const removeAlgQuads: AstIndir<'removeQuads', Algebra.Operation, [Algebra.Operation]> = {
   name: 'removeQuads',
   fun: ({ SUBRULE }) => ({ algebraFactory: AF, algebraTransformer = defaultAlgebraTransformer }, op) =>
-    mentionsNamedGraph(algebraTransformer, AF.dataFactory.defaultGraph(), op) ?
+    needsQuadRemoval(algebraTransformer, AF.dataFactory.defaultGraph(), op) ?
       <typeof op>SUBRULE(removeAlgQuadsRecursive, op, [], false) :
       op,
 };

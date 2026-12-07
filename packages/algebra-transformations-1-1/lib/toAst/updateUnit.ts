@@ -33,6 +33,30 @@ import { translateAlgDatasetClauses, translateAlgPattern, translateAlgTerm } fro
 import { algWrapInPatternGroup, translateAlgPatternNew } from './pattern.js';
 import { removeAlgQuadsRecursive } from './quads.js';
 
+/**
+ * The types of the operations {@link translateAlgUpdateOperation} translates.
+ */
+const updateTypes: Record<Algebra.Update['type'], true> = {
+  [Types.DELETE_INSERT]: true,
+  [Types.LOAD]: true,
+  [Types.CLEAR]: true,
+  [Types.CREATE]: true,
+  [Types.DROP]: true,
+  [Types.ADD]: true,
+  [Types.MOVE]: true,
+  [Types.COPY]: true,
+};
+
+/**
+ * Whether {@link translateAlgUpdateOperation} translates the operation. Patch both to support another update type.
+ * @param op the operation to check.
+ * @return whether the operation is an update operation.
+ */
+export const isAlgUpdateOperation: AstIndir<'isUpdateOperation', boolean, [Algebra.Operation]> = {
+  name: 'isUpdateOperation',
+  fun: () => (_, op) => Object.hasOwn(updateTypes, op.type),
+};
+
 export const translateAlgUpdateOperation: AstIndir<'translateUpdateOperation', UpdateOperation, [Algebra.Update]> = {
   name: 'translateUpdateOperation',
   fun: ({ SUBRULE }) => (_, op) => {

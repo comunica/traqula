@@ -166,5 +166,22 @@ describe('indirBuilder', () => {
       transformer = built;
       expect(built.outer({ name: 'outer' })).toBe('outer');
     });
+
+    it('keeps the context of an asynchronous rule after its call returns', async({ expect }) => {
+      type Context = { name: string };
+      const nested: IndirDef<Context, 'nested', string, []> = {
+        name: 'nested',
+        fun: () => context => context.name,
+      };
+      const outer: IndirDef<Context, 'outer', Promise<string>, []> = {
+        name: 'outer',
+        fun: ({ SUBRULE }) => async() => {
+          await Promise.resolve();
+          return SUBRULE(nested);
+        },
+      };
+      const built = IndirBuilder.create(<const> [ nested, outer ]).build();
+      await expect(built.outer({ name: 'outer' })).resolves.toBe('outer');
+    });
   });
 });

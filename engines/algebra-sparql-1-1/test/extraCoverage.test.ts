@@ -1,5 +1,5 @@
 import type { Algebra } from '@traqula/algebra-transformations-1-1';
-import { AlgebraFactory, Canonicalizer, algebraUtils, createAstContext, createAlgebraContext }
+import { AlgebraFactory, Canonicalizer, Types, algebraUtils, createAstContext, createAlgebraContext }
   from '@traqula/algebra-transformations-1-1';
 import { Generator } from '@traqula/generator-sparql-1-1';
 import { Parser } from '@traqula/parser-sparql-1-1';
@@ -306,6 +306,24 @@ GROUP BY ?s`);
     ?s ?p ?o .
   }
 }`);
+    });
+
+    it('translates an operation occurring in several places like separate copies of it', ({ expect }) => {
+      function group(): Algebra.Operation {
+        let operation = toAlgebra(parser.parse('SELECT ?x (COUNT(?y) AS ?c) WHERE { ?x ?p ?y } GROUP BY ?x'));
+        while (operation.type !== Types.GROUP) {
+          operation = (<Algebra.Single> operation).input;
+        }
+        return operation;
+      }
+      function filterOnExists(input: Algebra.Operation, existing: Algebra.Operation): Algebra.Operation {
+        return AF.createProject(
+          AF.createFilter(input, AF.createExistenceExpression(false, existing)),
+          [ AF.dataFactory.variable!('x') ],
+        );
+      }
+      const shared = group();
+      expect(generate(filterOnExists(shared, shared))).toBe(generate(filterOnExists(group(), group())));
     });
 
     it('does not take the default graph for the graph <>', ({ expect }) => {

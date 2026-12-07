@@ -16,8 +16,14 @@ export type AlgebraContext = Patch<Trans11.AlgebraContext, {
 export type FlattenedTriple = Patch<Trans11.FlattenedTriple, { predicate: RDF.Term | T12.PathPure }>;
 export type TransformerConfigs = Patch<Trans11.TransformerConfigs, { astTransformer?: AstTransformer }>;
 export type ContextConfigs = Patch<Trans11.ContextConfigs, TransformerConfigs>;
+
+/**
+ * The AST transformer of the contexts that are given none, shared since transformers are stateless.
+ */
+const defaultAstTransformer = new AstTransformer();
+
 export function createAlgebraContext(config: ContextConfigs): AlgebraContext {
-  const transformer = config.astTransformer ?? new AstTransformer();
+  const transformer = config.astTransformer ?? defaultAstTransformer;
   return {
     ...createAlgebraContext11({ ...config, astTransformer: transformer }),
     astFactory: new AstFactory(),
@@ -38,7 +44,7 @@ export type AstContext = Patch<Trans11.AstContext, {
  * @return the context to start the translation with.
  */
 export function createAstContext(config: TransformerConfigs = {}): AstContext {
-  const transformer = config.astTransformer ?? new AstTransformer();
+  const transformer = config.astTransformer ?? defaultAstTransformer;
   return {
     ...createAstContext11({ ...config, astTransformer: transformer }),
     astFactory: new AstFactory(),

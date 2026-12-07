@@ -1,10 +1,15 @@
 import * as headParser from '@traqula/parser-sparql-1-2';
 import * as headRules from '@traqula/rules-sparql-1-2';
-import { benchmarkImplementations, processEach, readBenchmarkWorkloads, regressionBench } from '@traqula/test-utils';
+import {
+  benchmarkImplementations,
+  prepareImplementations,
+  processEach,
+  readBenchmarkWorkloads,
+  regressionBench,
+} from '@traqula/test-utils';
 import { describe } from 'vitest';
 import * as headGenerator from '../lib/index.js';
 
-// The release that the history of the main branch measures these benchmarks against, see the README
 const implementations = benchmarkImplementations(
   { generator: headGenerator, parser: headParser, rules: headRules },
   '1.5.0',
@@ -16,23 +21,27 @@ const implementations = benchmarkImplementations(
 );
 
 describe('SPARQL 1.2 generator', () => {
-  for (const [ workload, queries ] of readBenchmarkWorkloads('sparql')) {
-    regressionBench(`generate ${workload}`, implementations, ({ generator, parser }) => {
-      const queryParser = new parser.Parser();
-      const asts = queries.map(query => queryParser.parse(query));
-      const queryGenerator = new generator.Generator();
-      return processEach(asts, ast => queryGenerator.generate(ast));
-    });
+  const engines = prepareImplementations(implementations, ({ generator, parser, rules }) => ({
+    generator: new generator.Generator(),
+    parser: new parser.Parser(),
+    // Generating from an AST with source locations copies the unchanged parts of the original query
+    sourceTrackingParser: new parser.Parser({
+      defaultContext: { astFactory: new rules.AstFactory() },
+      lexerConfig: { positionTracking: 'full' },
+    }),
+  }));
 
-    regressionBench(`generate ${workload} with source tracking`, implementations, ({ generator, parser, rules }) => {
-      // Generating from an AST with source locations copies the unchanged parts of the original query
-      const queryParser = new parser.Parser({
-        defaultContext: { astFactory: new rules.AstFactory() },
-        lexerConfig: { positionTracking: 'full' },
-      });
-      const asts = queries.map(query => queryParser.parse(query));
-      const queryGenerator = new generator.Generator();
-      return processEach(asts, ast => queryGenerator.generate(ast));
-    });
+  for (const [ workload, queries ] of readBenchmarkWorkloads('sparql')) {
+    const parsedWorkload = prepareImplementations(engines, ({ generator, parser, sourceTrackingParser }) => ({
+      generator,
+      asts: queries.map(query => parser.parse(query)),
+      sourceTrackingAsts: queries.map(query => sourceTrackingParser.parse(query)),
+    }));
+
+    regressionBench(`generate ${workload}`, parsedWorkload, ({ generator, asts }) =>
+      processEach(asts, ast => generator.generate(ast)));
+
+    regressionBench(`generate ${workload} with source tracking`, parsedWorkload, ({ generator, sourceTrackingAsts }) =>
+      processEach(sourceTrackingAsts, ast => generator.generate(ast)));
   }
 });

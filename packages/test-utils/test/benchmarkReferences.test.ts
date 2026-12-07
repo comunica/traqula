@@ -4,7 +4,13 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, it, vi } from 'vitest';
-import { benchmarkImplementations, regressionBench, regressionBenchmarkOptions } from '../lib/index.js';
+import {
+  BENCHMARK_REFERENCES_VARIABLE,
+  benchmarkImplementations,
+  prepareImplementations,
+  regressionBench,
+  regressionBenchmarkOptions,
+} from '../lib/index.js';
 
 vi.mock(import('node:child_process'), () => ({ execFileSync: vi.fn() }));
 
@@ -12,6 +18,16 @@ interface FakeRelease {
   version?: string;
   time?: string;
   dependencies?: Record<string, string>;
+}
+
+/**
+ * Split a package specifier into its name and version.
+ * @param specifier - The specifier, as `<package>@<version>`.
+ * @returns The name and the version.
+ */
+function splitSpecifier(specifier: string): [string, string] {
+  const separator = specifier.lastIndexOf('@');
+  return [ specifier.slice(0, separator), specifier.slice(separator + 1) ];
 }
 
 /**
@@ -39,22 +55,16 @@ function fakeNpm(
       if (!release) {
         throw Object.assign(new Error('Command failed'), { stdout: '{\n  "error": {\n    "code": "E404"\n  }\n}\n' });
       }
-      const version = args[1].slice(args[1].lastIndexOf('@') + 1);
-      const fields: Record<string, unknown> = {
+      const [ , version ] = splitSpecifier(args[1]);
+      return JSON.stringify({
         version: release.version ?? version,
         time: release.time === undefined ? undefined : { [version]: release.time },
         dependencies: release.dependencies,
-      };
-      // Like npm, which prints only the value of the one requested field that a release has
-      const presentFields = args.slice(2).filter(arg => !arg.startsWith('--') && fields[arg] !== undefined);
-      return JSON.stringify(presentFields.length === 1 ?
-        fields[presentFields[0]] :
-        Object.fromEntries(presentFields.map(field => [ field, fields[field] ])));
+      });
     }
     for (const specifier of args.filter(arg => arg.startsWith('@'))) {
-      const separator = specifier.lastIndexOf('@');
-      const name = specifier.slice(0, separator);
-      const version = installation.version ?? specifier.slice(separator + 1);
+      const [ name, requestedVersion ] = splitSpecifier(specifier);
+      const version = installation.version ?? requestedVersion;
       const packageDirectory = join(options.cwd, 'node_modules', name);
       mkdirSync(packageDirectory, { recursive: true });
       writeFileSync(join(packageDirectory, 'package.json'), JSON.stringify({ name, version, main: 'index.js' }));
@@ -70,11 +80,13 @@ function fakeNpm(
 
 describe('benchmarkReferences', () => {
   let workingDirectory: string;
+  let installationsDirectory: string;
 
   beforeEach(() => {
     workingDirectory = mkdtempSync(join(tmpdir(), 'traqula-benchmark-references-'));
+    installationsDirectory = join(workingDirectory, 'node_modules', '.cache', 'traqula-benchmark-references');
     vi.spyOn(process, 'cwd').mockReturnValue(workingDirectory);
-    vi.stubEnv('TRAQULA_BENCHMARK_REFERENCES', 'true');
+    vi.stubEnv(BENCHMARK_REFERENCES_VARIABLE, 'true');
   });
 
   afterEach(() => {
@@ -89,7 +101,7 @@ describe('benchmarkReferences', () => {
     const packageNames = { a: '@traqula/a', b: '@traqula/b' };
 
     it('only has the current sources unless references are measured', ({ expect }) => {
-      vi.stubEnv('TRAQULA_BENCHMARK_REFERENCES', 'false');
+      vi.stubEnv(BENCHMARK_REFERENCES_VARIABLE, 'false');
       expect(benchmarkImplementations(head, '1.0.0', packageNames)).toEqual({ head });
       expect(execFileSync).not.toHaveBeenCalled();
     });
@@ -175,7 +187,7 @@ describe('benchmarkReferences', () => {
       fakeNpm({ '@traqula/a@1.0.0': { time: '2026-01-01T10:00:00.000Z' }}, { version: '1.0.1' });
       expect(() => benchmarkImplementations({ a: {}}, '1.0.0', { a: '@traqula/a' }))
         .toThrow('npm installed @traqula/a@1.0.1 as benchmark reference 1.0.0');
-      expect(readdirSync(join(workingDirectory, 'node_modules', '.cache', 'traqula-benchmark-references'))).toEqual([]);
+      expect(readdirSync(installationsDirectory)).toEqual([]);
     });
 
     it('fails when the release requires a module from outside its installation', ({ expect }) => {
@@ -203,7 +215,7 @@ describe('benchmarkReferences', () => {
       const calls = fakeNpm({ '@traqula/a@1.0.0': { time: '2026-01-01T10:00:00.000Z' }});
       expect(() => benchmarkImplementations(head, '1.0.0', packageNames)).toThrow('@traqula/b has no release 1.0.0');
       expect(calls.some(call => call[1] === 'install')).toBe(false);
-      expect(readdirSync(join(workingDirectory, 'node_modules', '.cache', 'traqula-benchmark-references'))).toEqual([]);
+      expect(readdirSync(installationsDirectory)).toEqual([]);
     });
 
     it('fails when npm fails for another reason', ({ expect }) => {
@@ -215,6 +227,17 @@ describe('benchmarkReferences', () => {
         throw Object.assign(new Error('Command failed'), { stdout: '{ "error": { "code": "E500" } }' });
       });
       expect(() => benchmarkImplementations(head, '1.0.0', packageNames)).toThrow('Command failed');
+    });
+  });
+
+  describe('prepareImplementations', () => {
+    it('prepares the current sources and the reference, keeping its version', ({ expect }) => {
+      const prepare = (modules: { a: string }): string => `prepared ${modules.a}`;
+      expect(prepareImplementations({ head: { a: 'head' }}, prepare)).toEqual({ head: 'prepared head' });
+      expect(prepareImplementations(
+        { head: { a: 'head' }, reference: { version: '1.0.0', modules: { a: 'reference' }}},
+        prepare,
+      )).toEqual({ head: 'prepared head', reference: { version: '1.0.0', modules: 'prepared reference' }});
     });
   });
 

@@ -1,28 +1,33 @@
 import * as headRules from '@traqula/rules-sparql-1-2';
-import { benchmarkImplementations, processEach, readBenchmarkWorkloads, regressionBench } from '@traqula/test-utils';
+import {
+  benchmarkImplementations,
+  prepareImplementations,
+  processEach,
+  readBenchmarkWorkloads,
+  regressionBench,
+} from '@traqula/test-utils';
 import { describe } from 'vitest';
 import * as headParser from '../lib/index.js';
 
-// The release that the history of the main branch measures these benchmarks against, see the README
 const implementations = benchmarkImplementations({ parser: headParser, rules: headRules }, '1.5.0', {
   parser: '@traqula/parser-sparql-1-2',
   rules: '@traqula/rules-sparql-1-2',
 });
 
 describe('SPARQL 1.2 parser', () => {
-  for (const [ workload, queries ] of readBenchmarkWorkloads('sparql')) {
-    regressionBench(`parse ${workload}`, implementations, ({ parser }) => {
-      const queryParser = new parser.Parser();
-      return processEach(queries, query => queryParser.parse(query));
-    });
+  const parsers = prepareImplementations(implementations, ({ parser, rules }) => ({
+    parser: new parser.Parser(),
+    sourceTrackingParser: new parser.Parser({
+      defaultContext: { astFactory: new rules.AstFactory() },
+      lexerConfig: { positionTracking: 'full' },
+    }),
+  }));
 
-    regressionBench(`parse ${workload} with source tracking`, implementations, ({ parser, rules }) => {
-      const queryParser = new parser.Parser({
-        defaultContext: { astFactory: new rules.AstFactory() },
-        lexerConfig: { positionTracking: 'full' },
-      });
-      return processEach(queries, query => queryParser.parse(query));
-    });
+  for (const [ workload, queries ] of readBenchmarkWorkloads('sparql')) {
+    regressionBench(`parse ${workload}`, parsers, ({ parser }) => processEach(queries, query => parser.parse(query)));
+
+    regressionBench(`parse ${workload} with source tracking`, parsers, ({ sourceTrackingParser }) =>
+      processEach(queries, query => sourceTrackingParser.parse(query)));
   }
 
   regressionBench('construct parser', implementations, ({ parser }) => () => {

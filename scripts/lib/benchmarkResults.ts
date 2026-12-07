@@ -98,16 +98,14 @@ export function readFastestBenchmarkResults(directory: string): BenchmarkResult[
 }
 
 /**
- * Convert results to the `customSmallerIsBetter` format of github-action-benchmark, as the ratio of the duration of
- * each benchmark to that of its reference release, measured on the same machine,
- * as machines differ too much in speed to compare durations measured on different ones.
+ * Convert results to the `customSmallerIsBetter` format of github-action-benchmark,
+ * as the ratio of each benchmark's duration to that of its reference release.
  * @param results - The benchmark results, including those of the reference releases.
  * @param machine - A description of the machine that measured the results.
- * @returns The entries to store in the performance history, one per benchmark with a reference,
- *   named with the version of its reference so that another reference starts a new series.
+ * @returns One entry per benchmark with a reference, named with the reference version.
  */
 export function toGithubActionBenchmark(results: BenchmarkResult[], machine: string): GithubActionBenchmarkEntry[] {
-  const resultByName = new Map(results.map(result => [ result.name, result ]));
+  const resultByName = indexByName(results);
   const entries = results.flatMap((reference) => {
     const match = REFERENCE_SUFFIX.exec(reference.name);
     if (!match) {
@@ -146,8 +144,8 @@ export function renderComparisonComment(
   baseResults: BenchmarkResult[],
   options: ComparisonOptions,
 ): string {
-  const headByName = new Map(headResults.map(result => [ result.name, result ]));
-  const baseByName = new Map(baseResults.map(result => [ result.name, result ]));
+  const headByName = indexByName(headResults);
+  const baseByName = indexByName(baseResults);
   const names = [ ...new Set([ ...headByName.keys(), ...baseByName.keys() ]) ].sort();
   let comparedCount = 0;
   let slowerCount = 0;
@@ -190,6 +188,15 @@ export function renderComparisonComment(
     `Measured by [this CI run](${options.runUrl}). See also the [history on the main branch](${options.historyUrl}).`,
     '',
   ].join('\n');
+}
+
+/**
+ * Index results by their name.
+ * @param results - The results, with unique names.
+ * @returns Each result keyed by its name.
+ */
+function indexByName(results: BenchmarkResult[]): Map<string, BenchmarkResult> {
+  return new Map(results.map(result => [ result.name, result ]));
 }
 
 function formatResult(result: BenchmarkResult | undefined): string {

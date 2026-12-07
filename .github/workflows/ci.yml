@@ -159,8 +159,7 @@ jobs:
         # Two rounds, of which the fastest results are kept, reduce the effect of noise on the runner.
         # They run in the order base, head, head, base, so a runner that slows down over time favors neither.
         env:
-          # The main branch also measures the reference release of each benchmark, right after it,
-          # as the history stores their ratio, which unlike durations does not depend on the speed of the runner
+          # The main branch also measures each benchmark on its reference release, as the history stores their ratio
           TRAQULA_BENCHMARK_REFERENCES: ${{ github.event_name == 'push' }}
         run: |
           benchmark() { # <checkout directory> <round>

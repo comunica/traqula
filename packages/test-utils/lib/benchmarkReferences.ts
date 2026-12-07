@@ -1,33 +1,35 @@
 /* eslint-disable import/no-nodejs-modules */
 import { execFileSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, sep } from 'node:path';
 import { bench } from 'vitest';
 import { regressionBenchmarkOptions } from './benchmarks.js';
+import { readFileSync } from './fileUtils.js';
 
 /**
- * The environment variable that, set to `true`, also measures every regression benchmark on its reference release,
- * as CI does on the main branch.
+ * The environment variable that, set to `true`, also measures every regression benchmark on its reference release.
  */
 export const BENCHMARK_REFERENCES_VARIABLE = 'TRAQULA_BENCHMARK_REFERENCES';
 
 /**
- * Only Traqula's own releases can be a reference, so a reference never installs an arbitrary npm package.
- * Versions must be written as npm stores them, as npm also accepts variants such as `01.5.0` for `1.5.0`.
+ * The packages a reference may install: Traqula's own, so a reference never installs an arbitrary npm package.
  */
 const TRAQULA_PACKAGE_NAME = /^@traqula\/[\da-z][\da-z-]*$/u;
+
+/**
+ * A release version as npm stores it, as npm also accepts variants such as `01.5.0` for `1.5.0`.
+ */
 const RELEASE_VERSION = /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-[\da-z]+(?:\.[\da-z]+)*)?$/u;
 
 /**
- * The registry that Traqula is published to, which references are installed from whatever npm is configured with.
+ * The registry Traqula is published to, used whatever registry npm is configured with.
  */
-const REGISTRY = 'https://registry.npmjs.org/';
+const NPM_REGISTRY_URL = 'https://registry.npmjs.org/';
 
 /**
- * The modules that regression benchmarks run on: those of the current sources,
- * and those of a reference release if references are measured.
+ * The modules of the current sources, and those of a reference release if references are measured.
  */
 export interface BenchmarkImplementations<T> {
   head: T;
@@ -35,10 +37,8 @@ export interface BenchmarkImplementations<T> {
 }
 
 /**
- * Pair the modules of the current sources with those of a released version of the same packages,
- * which the history of the main branch measures each regression benchmark against on the same machine,
- * as machines differ too much in speed to compare durations measured on different ones.
- * The release is only installed and loaded if the environment variable `TRAQULA_BENCHMARK_REFERENCES` is `true`.
+ * Pair the modules of the current sources with those of a release of the same packages,
+ * which is only installed if `TRAQULA_BENCHMARK_REFERENCES` is `true`.
  * @param head - The modules of the current sources, keyed by a name of choice.
  * @param referenceVersion - The released version to measure against, such as `1.5.0`.
  * @param packageNames - The package of each module in `head`.
@@ -49,14 +49,14 @@ export function benchmarkImplementations<T extends Record<string, object>>(
   referenceVersion: string,
   packageNames: Record<keyof T, string>,
 ): BenchmarkImplementations<T> {
-  const names = Object.values<string>(packageNames);
+  const referencePackageNames = Object.values<string>(packageNames);
   if (!RELEASE_VERSION.test(referenceVersion)) {
     throw new Error(`The benchmark reference '${referenceVersion}' is not a released version, such as 1.5.0`);
   }
-  if (names.length === 0) {
+  if (referencePackageNames.length === 0) {
     throw new Error('A benchmark reference needs at least one package');
   }
-  for (const name of names) {
+  for (const name of referencePackageNames) {
     if (!TRAQULA_PACKAGE_NAME.test(name)) {
       throw new Error(`The benchmark reference package '${name}' is not a Traqula package`);
     }
@@ -64,39 +64,44 @@ export function benchmarkImplementations<T extends Record<string, object>>(
   if (process.env[BENCHMARK_REFERENCES_VARIABLE] !== 'true') {
     return { head };
   }
-  // Loaded with Node's own require, so vitest's aliases, which redirect the imports of Traqula packages to their
-  // sources, cannot replace the release, or any of its dependencies, by the code under test.
-  // Real path, as Node identifies loaded modules by their real path
-  const directory = realpathSync(installReference(referenceVersion, names));
+  // Node's own require, unlike imports, is not redirected to the current sources by the aliases of vitest.config.ts.
+  // Node identifies loaded modules by their real path.
+  const directory = realpathSync(installReference(referenceVersion, referencePackageNames));
   const requireReference = createRequire(join(directory, 'package.json'));
   const modules = <T> Object.fromEntries(Object.entries<string>(packageNames)
     .map(([ key, name ]) => [ key, requireReference(name) ]));
-  // Node looks for a module that is missing in the installation in the node_modules directories above it,
-  // which hold the packages of the workspace, so every module that the release requires must be in its installation.
-  // The modules it requires are followed, rather than the newly loaded ones, as the current sources may have loaded
-  // the same module before.
-  const pendingModules = names.map(name => <NodeJS.Module> requireReference.cache[requireReference.resolve(name)]);
-  const visitedModules = new Set<NodeJS.Module>();
-  for (let module = pendingModules.pop(); module !== undefined; module = pendingModules.pop()) {
-    if (!visitedModules.has(module)) {
-      visitedModules.add(module);
-      if (!module.filename.startsWith(`${directory}${sep}`)) {
-        throw new Error(`The benchmark reference ${referenceVersion} loaded ${module.filename}, outside its installation`);
-      }
-      pendingModules.push(...module.children);
-    }
-  }
+  assertLoadedFromInstallation(
+    directory,
+    referencePackageNames.map(name => <NodeJS.Module> requireReference.cache[requireReference.resolve(name)]),
+    referenceVersion,
+  );
   return { head, reference: { version: referenceVersion, modules }};
 }
 
 /**
- * Register a regression benchmark of the current sources, followed by the same benchmark of the reference release
- * if that is measured, with the suffix ` [reference <version>]` by which the history pairs them.
+ * Prepare the modules of each implementation for benchmarking, such as by parsing a workload.
+ * @param implementations - The implementations to prepare.
+ * @param prepare - Prepare the modules of one implementation, outside of the measurements.
+ * @returns The prepared implementations, with the same reference version.
+ */
+export function prepareImplementations<T, U>(
+  implementations: BenchmarkImplementations<T>,
+  prepare: (modules: T) => U,
+): BenchmarkImplementations<U> {
+  const { head, reference } = implementations;
+  return {
+    head: prepare(head),
+    ...reference && { reference: { version: reference.version, modules: prepare(reference.modules) }},
+  };
+}
+
+/**
+ * Register a regression benchmark of the current sources, followed by that of the reference release if measured,
+ * with the suffix ` [reference <version>]` by which the history pairs them.
  * @param name - The name of the benchmark.
- * @param implementations - The modules of the current sources and of the reference release.
- * @param createBenchmark - Create the function to benchmark with the modules of one implementation,
- *   after doing the preparation that should not be measured.
- * @param register - The function that registers a benchmark, vitest's `bench` unless tested.
+ * @param implementations - The implementations to benchmark.
+ * @param createBenchmark - Create the function to measure for one implementation.
+ * @param register - Register a benchmark, vitest's `bench` unless tested.
  */
 export function regressionBench<T>(
   name: string,
@@ -112,24 +117,44 @@ export function regressionBench<T>(
 }
 
 /**
- * Install packages of a release outside the workspace, with their dependencies as they were at the end of that release,
- * so the release stays the same when newer versions of its dependencies are published.
- * Lifecycle scripts are not run.
+ * Ensure that the modules of a release, and every module they require, are in its installation,
+ * as Node falls back to the node_modules above it, which hold the current sources, for a module missing from it.
+ * @param directory - The real path of the installation.
+ * @param packageModules - The modules of the installed packages.
+ * @param version - The version of the release.
+ */
+function assertLoadedFromInstallation(directory: string, packageModules: NodeJS.Module[], version: string): void {
+  // The required modules are followed, rather than the newly loaded ones, as the current sources may have loaded them
+  const requiredModules = new Set(packageModules);
+  for (const module of requiredModules) {
+    if (!module.filename.startsWith(`${directory}${sep}`)) {
+      throw new Error(`The benchmark reference ${version} loaded ${module.filename}, outside its installation`);
+    }
+    for (const child of module.children) {
+      requiredModules.add(child);
+    }
+  }
+}
+
+/**
+ * Install packages of a release in the cache of the node_modules directory, without lifecycle scripts,
+ * and with their dependencies as they were at the end of that release.
  * @param version - The released version.
  * @param packageNames - The Traqula packages to install.
  * @returns The directory of the installation, reused once complete.
  */
 function installReference(version: string, packageNames: string[]): string {
   const sortedNames = [ ...new Set(packageNames) ].sort();
+  const packageNamesHash = createHash('sha256').update(sortedNames.join('\n')).digest('hex').slice(0, 16);
   const directory = join(
     process.cwd(),
     'node_modules',
     '.cache',
     'traqula-benchmark-references',
-    `${version}-${createHash('sha256').update(sortedNames.join('\n')).digest('hex').slice(0, 16)}`,
+    `${version}-${packageNamesHash}`,
   );
   if (!existsSync(directory)) {
-    // Installed elsewhere and moved into place when complete, so an interrupted installation is never used
+    // Moved into place once complete, so an interrupted installation is never used
     const temporaryDirectory = `${directory}-${randomUUID()}.tmp`;
     mkdirSync(temporaryDirectory, { recursive: true });
     try {
@@ -146,7 +171,7 @@ function installReference(version: string, packageNames: string[]): string {
       ]);
       for (const name of sortedNames) {
         const installedVersion = (<{ version?: unknown }> JSON.parse(
-          readFileSync(join(temporaryDirectory, 'node_modules', ...name.split('/'), 'package.json'), 'utf8'),
+          readFileSync(join(temporaryDirectory, 'node_modules', name, 'package.json')),
         )).version;
         if (installedVersion !== version) {
           throw new Error(`npm installed ${name}@${String(installedVersion)} as benchmark reference ${version}`);
@@ -161,10 +186,8 @@ function installReference(version: string, packageNames: string[]): string {
 }
 
 /**
- * Determine when a release ended: the last publication in that release of the given packages and of their Traqula
- * dependencies, as its packages are published one after the other, and not in the order of their dependencies.
- * Lerna publishes every changed package of a release with the version of that release,
- * so a Traqula package with that version is part of it.
+ * Determine when a release ended: the last publication in it of the given packages and their Traqula dependencies,
+ * as Lerna publishes every changed package of a release with its version, but not in dependency order.
  * @param directory - The directory to run npm in.
  * @param version - The released version.
  * @param packageNames - The Traqula packages of the release.
@@ -172,13 +195,8 @@ function installReference(version: string, packageNames: string[]): string {
  */
 function getReleaseTime(directory: string, version: string, packageNames: string[]): string {
   const publicationTimes: string[] = [];
-  const pendingNames = [ ...packageNames ];
-  const visitedNames = new Set<string>();
-  for (let name = pendingNames.pop(); name !== undefined; name = pendingNames.pop()) {
-    if (visitedNames.has(name)) {
-      continue;
-    }
-    visitedNames.add(name);
+  const releaseNames = new Set(packageNames);
+  for (const name of releaseNames) {
     const release = viewRelease(directory, name, version);
     if (release) {
       // Without a valid time, npm would ignore --before, and install the newest dependencies without notice
@@ -187,8 +205,11 @@ function getReleaseTime(directory: string, version: string, packageNames: string
         throw new Error(`The npm registry has no publication time of ${name}@${version}`);
       }
       publicationTimes.push(publicationTime);
-      pendingNames.push(...Object.keys(release.dependencies ?? {}).filter(dependency =>
-        TRAQULA_PACKAGE_NAME.test(dependency)));
+      for (const dependency of Object.keys(release.dependencies ?? {})) {
+        if (TRAQULA_PACKAGE_NAME.test(dependency)) {
+          releaseNames.add(dependency);
+        }
+      }
     } else if (packageNames.includes(name)) {
       throw new Error(`The benchmark reference package ${name} has no release ${version}`);
     }
@@ -203,7 +224,7 @@ function getReleaseTime(directory: string, version: string, packageNames: string
  * @param directory - The directory to run npm in.
  * @param name - The package.
  * @param version - The released version.
- * @returns The publication times of the package and the dependencies of the release, if the package has that release.
+ * @returns The version, publication times and dependencies of the release, or undefined if there is no such release.
  */
 function viewRelease(
   directory: string,
@@ -224,10 +245,15 @@ function viewRelease(
   }
 }
 
-function runNpm(directory: string, args: string[]): string {
-  // Without a shell, so the arguments are passed to npm as they are
-  // The scoped registry too, as configuration of it would take precedence over the registry
-  return execFileSync('npm', [ ...args, `--registry=${REGISTRY}`, `--@traqula:registry=${REGISTRY}` ], {
+/**
+ * Run npm on the registry Traqula is published to, also for the scope, whose configuration would take precedence.
+ * @param directory - The directory to run npm in.
+ * @param npmArguments - The arguments, passed as they are, without a shell.
+ * @returns The standard output.
+ */
+function runNpm(directory: string, npmArguments: string[]): string {
+  const registryArguments = [ `--registry=${NPM_REGISTRY_URL}`, `--@traqula:registry=${NPM_REGISTRY_URL}` ];
+  return execFileSync('npm', [ ...npmArguments, ...registryArguments ], {
     cwd: directory,
     encoding: 'utf8',
     stdio: [ 'ignore', 'pipe', 'pipe' ],

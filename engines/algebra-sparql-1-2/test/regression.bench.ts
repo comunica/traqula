@@ -1,21 +1,26 @@
-import { Parser } from '@traqula/parser-sparql-1-2';
-import { processEach, readBenchmarkWorkloads, regressionBenchmarkOptions } from '@traqula/test-utils';
-import { bench, describe } from 'vitest';
-import { toAlgebra, toAst } from '../lib/index.js';
+import * as headParser from '@traqula/parser-sparql-1-2';
+import { benchmarkImplementations, processEach, readBenchmarkWorkloads, regressionBench } from '@traqula/test-utils';
+import { describe } from 'vitest';
+import * as headAlgebra from '../lib/index.js';
+
+// The release that the history of the main branch measures these benchmarks against, see the README
+const implementations = benchmarkImplementations({ algebra: headAlgebra, parser: headParser }, '1.5.0', {
+  algebra: '@traqula/algebra-sparql-1-2',
+  parser: '@traqula/parser-sparql-1-2',
+});
 
 describe('SPARQL 1.2 algebra', () => {
-  const parser = new Parser();
-
   for (const [ workload, queries ] of readBenchmarkWorkloads('sparql')) {
-    const asts = queries.map(query => parser.parse(query));
-    const operations = asts.map(ast => toAlgebra(ast, { quads: true }));
+    regressionBench(`toAlgebra ${workload}`, implementations, ({ algebra, parser }) => {
+      const queryParser = new parser.Parser();
+      const asts = queries.map(query => queryParser.parse(query));
+      return processEach(asts, ast => algebra.toAlgebra(ast, { quads: true }));
+    });
 
-    bench(
-      `toAlgebra ${workload}`,
-      processEach(asts, ast => toAlgebra(ast, { quads: true })),
-      regressionBenchmarkOptions,
-    );
-
-    bench(`toAst ${workload}`, processEach(operations, operation => toAst(operation)), regressionBenchmarkOptions);
+    regressionBench(`toAst ${workload}`, implementations, ({ algebra, parser }) => {
+      const queryParser = new parser.Parser();
+      const operations = queries.map(query => algebra.toAlgebra(queryParser.parse(query), { quads: true }));
+      return processEach(operations, operation => algebra.toAst(operation));
+    });
   }
 });

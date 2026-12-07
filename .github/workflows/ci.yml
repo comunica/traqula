@@ -8,7 +8,7 @@ concurrency:
 env:
   DEFAULT_NODE_VERSION: 22.x
   # Location of the benchmark history in comunica/comunica-performance-results
-  PERFORMANCE_HISTORY_PATH: traqula/main/benchmarks
+  PERFORMANCE_HISTORY_PATH: traqula/main/benchmark-ratios
 
 jobs:
   tooling:
@@ -151,9 +151,15 @@ jobs:
         continue-on-error: true
         run: yarn install --frozen-lockfile --ignore-scripts
         working-directory: base
+      - name: Describe the machine
+        run: lscpu
       - name: Run benchmarks
         # Two rounds, of which the fastest results are kept, reduce the effect of noise on the runner.
         # They run in the order base, head, head, base, so a runner that slows down over time favors neither.
+        env:
+          # The main branch also measures the reference release of each benchmark, right after it,
+          # as the history stores their ratio, which unlike durations does not depend on the speed of the runner
+          TRAQULA_BENCHMARK_REFERENCES: ${{ github.event_name == 'push' }}
         run: |
           benchmark() { # <checkout directory> <round>
             (cd "$1" && yarn bench:regression --outputJson "../$1-benchmarks/$2.json")
@@ -227,7 +233,7 @@ jobs:
           output-file-path: benchmark-history.json
           github-token: ${{ env.PERFORMANCE_RESULTS_TOKEN }}
           auto-push: true
-          # Above the 20% of pull request comments, as consecutive runs on main may use different runners
+          # Above the 20% of pull request comments until the history shows how much ratios vary between runners
           alert-threshold: '130%'
           comment-on-alert: true
           summary-always: true

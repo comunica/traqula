@@ -8,7 +8,7 @@ concurrency:
 env:
   DEFAULT_NODE_VERSION: 22.x
   # Location of the benchmark history in comunica/comunica-performance-results
-  PERFORMANCE_HISTORY_PATH: traqula/main/benchmark-ratios
+  PERFORMANCE_HISTORY_PATH: traqula/main/benchmarks
 
 jobs:
   tooling:

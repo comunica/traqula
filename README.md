@@ -10,7 +10,7 @@
 <a href="https://github.com/comunica/traqula/actions?query=workflow%3ACI+branch%3Amain"><img src="https://github.com/comunica/traqula/actions/workflows/ci.yml/badge.svg" alt="Build Status"></a>
 <a href='https://coveralls.io/github/comunica/traqula?branch=main'><img src='https://coveralls.io/repos/github/comunica/traqula/badge.svg?branch=main' alt='Coverage Status' /></a>
 <a href="https://comunica.github.io/traqula/"><img src="https://img.shields.io/badge/doc-code_documentation-blueviolet"/></a>
-<a href="https://comunica.github.io/comunica-performance-results/traqula/main/benchmark-ratios/"><img src="https://img.shields.io/badge/performance-benchmarks-orange" alt="Performance Benchmarks"></a>
+<a href="https://comunica.github.io/comunica-performance-results/traqula/main/benchmarks/"><img src="https://img.shields.io/badge/performance-benchmarks-orange" alt="Performance Benchmarks"></a>
 </p>
 
 This repository is a [monorepo](https://monorepo.tools/) containing multiple packages.
@@ -42,7 +42,7 @@ To compare with another commit, run `yarn bench:regression --outputJson base.jso
 
 CI comments on each pull request how its regression benchmarks compare to its base commit, using the fastest of two alternating runs.
 
-As CI machines can differ more than twice in speed, the [benchmark history](https://comunica.github.io/comunica-performance-results/traqula/main/benchmark-ratios/) of the main branch does not store durations,
+As CI machines can differ more than twice in speed, the [benchmark history](https://comunica.github.io/comunica-performance-results/traqula/main/benchmarks/) of the main branch does not store durations,
 but the ratio of each regression benchmark's duration to that of a reference: the same benchmark on a release, measured right after it on the same machine.
 Each `regression.bench.ts` declares its reference release with `benchmarkImplementations`, and a benchmark can declare another with its own.
 CI installs that release with its dependencies as they were at the end of the release, so the reference stays the same over time.

@@ -25,10 +25,30 @@ export class DynamicGenerator<Context, Names extends string, RuleDefs extends Ge
    * @protected
    */
   protected readonly stringBuilder: string[] = [];
+  /**
+   * The implementation of each rule, created once so that generating a node does not create it again.
+   */
+  protected readonly implementations: Record<string, (ast: any, context: Context, ...args: any[]) => void> =
+    Object.create(null);
 
   public constructor(protected rules: RuleDefs) {
+    const helpers: RuleDefArg = {
+      SUBRULE: this.subrule,
+      PRINT: this.print,
+      ENSURE: this.ensure,
+      ENSURE_EITHER: this.ensureEither,
+      NEW_LINE: this.newLine,
+      HANDLE_LOC: this.handleLoc,
+      CATCHUP: this.catchup,
+
+      PRINT_WORD: this.printWord,
+      PRINT_WORDS: this.printWords,
+      PRINT_ON_EMPTY: this.printOnEmpty,
+      PRINT_ON_OWN_LINE: this.printOnOwnLine,
+    };
     // eslint-disable-next-line ts/no-unnecessary-type-assertion
     for (const rule of <GeneratorRule[]> Object.values(rules)) {
+      this.implementations[rule.name] = rule.gImpl(helpers);
       // Define function implementation
       this[<keyof (typeof this)> rule.name] =
         <any> ((input: any, context: Context & { origSource: string; offset?: number }, args: any) => {
@@ -56,31 +76,17 @@ export class DynamicGenerator<Context, Names extends string, RuleDefs extends Ge
     return <Context & GeneratorContext> this.__context;
   }
 
-  protected readonly subrule: RuleDefArg['SUBRULE'] = (cstDef, ast, ...arg) => {
-    const def = this.rules[<Names> cstDef.name];
-    if (!def) {
-      throw new Error(`Rule ${cstDef.name} not found`);
+  protected readonly subrule: RuleDefArg['SUBRULE'] = (rule, ast, ...args) => {
+    const implementation = this.implementations[rule.name];
+    if (!implementation) {
+      throw new Error(`Rule ${rule.name} not found`);
     }
 
-    const generate = (): void => def.gImpl({
-      SUBRULE: this.subrule,
-      PRINT: this.print,
-      ENSURE: this.ensure,
-      ENSURE_EITHER: this.ensureEither,
-      NEW_LINE: this.newLine,
-      HANDLE_LOC: this.handleLoc,
-      CATCHUP: this.catchup,
-
-      PRINT_WORD: this.printWord,
-      PRINT_WORDS: this.printWords,
-      PRINT_ON_EMPTY: this.printOnEmpty,
-      PRINT_ON_OWN_LINE: this.printOnOwnLine,
-    })(ast, this.getSafeContext(), ...arg);
-
+    const context = this.getSafeContext();
     if (this.factory.isLocalized(ast)) {
-      this.handleLoc(ast, generate);
+      this.handleLoc(ast, () => implementation(ast, context, ...args));
     } else {
-      generate();
+      implementation(ast, context, ...args);
     }
   };
 

@@ -199,8 +199,12 @@ jobs:
 
   performance-history:
     name: Store performance history
-    # Separate from the benchmarks, so no repository code runs with access to the token
-    needs: performance
+    # Separate from the benchmarks, so no repository code runs with access to the token,
+    # and after the tests, so only results of commits that pass them are stored
+    needs:
+      - performance
+      - test
+      - spec
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:

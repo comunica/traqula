@@ -68,63 +68,12 @@ function mentionsVariable(
 }
 
 /**
- * Keeps UPDATE operations as is, as their patterns handle graphs a bit differently.
- */
-const keepUpdateGraphs = { preVisitor: () => ({ continue: false, copy: false }) };
-
-/**
- * The graph of a pattern or path, the default graph for one without, e.g. one not built by the algebra factory.
- * @param quad the pattern or path.
- * @param defaultGraph the default graph.
- * @return the graph the pattern or path lies in.
- */
-function graphOf(quad: Algebra.Pattern | Algebra.Path, defaultGraph: RDF.DefaultGraph): Graph {
-  return <Graph | undefined> quad.graph ?? defaultGraph;
-}
-
-/**
- * Whether {@link removeAlgQuadsRecursive} can change the operation: when a pattern or path lies in a named graph,
- * or when an operation occurs in several places, since it copies those apart.
- * @param algebraTransformer the transformer deciding which keys hold operations.
- * @param defaultGraph the default graph.
- * @param op the operation to search.
- * @return whether the operation needs its quads removed.
- */
-function needsQuadRemoval(
-  algebraTransformer: TransformerSubTyped<Algebra.Operation>,
-  defaultGraph: RDF.DefaultGraph,
-  op: Algebra.Operation,
-): boolean {
-  let needed = false;
-  const visited = new Set<object>();
-  const stopAtSharedOperation = { preVisitor: (operation: object) => {
-    needed = visited.has(operation);
-    visited.add(operation);
-    return { shortcut: needed };
-  } };
-  const stopAtNamedGraphOrSharedQuad = { preVisitor: (quad: Algebra.Pattern | Algebra.Path) => {
-    needed = visited.has(quad) || !defaultGraph.equals(graphOf(quad, defaultGraph));
-    visited.add(quad);
-    return { continue: false, shortcut: needed };
-  } };
-  algebraTransformer.visitNode(op, forEveryNodeType(stopAtSharedOperation, {
-    [types.PATTERN]: stopAtNamedGraphOrSharedQuad,
-    [types.PATH]: stopAtNamedGraphOrSharedQuad,
-    [types.DELETE_INSERT]: keepUpdateGraphs,
-  }));
-  return needed;
-}
-
-/**
- * Removes the graphs of patterns and paths, wrapping them in GRAPH operations instead.
- * Returns the operation as is, without calling {@link removeAlgQuadsRecursive}, when that cannot change it.
+ * Removes quad component of triple and ...
  */
 export const removeAlgQuads: AstIndir<'removeQuads', Algebra.Operation, [Algebra.Operation]> = {
   name: 'removeQuads',
-  fun: ({ SUBRULE }) => ({ algebraFactory: AF, algebraTransformer = defaultAlgebraTransformer }, op) =>
-    needsQuadRemoval(algebraTransformer, AF.dataFactory.defaultGraph(), op) ?
-      <typeof op>SUBRULE(removeAlgQuadsRecursive, op, [], false) :
-      op,
+  fun: ({ SUBRULE }) => (_, op) =>
+    <typeof op>SUBRULE(removeAlgQuadsRecursive, op, [], false),
 };
 
 /**
@@ -181,7 +130,8 @@ unknown,
 
     // Removes the graph of a quad pattern or path, and registers it to its parent.
     const removeGraph = (copy: Algebra.Pattern | Algebra.Path): unknown => {
-      const graph = graphOf(copy, defaultGraph);
+      // A pattern or path without a graph, e.g. one not built by the algebra factory, is in the default graph
+      const graph = <Graph | undefined> copy.graph ?? defaultGraph;
       // Remove non-default graphs
       let result = copy;
       if (!defaultGraph.equals(graph)) {
@@ -311,7 +261,8 @@ unknown,
         },
         [types.PATTERN]: quadCallbacks,
         [types.PATH]: quadCallbacks,
-        [types.DELETE_INSERT]: keepUpdateGraphs,
+        // UPDATE operations with patterns handle graphs a bit differently: they are kept as is
+        [types.DELETE_INSERT]: { preVisitor: () => ({ continue: false, copy: false }) },
       }),
     );
     for (const operation of Array.isArray(result) ? result : [ result ]) {

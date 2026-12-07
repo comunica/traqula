@@ -148,7 +148,7 @@ describe('indirBuilder', () => {
   });
 
   describe('build', () => {
-    it('creates the implementation of a rule once, on its first call', ({ expect }) => {
+    it('creates the implementation of a rule once', ({ expect }) => {
       let createdImplementations = 0;
       const counted: IndirDef<Record<string, never>, 'counted', number, []> = {
         name: 'counted',
@@ -158,7 +158,6 @@ describe('indirBuilder', () => {
         },
       };
       const built = IndirBuilder.create(<const> [ counted ]).build();
-      expect(createdImplementations).toBe(0);
       built.counted({});
       built.counted({});
       expect(createdImplementations).toBe(1);

@@ -8,11 +8,24 @@ import { translateAlgModifiedQuery } from './pattern.js';
 import { removeAlgQuads } from './quads.js';
 
 import {
-  isAlgUpdateOperation,
   toUpdate,
   translateAlgCompositeUpdate,
   translateAlgUpdateOperation,
 } from './updateUnit.js';
+
+/**
+ * The types of the operations {@link translateAlgUpdateOperation} translates.
+ */
+const updateTypes: Record<Algebra.Update['type'], true> = {
+  [types.DELETE_INSERT]: true,
+  [types.LOAD]: true,
+  [types.CLEAR]: true,
+  [types.CREATE]: true,
+  [types.DROP]: true,
+  [types.ADD]: true,
+  [types.MOVE]: true,
+  [types.COPY]: true,
+};
 
 export const algToSparql: AstIndir<'algToSparql', SparqlQuery, [Algebra.Operation]> = {
   name: 'algToSparql',
@@ -25,10 +38,14 @@ export const algToSparql: AstIndir<'algToSparql', SparqlQuery, [Algebra.Operatio
     if (op.type === types.NOP) {
       return SUBRULE(toUpdate, []);
     }
-    if (SUBRULE(isAlgUpdateOperation, op)) {
-      return SUBRULE(toUpdate, [ SUBRULE(translateAlgUpdateOperation, <Algebra.Update> op) ]);
+    if (!Object.hasOwn(updateTypes, op.type)) {
+      try {
+        const result = SUBRULE(translateAlgModifiedQuery, op);
+        return <Query> result.patterns[0];
+      } catch {
+        // Not a query, but possibly an update that a patch of translateAlgUpdateOperation supports
+      }
     }
-    const result = SUBRULE(translateAlgModifiedQuery, op);
-    return <Query> result.patterns[0];
+    return SUBRULE(toUpdate, [ SUBRULE(translateAlgUpdateOperation, <Algebra.Update> op) ]);
   },
 };

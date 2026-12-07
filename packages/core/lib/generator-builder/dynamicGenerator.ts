@@ -26,13 +26,19 @@ export class DynamicGenerator<Context, Names extends string, RuleDefs extends Ge
    */
   protected readonly stringBuilder: string[] = [];
   /**
-   * The implementation of each rule, created once so that generating a node does not create it again.
+   * The rules registered when this generator was built, by name.
+   */
+  private readonly registeredRules: Record<string, GeneratorRule<Context>> = Object.create(null);
+  /**
+   * The implementation of each rule generated so far, created on its first use so that building stays cheap.
    */
   protected readonly implementations: Record<string, (ast: any, context: Context, ...args: any[]) => void> =
     Object.create(null);
 
+  private readonly helpers: RuleDefArg;
+
   public constructor(rules: RuleDefs) {
-    const helpers: RuleDefArg = {
+    this.helpers = {
       SUBRULE: this.subrule,
       PRINT: this.print,
       ENSURE: this.ensure,
@@ -48,7 +54,7 @@ export class DynamicGenerator<Context, Names extends string, RuleDefs extends Ge
     };
     // eslint-disable-next-line ts/no-unnecessary-type-assertion
     for (const rule of <GeneratorRule[]> Object.values(rules)) {
-      this.implementations[rule.name] = rule.gImpl(helpers);
+      this.registeredRules[rule.name] = rule;
       // Define function implementation
       this[<keyof (typeof this)> rule.name] =
         <any> ((input: any, context: Context & { origSource: string; offset?: number }, args: any) => {
@@ -78,11 +84,7 @@ export class DynamicGenerator<Context, Names extends string, RuleDefs extends Ge
   }
 
   protected readonly subrule: RuleDefArg['SUBRULE'] = (rule, ast, ...args) => {
-    const implementation = this.implementations[rule.name];
-    if (!implementation) {
-      throw new Error(`Rule ${rule.name} not found`);
-    }
-
+    const implementation = this.implementations[rule.name] ?? this.createImplementation(rule.name);
     const context = this.getSafeContext();
     const generate = (): void => implementation(ast, context, ...args);
     if (this.factory.isLocalized(ast)) {
@@ -91,6 +93,21 @@ export class DynamicGenerator<Context, Names extends string, RuleDefs extends Ge
       generate();
     }
   };
+
+  /**
+   * Creates the implementation of a registered rule.
+   * @param name the name of the rule.
+   * @return the implementation of the rule.
+   */
+  private createImplementation(name: string): (ast: any, context: Context, ...args: any[]) => void {
+    const rule = this.registeredRules[name];
+    if (!rule) {
+      throw new Error(`Rule ${name} not found`);
+    }
+    const implementation = rule.gImpl(this.helpers);
+    this.implementations[name] = implementation;
+    return implementation;
+  }
 
   protected readonly handleLoc: RuleDefArg['HANDLE_LOC'] = (localized, handle) => {
     const loc = localized.loc;

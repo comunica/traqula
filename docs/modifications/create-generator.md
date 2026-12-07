@@ -23,7 +23,7 @@ When you want to create both a parser and a generator, we advise you to create o
 3. remaining optional parameters,
 and that function return nothing.
 
-`gImpl` is called once when the generator is built, so keep per-call state within the function it returns.
+`gImpl` is called once per built generator, on the first use of the rule, so keep per-call state within the function it returns.
 
 The helper functions exposed are:
 * **SUBRULE**: Generate a given subrule.

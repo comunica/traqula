@@ -148,6 +148,22 @@ describe('indirBuilder', () => {
   });
 
   describe('build', () => {
+    it('creates the implementation of a rule once, on its first call', ({ expect }) => {
+      let createdImplementations = 0;
+      const counted: IndirDef<Record<string, never>, 'counted', number, []> = {
+        name: 'counted',
+        fun: () => {
+          createdImplementations++;
+          return () => createdImplementations;
+        },
+      };
+      const built = IndirBuilder.create(<const> [ counted ]).build();
+      expect(createdImplementations).toBe(0);
+      built.counted({});
+      built.counted({});
+      expect(createdImplementations).toBe(1);
+    });
+
     it('restores the context of a rule after a call nested in it', ({ expect }) => {
       type Context = { name: string };
       let transformer: { nested: (context: Context) => string } | undefined;

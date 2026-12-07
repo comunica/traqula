@@ -26,7 +26,7 @@ Similar to `ParserRule` and `GeneratorRule`, a transformer pipeline uses `IndirD
 An `IndirDef` has a `name` and a `fun` function.
 The `fun` function receives helper utilities (currently just `SUBRULE` for calling other definitions)
 and returns the actual implementation, which receives a context and optional parameters.
-`fun` is called once when the transformer is built, so keep per-call state within the implementation it returns:
+`fun` is called once per built transformer, on the first use of the rule, so keep per-call state within the implementation it returns:
 
 ```typescript
 import { type IndirDef } from '@traqula/core';

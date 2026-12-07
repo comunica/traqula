@@ -3,10 +3,16 @@ import type { IndirDef, IndirDefArg, IndirectionMap } from './helpers.js';
 export class DynamicIndirect<Context, Names extends string, RuleDefs extends IndirectionMap<Names>> {
   protected __context: Context | undefined = undefined;
   /**
-   * The implementation of each rule, created once so that calling a rule does not create it again.
+   * The rules registered when this object was built, by name.
+   */
+  private readonly registeredRules: Record<string, IndirDef<Context>> = Object.create(null);
+  /**
+   * The implementation of each rule called so far, created on its first call so that building stays cheap.
    */
   protected readonly implementations: Record<string, (context: Context, ...args: any[]) => unknown> =
     Object.create(null);
+
+  private readonly helpers: IndirDefArg;
 
   /**
    * The number of rule calls in progress, so a call nested in a rule can restore the context of that rule.
@@ -14,9 +20,9 @@ export class DynamicIndirect<Context, Names extends string, RuleDefs extends Ind
   private callDepth = 0;
 
   public constructor(rules: RuleDefs) {
-    const helpers: IndirDefArg = { SUBRULE: this.subrule };
+    this.helpers = { SUBRULE: this.subrule };
     for (const rule of Object.values(<Record<string, IndirDef<Context>>>rules)) {
-      this.implementations[rule.name] = rule.fun(helpers);
+      this.registeredRules[rule.name] = rule;
       this[<keyof (typeof this)>rule.name] = <any> ((context: Context, ...args: any): any => {
         const callerContext = this.__context;
         this.setContext(context);
@@ -43,10 +49,22 @@ export class DynamicIndirect<Context, Names extends string, RuleDefs extends Ind
   }
 
   protected readonly subrule: IndirDefArg['SUBRULE'] = (rule, ...args) => {
-    const implementation = this.implementations[rule.name];
-    if (!implementation) {
-      throw new Error(`Rule ${rule.name} not found`);
-    }
+    const implementation = this.implementations[rule.name] ?? this.createImplementation(rule.name);
     return <any> implementation(this.getSafeContext(), ...args);
   };
+
+  /**
+   * Creates the implementation of a registered rule.
+   * @param name the name of the rule.
+   * @return the implementation of the rule.
+   */
+  private createImplementation(name: string): (context: Context, ...args: any[]) => unknown {
+    const rule = this.registeredRules[name];
+    if (!rule) {
+      throw new Error(`Rule ${name} not found`);
+    }
+    const implementation = rule.fun(this.helpers);
+    this.implementations[name] = implementation;
+    return implementation;
+  }
 }

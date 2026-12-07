@@ -7,13 +7,25 @@ import { benchmarkImplementations, regressionBench, regressionBenchmarkOptions }
 
 vi.mock(import('node:child_process'), () => ({ execFileSync: vi.fn() }));
 
+interface FakeRelease {
+  version?: string;
+  time?: string;
+  dependencies?: Record<string, string>;
+}
+
 /**
  * Let npm answer from a fake registry of releases, keyed by `<package>@<version>`,
  * and install each package as a module that exports its name and version.
- * @param releases - The publication time and dependencies of each release.
+ * @param releases - The fields of each release, its version being that of its key unless given.
+ * @param installation - What npm installs instead of the requested version and of a module exporting its name.
+ * @param installation.version - The version to install instead.
+ * @param installation.code - The code of the module to install instead.
  * @returns The arguments of every npm call, filled in as npm is called.
  */
-function fakeNpm(releases: Record<string, { time: string; dependencies?: Record<string, string> }>): string[][] {
+function fakeNpm(
+  releases: Record<string, FakeRelease>,
+  installation: { version?: string; code?: string } = {},
+): string[][] {
   const calls: string[][] = [];
   vi.mocked(execFileSync).mockImplementation(<typeof execFileSync> <unknown> ((
     command: string,
@@ -27,17 +39,28 @@ function fakeNpm(releases: Record<string, { time: string; dependencies?: Record<
         throw Object.assign(new Error('Command failed'), { stdout: '{\n  "error": {\n    "code": "E404"\n  }\n}\n' });
       }
       const version = args[1].slice(args[1].lastIndexOf('@') + 1);
-      return JSON.stringify({ time: { [version]: release.time }, dependencies: release.dependencies });
+      const fields: Record<string, unknown> = {
+        version: release.version ?? version,
+        time: release.time === undefined ? undefined : { [version]: release.time },
+        dependencies: release.dependencies,
+      };
+      // Like npm, which prints only the value of the one requested field that a release has
+      const presentFields = args.slice(2).filter(arg => !arg.startsWith('--') && fields[arg] !== undefined);
+      return JSON.stringify(presentFields.length === 1 ?
+        fields[presentFields[0]] :
+        Object.fromEntries(presentFields.map(field => [ field, fields[field] ])));
     }
     for (const specifier of args.filter(arg => arg.startsWith('@'))) {
       const separator = specifier.lastIndexOf('@');
-      const packageDirectory = join(options.cwd, 'node_modules', specifier.slice(0, separator));
+      const name = specifier.slice(0, separator);
+      const version = installation.version ?? specifier.slice(separator + 1);
+      const packageDirectory = join(options.cwd, 'node_modules', name);
       mkdirSync(packageDirectory, { recursive: true });
-      writeFileSync(join(packageDirectory, 'package.json'), JSON.stringify({ main: 'index.js' }));
-      writeFileSync(join(packageDirectory, 'index.js'), `module.exports = ${JSON.stringify({
-        name: specifier.slice(0, separator),
-        version: specifier.slice(separator + 1),
-      })};`);
+      writeFileSync(join(packageDirectory, 'package.json'), JSON.stringify({ name, version, main: 'index.js' }));
+      writeFileSync(
+        join(packageDirectory, 'index.js'),
+        installation.code ?? `module.exports = ${JSON.stringify({ name, version })};`,
+      );
     }
     return '';
   }));
@@ -71,7 +94,17 @@ describe('benchmarkReferences', () => {
     });
 
     it('rejects a reference that is not a released version', ({ expect }) => {
-      for (const version of [ 'latest', '1.0', '^1.0.0', '1.0.0 || 2.0.0', '../1.0.0', '--registry=https://example.org' ]) {
+      for (const version of [
+        'latest',
+        '1.0',
+        '^1.0.0',
+        '1.0.0 || 2.0.0',
+        '../1.0.0',
+        '--registry=https://example.org',
+        '01.0.0',
+        '1.0.00',
+        '1.0.0-ALPHA.1',
+      ]) {
         expect(() => benchmarkImplementations(head, version, packageNames)).toThrow('is not a released version');
       }
       expect(execFileSync).not.toHaveBeenCalled();
@@ -106,6 +139,7 @@ describe('benchmarkReferences', () => {
       });
       expect(calls.filter(call => call[1] === 'view').map(call => call[2]).sort())
         .toEqual([ '@traqula/a@1.0.0', '@traqula/b@1.0.0', '@traqula/unchanged@1.0.0' ]);
+      expect(calls.every(call => call.at(-1) === '--registry=https://registry.npmjs.org/')).toBe(true);
       expect(calls.filter(call => call[1] === 'install')).toEqual([[
         'npm',
         'install',
@@ -116,7 +150,38 @@ describe('benchmarkReferences', () => {
         '--before=2026-01-01T10:05:00.000Z',
         '@traqula/a@1.0.0',
         '@traqula/b@1.0.0',
+        '--registry=https://registry.npmjs.org/',
       ]]);
+    });
+
+    it('fails when npm reports no valid publication time of the release', ({ expect }) => {
+      for (const release of [
+        { version: '1.0.1', time: '2026-01-01T10:00:00.000Z' },
+        { dependencies: { '@traqula/b': '^1.0.0' }},
+        { time: 'undefined' },
+      ]) {
+        fakeNpm({ '@traqula/a@1.0.0': release });
+        expect(() => benchmarkImplementations({ a: {}}, '1.0.0', { a: '@traqula/a' }))
+          .toThrow('The npm registry has no publication time of @traqula/a@1.0.0');
+      }
+    });
+
+    it('fails when npm installs another version than the release', ({ expect }) => {
+      fakeNpm({ '@traqula/a@1.0.0': { time: '2026-01-01T10:00:00.000Z' }}, { version: '1.0.1' });
+      expect(() => benchmarkImplementations({ a: {}}, '1.0.0', { a: '@traqula/a' }))
+        .toThrow('npm installed @traqula/a@1.0.1 as benchmark reference 1.0.0');
+      expect(readdirSync(join(workingDirectory, 'node_modules', '.cache', 'traqula-benchmark-references'))).toEqual([]);
+    });
+
+    it('fails when the release loads a module from outside its installation', ({ expect }) => {
+      const outsideFile = join(workingDirectory, 'outside.cjs');
+      writeFileSync(outsideFile, 'module.exports = {};');
+      fakeNpm(
+        { '@traqula/a@1.0.0': { time: '2026-01-01T10:00:00.000Z' }},
+        { code: `module.exports = require(${JSON.stringify(outsideFile)});` },
+      );
+      expect(() => benchmarkImplementations({ a: {}}, '1.0.0', { a: '@traqula/a' }))
+        .toThrow(/^The benchmark reference 1\.0\.0 loaded .*outside\.cjs, outside its installation$/u);
     });
 
     it('reuses a completed installation', ({ expect }) => {

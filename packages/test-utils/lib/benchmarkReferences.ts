@@ -1,9 +1,9 @@
 /* eslint-disable import/no-nodejs-modules */
 import { execFileSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
-import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 import { bench } from 'vitest';
 import { regressionBenchmarkOptions } from './benchmarks.js';
 
@@ -15,9 +15,15 @@ export const BENCHMARK_REFERENCES_VARIABLE = 'TRAQULA_BENCHMARK_REFERENCES';
 
 /**
  * Only Traqula's own releases can be a reference, so a reference never installs an arbitrary npm package.
+ * Versions must be written as npm stores them, as npm also accepts variants such as `01.5.0` for `1.5.0`.
  */
 const TRAQULA_PACKAGE_NAME = /^@traqula\/[\da-z][\da-z-]*$/u;
-const RELEASE_VERSION = /^\d+\.\d+\.\d+(?:-[\da-z]+(?:\.[\da-z]+)*)?$/iu;
+const RELEASE_VERSION = /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-[\da-z]+(?:\.[\da-z]+)*)?$/u;
+
+/**
+ * The registry that Traqula is published to, which references are installed from whatever npm is configured with.
+ */
+const REGISTRY = 'https://registry.npmjs.org/';
 
 /**
  * The modules that regression benchmarks run on: those of the current sources,
@@ -60,9 +66,19 @@ export function benchmarkImplementations<T extends Record<string, object>>(
   }
   // Loaded with Node's own require, so vitest's aliases, which redirect the imports of Traqula packages to their
   // sources, cannot replace the release, or any of its dependencies, by the code under test.
-  const requireReference = createRequire(join(installReference(referenceVersion, names), 'package.json'));
+  // Real path, as Node identifies loaded modules by their real path
+  const directory = realpathSync(installReference(referenceVersion, names));
+  const requireReference = createRequire(join(directory, 'package.json'));
+  const loadedFiles = new Set(Object.keys(requireReference.cache));
   const modules = <T> Object.fromEntries(Object.entries<string>(packageNames)
     .map(([ key, name ]) => [ key, requireReference(name) ]));
+  // Node looks for a module that is missing in the installation in the node_modules directories above it,
+  // which hold the packages of the workspace, so the release must not have loaded any file from elsewhere
+  const outsideFile = Object.keys(requireReference.cache)
+    .find(file => !loadedFiles.has(file) && !file.startsWith(`${directory}${sep}`));
+  if (outsideFile !== undefined) {
+    throw new Error(`The benchmark reference ${referenceVersion} loaded ${outsideFile}, outside its installation`);
+  }
   return { head, reference: { version: referenceVersion, modules }};
 }
 
@@ -121,6 +137,14 @@ function installReference(version: string, packageNames: string[]): string {
         `--before=${releaseTime}`,
         ...sortedNames.map(name => `${name}@${version}`),
       ]);
+      for (const name of sortedNames) {
+        const installedVersion = (<{ version?: unknown }> JSON.parse(
+          readFileSync(join(temporaryDirectory, 'node_modules', ...name.split('/'), 'package.json'), 'utf8'),
+        )).version;
+        if (installedVersion !== version) {
+          throw new Error(`npm installed ${name}@${String(installedVersion)} as benchmark reference ${version}`);
+        }
+      }
       renameSync(temporaryDirectory, directory);
     } finally {
       rmSync(temporaryDirectory, { recursive: true, force: true });
@@ -150,7 +174,12 @@ function getReleaseTime(directory: string, version: string, packageNames: string
     visitedNames.add(name);
     const release = viewRelease(directory, name, version);
     if (release) {
-      publicationTimes.push(release.time[version]);
+      // Without a valid time, npm would ignore --before, and install the newest dependencies without notice
+      const publicationTime = release.version === version ? release.time?.[version] : undefined;
+      if (publicationTime === undefined || Number.isNaN(Date.parse(publicationTime))) {
+        throw new Error(`The npm registry has no publication time of ${name}@${version}`);
+      }
+      publicationTimes.push(publicationTime);
       pendingNames.push(...Object.keys(release.dependencies ?? {}).filter(dependency =>
         TRAQULA_PACKAGE_NAME.test(dependency)));
     } else if (packageNames.includes(name)) {
@@ -173,9 +202,11 @@ function viewRelease(
   directory: string,
   name: string,
   version: string,
-): { time: Record<string, string>; dependencies?: Record<string, string> } | undefined {
+): { version?: string; time?: Record<string, string>; dependencies?: Record<string, string> } | undefined {
   try {
-    return JSON.parse(runNpm(directory, [ 'view', `${name}@${version}`, 'time', 'dependencies', '--json' ]));
+    // With the version, which every release has, npm returns an object of the fields,
+    // rather than only the value of the one field that a release without dependencies has
+    return JSON.parse(runNpm(directory, [ 'view', `${name}@${version}`, 'version', 'time', 'dependencies', '--json' ]));
   } catch (error: unknown) {
     // A package or version that is not in the registry fails with this code in the JSON output
     const output = (<{ stdout?: unknown }> error).stdout;
@@ -188,5 +219,9 @@ function viewRelease(
 
 function runNpm(directory: string, args: string[]): string {
   // Without a shell, so the arguments are passed to npm as they are
-  return execFileSync('npm', args, { cwd: directory, encoding: 'utf8', stdio: [ 'ignore', 'pipe', 'pipe' ]});
+  return execFileSync('npm', [ ...args, `--registry=${REGISTRY}` ], {
+    cwd: directory,
+    encoding: 'utf8',
+    stdio: [ 'ignore', 'pipe', 'pipe' ],
+  });
 }

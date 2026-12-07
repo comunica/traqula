@@ -134,6 +134,8 @@ jobs:
           path: head
           # On pull requests, the merge commit and its first parent, the base commit to compare with
           fetch-depth: 2
+          # The benchmarks and the reference releases they install need no token
+          persist-credentials: false
       - name: Check out the base commit
         if: github.event_name == 'pull_request'
         run: git -C head worktree add --detach ../base HEAD^1
@@ -194,6 +196,14 @@ jobs:
           path: |
             comparison-comment.md
             comparison-pull-request.txt
+      - name: Check the reference benchmarks
+        # Pull requests do not measure the reference releases that the main branch does, so they run those once,
+        # after the comparison, to fail on an invalid reference before it is merged instead of after
+        if: github.event_name == 'pull_request'
+        env:
+          TRAQULA_BENCHMARK_REFERENCES: true
+        run: yarn bench:regression --testNamePattern ' \[reference '
+        working-directory: head
       - name: Convert the results for the history
         if: github.event_name == 'push'
         run: node head/scripts/bin/benchmark-history.ts head-benchmarks > benchmark-history.json

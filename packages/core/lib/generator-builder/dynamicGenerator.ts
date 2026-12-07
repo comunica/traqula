@@ -56,6 +56,7 @@ export class DynamicGenerator<Context, Names extends string, RuleDefs extends Ge
           this.toEnsure.length = 0;
           this.origSource = context.origSource;
           this.generatedUntil = context?.offset ?? 0;
+          this.handledInlineSource = undefined;
           this.setContext(context);
 
           this.subrule(rule, input, args);

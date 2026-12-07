@@ -83,8 +83,7 @@ function graphOf(quad: Algebra.Pattern | Algebra.Path, defaultGraph: RDF.Default
 }
 
 /**
- * Whether {@link removeAlgQuadsRecursive} can change the operation: when a pattern or path lies in a named graph,
- * or when an operation occurs in several places, since it copies those apart.
+ * Whether {@link removeAlgQuadsRecursive} can change the operation: when a pattern or path lies in a named graph.
  * @param algebraTransformer the transformer deciding which keys hold operations.
  * @param defaultGraph the default graph.
  * @param op the operation to search.
@@ -96,28 +95,23 @@ function needsQuadRemoval(
   op: Algebra.Operation,
 ): boolean {
   let needed = false;
-  const visited = new Set<object>();
-  const stopAtSharedOperation = { preVisitor: (operation: object) => {
-    needed = visited.has(operation);
-    visited.add(operation);
-    return { shortcut: needed };
-  } };
-  const stopAtNamedGraphOrSharedQuad = { preVisitor: (quad: Algebra.Pattern | Algebra.Path) => {
-    needed = visited.has(quad) || !defaultGraph.equals(graphOf(quad, defaultGraph));
-    visited.add(quad);
+  const stopAtNamedGraph = { preVisitor: (quad: Algebra.Pattern | Algebra.Path) => {
+    needed = !defaultGraph.equals(graphOf(quad, defaultGraph));
     return { continue: false, shortcut: needed };
   } };
-  algebraTransformer.visitNode(op, forEveryNodeType(stopAtSharedOperation, {
-    [types.PATTERN]: stopAtNamedGraphOrSharedQuad,
-    [types.PATH]: stopAtNamedGraphOrSharedQuad,
+  algebraTransformer.visitNode(op, {
+    [types.PATTERN]: stopAtNamedGraph,
+    [types.PATH]: stopAtNamedGraph,
     [types.DELETE_INSERT]: keepUpdateGraphs,
-  }));
+  });
   return needed;
 }
 
 /**
  * Removes the graphs of patterns and paths, wrapping them in GRAPH operations instead.
  * Returns the operation as is, without calling {@link removeAlgQuadsRecursive}, when that cannot change it.
+ * An operation occurring in several places then stays shared, which later steps of `toAst` do not handle,
+ * as they compare operations by identity. The parser never produces such input.
  */
 export const removeAlgQuads: AstIndir<'removeQuads', Algebra.Operation, [Algebra.Operation]> = {
   name: 'removeQuads',

@@ -19,7 +19,6 @@ export const toAst12Builder = IndirBuilder
     [algToSparql.name]: [SparqlQuery, [Algebra.Operation]];
   }>();
 
-// Built once: the transformer only keeps the context of the call in progress.
 const toAst12Transformer = toAst12Builder.build();
 
 /**

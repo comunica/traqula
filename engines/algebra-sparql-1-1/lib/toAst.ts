@@ -198,7 +198,6 @@ export const toAst11Builder = IndirBuilder
     algToSparql,
   );
 
-// Built once: the transformer only keeps the context of the call in progress.
 const toAst11Transformer = toAst11Builder.build();
 
 /**

@@ -103,17 +103,17 @@ void,
 > = {
   name: 'translateTripleNesting',
   fun: (s) => {
+    const { SUBRULE } = s;
     const translateTripleNesting11 = translateTripleNesting.fun(s);
     return (c, triple, result) => {
       translateTripleNesting11(c, <T11.TripleNesting>triple, result);
-      const SUBRULE = s.SUBRULE;
       const { subject, predicate, object } = result.at(-1)!;
       const { astFactory: F, dataFactory } = c;
       if (triple.annotations && triple.annotations.length > 0) {
-      // Blocks know who identifies them. -> Can just add it to list of triples
-      //  -> a blocks identifier only need to be registered when the identifier is not explicitly registered before.
-      //  We register: <annotationNode, reifies, tripleNesting>
-      // You cannot have an annotation on a triple that has paths
+        // Blocks know who identifies them. -> Can just add it to list of triples
+        //  -> a blocks identifier only need to be registered when the identifier is not explicitly registered before.
+        //  We register: <annotationNode, reifies, tripleNesting>
+        // You cannot have an annotation on a triple that has paths
         const asTerm = dataFactory.quad(subject, <Exclude<typeof predicate, T11.PathPure>> predicate, object);
         const registered = new Set<string>();
         for (const annotation of triple.annotations) {

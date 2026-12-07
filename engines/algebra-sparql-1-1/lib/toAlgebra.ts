@@ -91,7 +91,6 @@ export const toAlgebra11Builder = IndirBuilder
     translateQuery,
   );
 
-// Built once: the transformer only keeps the context of the call in progress.
 const toAlgebra11Transformer = toAlgebra11Builder.build();
 
 /**

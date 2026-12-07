@@ -146,4 +146,25 @@ describe('indirBuilder', () => {
       );
     });
   });
+
+  describe('build', () => {
+    it('restores the context of a rule after a call nested in it', ({ expect }) => {
+      type Context = { name: string };
+      let transformer: { nested: (context: Context) => string } | undefined;
+      const nested: IndirDef<Context, 'nested', string, []> = {
+        name: 'nested',
+        fun: () => context => context.name,
+      };
+      const outer: IndirDef<Context, 'outer', string, []> = {
+        name: 'outer',
+        fun: ({ SUBRULE }) => () => {
+          transformer!.nested({ name: 'inner' });
+          return SUBRULE(nested);
+        },
+      };
+      const built = IndirBuilder.create(<const> [ nested, outer ]).build();
+      transformer = built;
+      expect(built.outer({ name: 'outer' })).toBe('outer');
+    });
+  });
 });

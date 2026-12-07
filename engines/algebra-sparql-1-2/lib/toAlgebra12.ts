@@ -114,7 +114,6 @@ export const toAlgebra12Builder = IndirBuilder
     [translateQuery.name]: [A.Operation, [T12.SparqlQuery, boolean | undefined, boolean | undefined]];
   }>();
 
-// Built once: the transformer only keeps the context of the call in progress.
 const toAlgebra12Transformer = toAlgebra12Builder.build();
 
 /**

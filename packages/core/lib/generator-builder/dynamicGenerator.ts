@@ -31,7 +31,7 @@ export class DynamicGenerator<Context, Names extends string, RuleDefs extends Ge
   protected readonly implementations: Record<string, (ast: any, context: Context, ...args: any[]) => void> =
     Object.create(null);
 
-  public constructor(protected rules: RuleDefs) {
+  public constructor(rules: RuleDefs) {
     const helpers: RuleDefArg = {
       SUBRULE: this.subrule,
       PRINT: this.print,
@@ -83,64 +83,64 @@ export class DynamicGenerator<Context, Names extends string, RuleDefs extends Ge
     }
 
     const context = this.getSafeContext();
+    const generate = (): void => implementation(ast, context, ...args);
     if (this.factory.isLocalized(ast)) {
-      this.handleLoc(ast, () => implementation(ast, context, ...args));
+      this.handleLoc(ast, generate);
     } else {
-      implementation(ast, context, ...args);
+      generate();
     }
   };
 
   protected readonly handleLoc: RuleDefArg['HANDLE_LOC'] = (localized, handle) => {
-    // Most nodes are generated, so check that first
-    if (this.factory.isSourceLocationNodeAutoGenerate(localized.loc)) {
-      return handle();
-    }
-    if (this.factory.isSourceLocationNoMaterialize(localized.loc)) {
-      return;
-    }
-    if (this.factory.isSourceLocationStringReplace(localized.loc)) {
-      this.catchup(localized.loc.start);
-      this.print(localized.loc.newSource);
-      this.generatedUntil = localized.loc.end;
-      return;
-    }
-    if (this.factory.isSourceLocationNodeReplace(localized.loc)) {
-      this.catchup(localized.loc.start);
-      this.generatedUntil = localized.loc.end;
-    }
-    if (this.factory.isSourceLocationSource(localized.loc)) {
-      this.catchup(localized.loc.start);
-    }
-    if (this.factory.isSourceLocationInlinedSource(localized.loc) && this.handledInlineSource !== localized.loc) {
-      // Idempotence: calling handleLoc on the same AST multiple times should be the same as doing it once.
-      this.handledInlineSource = localized.loc;
-      // Like normal, catch up until the start of what this node represents.
-      this.catchup(localized.loc.start);
-      // Save pointer location of current source and register new source.
-      const origSource = this.origSource;
-      const origPointer = this.generatedUntil;
-      this.origSource = localized.loc.newSource;
-      this.generatedUntil = 0;
-      // Catchup the new source to where this node starts representing the source.
-      this.catchup(localized.loc.startOnNew);
+    const loc = localized.loc;
+    switch (loc.sourceLocationType) {
+      case 'noMaterialize':
+        return;
+      case 'stringReplace':
+        this.catchup(loc.start);
+        this.print(loc.newSource);
+        this.generatedUntil = loc.end;
+        return;
+      case 'nodeReplace':
+        this.catchup(loc.start);
+        this.generatedUntil = loc.end;
+        return handle();
+      case 'source': {
+        this.catchup(loc.start);
+        const ret = handle();
+        this.catchup(loc.end);
+        return ret;
+      }
+      case 'inlinedSource': {
+        // Idempotence: calling handleLoc on the same AST multiple times should be the same as doing it once.
+        if (this.handledInlineSource === loc) {
+          return handle();
+        }
+        this.handledInlineSource = loc;
+        // Like normal, catch up until the start of what this node represents.
+        this.catchup(loc.start);
+        // Save pointer location of current source and register new source.
+        const origSource = this.origSource;
+        const origPointer = this.generatedUntil;
+        this.origSource = loc.newSource;
+        this.generatedUntil = 0;
+        // Catchup the new source to where this node starts representing the source.
+        this.catchup(loc.startOnNew);
 
-      const ret = this.handleLoc(localized.loc, handle);
+        const ret = this.handleLoc(loc, handle);
 
-      // Catchup so the entire new source is generated outside what this node represents.
-      this.generatedUntil = localized.loc.endOnNew;
-      this.catchup(this.origSource.length);
-      // Recover the original source and register that you generated the range of this node.
-      this.origSource = origSource;
-      this.generatedUntil = Math.max(origPointer, localized.loc.end);
-      return ret;
+        // Catchup so the entire new source is generated outside what this node represents.
+        this.generatedUntil = loc.endOnNew;
+        this.catchup(this.origSource.length);
+        // Recover the original source and register that you generated the range of this node.
+        this.origSource = origSource;
+        this.generatedUntil = Math.max(origPointer, loc.end);
+        return ret;
+      }
+      // AutoGenerate
+      default:
+        return handle();
     }
-
-    const ret = handle();
-
-    if (this.factory.isSourceLocationSource(localized.loc)) {
-      this.catchup(localized.loc.end);
-    }
-    return ret;
   };
 
   /**

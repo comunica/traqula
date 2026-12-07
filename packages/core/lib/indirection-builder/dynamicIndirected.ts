@@ -8,13 +8,19 @@ export class DynamicIndirect<Context, Names extends string, RuleDefs extends Ind
   protected readonly implementations: Record<string, (context: Context, ...args: any[]) => unknown> =
     Object.create(null);
 
-  public constructor(protected rules: RuleDefs) {
+  public constructor(rules: RuleDefs) {
     const helpers: IndirDefArg = { SUBRULE: this.subrule };
     for (const rule of Object.values(<Record<string, IndirDef<Context>>>rules)) {
       this.implementations[rule.name] = rule.fun(helpers);
       this[<keyof (typeof this)>rule.name] = <any> ((context: Context, ...args: any): any => {
+        // Restore the context of the caller, so a call nested in a rule does not change the context of that rule
+        const callerContext = this.__context;
         this.setContext(context);
-        return this.subrule(rule, ...args);
+        try {
+          return this.subrule(rule, ...args);
+        } finally {
+          this.__context = callerContext;
+        }
       });
     }
   }

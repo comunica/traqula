@@ -1,5 +1,5 @@
 import type { Algebra } from '@traqula/algebra-transformations-1-1';
-import { AlgebraFactory, Canonicalizer, algebraUtils, createAstContext, createAlgebraContext }
+import { AlgebraFactory, Canonicalizer, Types, algebraUtils, createAstContext, createAlgebraContext }
   from '@traqula/algebra-transformations-1-1';
 import { Generator } from '@traqula/generator-sparql-1-1';
 import { Parser } from '@traqula/parser-sparql-1-1';
@@ -283,6 +283,36 @@ GROUP BY ?s`);
   }
 }`);
     });
+  });
+
+  describe('a group occurring in several places', () => {
+    const x = AF.dataFactory.variable!('x');
+    const exists = (input: Algebra.Operation): Algebra.Expression => AF.createExistenceExpression(false, input);
+    function group(): Algebra.Group {
+      let operation = toAlgebra(parser.parse('SELECT ?x (COUNT(?y) AS ?c) WHERE { ?x ?p ?y } GROUP BY ?x'));
+      while (operation.type !== Types.GROUP) {
+        operation = (<Algebra.Single> operation).input;
+      }
+      return operation;
+    }
+    function generate(op: Algebra.Operation): string {
+      return generator.generate(F.forcedAutoGenTree(toAst(op)));
+    }
+
+    const queries: Record<string, (outer: Algebra.Group, inner: Algebra.Group) => Algebra.Operation> = {
+      HAVING: (outer, inner) => AF.createProject(AF.createFilter(outer, exists(inner)), [ x ]),
+      'a SELECT expression': (outer, inner) => AF.createProject(
+        AF.createExtend(outer, AF.dataFactory.variable!('e'), exists(inner)),
+        [ x, AF.dataFactory.variable!('e') ],
+      ),
+      'ORDER BY': (outer, inner) => AF.createProject(AF.createOrderBy(outer, [ exists(inner) ]), [ x ]),
+    };
+    for (const [ position, query ] of Object.entries(queries)) {
+      it(`translates the group of a query in an EXISTS of its ${position} like a copy of it`, ({ expect }) => {
+        const shared = group();
+        expect(generate(query(shared, shared))).toBe(generate(query(group(), group())));
+      });
+    }
   });
 
   describe('removing the graphs of quads', () => {

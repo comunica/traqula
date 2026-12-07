@@ -110,8 +110,6 @@ function needsQuadRemoval(
 /**
  * Removes the graphs of patterns and paths, wrapping them in GRAPH operations instead.
  * Returns the operation as is, without calling {@link removeAlgQuadsRecursive}, when that cannot change it.
- * An operation occurring in several places then stays shared, which later steps of `toAst` do not handle,
- * as they compare operations by identity. The parser never produces such input.
  */
 export const removeAlgQuads: AstIndir<'removeQuads', Algebra.Operation, [Algebra.Operation]> = {
   name: 'removeQuads',

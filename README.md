@@ -49,7 +49,7 @@ CI installs that release with its dependencies as they were at the end of the re
 Moving a benchmark to a newer reference starts a new series in the history, as the reference is part of its name there.
 An engine without a release, such as a new ShEx engine, passes only `{ head }` as implementations to `regressionBench`:
 it is compared on pull requests, and enters the history once it has a release to reference.
-Pull requests run each reference benchmark once, so an invalid reference fails before it is merged.
+Pull requests also run the reference benchmarks, apart from the comparison, so an invalid reference fails before it is merged.
 As ratios compare the sources as Vitest runs them with the release as published, an upgrade of Vitest can shift them all at once.
 To measure the references locally, set the environment variable `TRAQULA_BENCHMARK_REFERENCES=true`, which runs npm to install them, so not on Windows.
 

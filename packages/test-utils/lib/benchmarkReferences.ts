@@ -69,15 +69,22 @@ export function benchmarkImplementations<T extends Record<string, object>>(
   // Real path, as Node identifies loaded modules by their real path
   const directory = realpathSync(installReference(referenceVersion, names));
   const requireReference = createRequire(join(directory, 'package.json'));
-  const loadedFiles = new Set(Object.keys(requireReference.cache));
   const modules = <T> Object.fromEntries(Object.entries<string>(packageNames)
     .map(([ key, name ]) => [ key, requireReference(name) ]));
   // Node looks for a module that is missing in the installation in the node_modules directories above it,
-  // which hold the packages of the workspace, so the release must not have loaded any file from elsewhere
-  const outsideFile = Object.keys(requireReference.cache)
-    .find(file => !loadedFiles.has(file) && !file.startsWith(`${directory}${sep}`));
-  if (outsideFile !== undefined) {
-    throw new Error(`The benchmark reference ${referenceVersion} loaded ${outsideFile}, outside its installation`);
+  // which hold the packages of the workspace, so every module that the release requires must be in its installation.
+  // The modules it requires are followed, rather than the newly loaded ones, as the current sources may have loaded
+  // the same module before.
+  const pendingModules = names.map(name => <NodeJS.Module> requireReference.cache[requireReference.resolve(name)]);
+  const visitedModules = new Set<NodeJS.Module>();
+  for (let module = pendingModules.pop(); module !== undefined; module = pendingModules.pop()) {
+    if (!visitedModules.has(module)) {
+      visitedModules.add(module);
+      if (!module.filename.startsWith(`${directory}${sep}`)) {
+        throw new Error(`The benchmark reference ${referenceVersion} loaded ${module.filename}, outside its installation`);
+      }
+      pendingModules.push(...module.children);
+    }
   }
   return { head, reference: { version: referenceVersion, modules }};
 }
@@ -219,7 +226,8 @@ function viewRelease(
 
 function runNpm(directory: string, args: string[]): string {
   // Without a shell, so the arguments are passed to npm as they are
-  return execFileSync('npm', [ ...args, `--registry=${REGISTRY}` ], {
+  // The scoped registry too, as configuration of it would take precedence over the registry
+  return execFileSync('npm', [ ...args, `--registry=${REGISTRY}`, `--@traqula:registry=${REGISTRY}` ], {
     cwd: directory,
     encoding: 'utf8',
     stdio: [ 'ignore', 'pipe', 'pipe' ],

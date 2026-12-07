@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, it, vi } from 'vitest';
@@ -19,12 +20,12 @@ interface FakeRelease {
  * @param releases - The fields of each release, its version being that of its key unless given.
  * @param installation - What npm installs instead of the requested version and of a module exporting its name.
  * @param installation.version - The version to install instead.
- * @param installation.code - The code of the module to install instead.
+ * @param installation.code - The code of the module to install instead, by package.
  * @returns The arguments of every npm call, filled in as npm is called.
  */
 function fakeNpm(
   releases: Record<string, FakeRelease>,
-  installation: { version?: string; code?: string } = {},
+  installation: { version?: string; code?: Record<string, string> } = {},
 ): string[][] {
   const calls: string[][] = [];
   vi.mocked(execFileSync).mockImplementation(<typeof execFileSync> <unknown> ((
@@ -59,7 +60,7 @@ function fakeNpm(
       writeFileSync(join(packageDirectory, 'package.json'), JSON.stringify({ name, version, main: 'index.js' }));
       writeFileSync(
         join(packageDirectory, 'index.js'),
-        installation.code ?? `module.exports = ${JSON.stringify({ name, version })};`,
+        installation.code?.[name] ?? `module.exports = ${JSON.stringify({ name, version })};`,
       );
     }
     return '';
@@ -129,6 +130,8 @@ describe('benchmarkReferences', () => {
           dependencies: { '@traqula/b': '^1.0.0', '@traqula/unchanged': '^0.1.0', 'other-package': '^1.0.0' },
         },
         '@traqula/b@1.0.0': { time: '2026-01-01T10:05:00.000Z' },
+      }, {
+        code: { '@traqula/a': `require('@traqula/b');\nmodule.exports = { name: '@traqula/a', version: '1.0.0' };` },
       });
       expect(benchmarkImplementations(head, '1.0.0', packageNames)).toEqual({
         head,
@@ -139,7 +142,8 @@ describe('benchmarkReferences', () => {
       });
       expect(calls.filter(call => call[1] === 'view').map(call => call[2]).sort())
         .toEqual([ '@traqula/a@1.0.0', '@traqula/b@1.0.0', '@traqula/unchanged@1.0.0' ]);
-      expect(calls.every(call => call.at(-1) === '--registry=https://registry.npmjs.org/')).toBe(true);
+      expect(calls.every(call => call.slice(-2).join(' ') ===
+        '--registry=https://registry.npmjs.org/ --@traqula:registry=https://registry.npmjs.org/')).toBe(true);
       expect(calls.filter(call => call[1] === 'install')).toEqual([[
         'npm',
         'install',
@@ -151,6 +155,7 @@ describe('benchmarkReferences', () => {
         '@traqula/a@1.0.0',
         '@traqula/b@1.0.0',
         '--registry=https://registry.npmjs.org/',
+        '--@traqula:registry=https://registry.npmjs.org/',
       ]]);
     });
 
@@ -173,12 +178,14 @@ describe('benchmarkReferences', () => {
       expect(readdirSync(join(workingDirectory, 'node_modules', '.cache', 'traqula-benchmark-references'))).toEqual([]);
     });
 
-    it('fails when the release loads a module from outside its installation', ({ expect }) => {
+    it('fails when the release requires a module from outside its installation', ({ expect }) => {
       const outsideFile = join(workingDirectory, 'outside.cjs');
       writeFileSync(outsideFile, 'module.exports = {};');
+      // Also when the current sources loaded that module before
+      createRequire(import.meta.url)(outsideFile);
       fakeNpm(
         { '@traqula/a@1.0.0': { time: '2026-01-01T10:00:00.000Z' }},
-        { code: `module.exports = require(${JSON.stringify(outsideFile)});` },
+        { code: { '@traqula/a': `module.exports = require(${JSON.stringify(outsideFile)});` }},
       );
       expect(() => benchmarkImplementations({ a: {}}, '1.0.0', { a: '@traqula/a' }))
         .toThrow(/^The benchmark reference 1\.0\.0 loaded .*outside\.cjs, outside its installation$/u);

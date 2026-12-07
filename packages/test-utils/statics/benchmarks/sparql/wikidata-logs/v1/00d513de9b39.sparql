@@ -1,0 +1,39 @@
+SELECT ?var1  ?var2  ?var3Label 
+WHERE {
+ {
+  SELECT ?var1 (  SAMPLE ( ?var4  ) AS  ?var2  ) ?var3Label 
+  WHERE   {
+   {
+    SELECT(  STR (  ?var5  )  AS  ?var1  )( "0"^^<http://www.w3.org/2001/XMLSchema#integer>  AS  ?var4  )(  "_" AS  ?var3Label  )
+    WHERE     {
+      BIND (  YEAR (  ?var6  )  AS  ?var5 ).
+      ?var7  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q577> .
+      ?var7  <http://www.wikidata.org/prop/direct/P585>  ?var6 .
+     {
+      SELECT(  MIN ( ?var5  ) AS  ?var8  )(  MAX ( ?var5  ) AS  ?var9  )
+      WHERE       {
+        BIND (  YEAR (  ?var10  )  AS  ?var5 ).
+        ?var11  <http://www.wikidata.org/prop/direct/P50>  <http://www.wikidata.org/entity/Q30564523> .
+        ?var11  <http://www.wikidata.org/prop/direct/P577>  ?var10 .
+      }
+     }
+ FILTER (      ( (  ?var5  >=  ?var8  ) && (  ?var5  <=  ?var9  ) ) 
+) .
+    }
+   }
+    UNION
+   {
+     BIND (  SUBSTR (  ?var12Label ,"1"^^<http://www.w3.org/2001/XMLSchema#integer> ,"20"^^<http://www.w3.org/2001/XMLSchema#integer>  )  AS  ?var3Label ).
+     BIND (  STR (  YEAR (  ?var6  )  )  AS  ?var1 ).
+     ?var11  <http://www.wikidata.org/prop/direct/P50>  <http://www.wikidata.org/entity/Q30564523> .
+     ?var11  <http://www.wikidata.org/prop/direct/P1104>  ?var4 .
+     ?var11  <http://www.wikidata.org/prop/direct/P577>  ?var6 .
+     ?var11  <http://www.w3.org/2000/01/rdf-schema#label>  ?var12Label .
+ FILTER (     ( (  LANG (  ?var12Label  )  =  "en" ) ) 
+) .
+   }
+  }
+  GROUP BY  ?var1  ?var11  ?var3Label 
+  ORDER BY ASC( ?var1 )
+ }
+}

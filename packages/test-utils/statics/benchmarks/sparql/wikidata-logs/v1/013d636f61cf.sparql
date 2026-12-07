@@ -1,0 +1,13 @@
+SELECT ?var1 ( COUNT ( DISTINCT  ?var2  ) AS  ?var3  ) ?var4 
+WHERE {
+  BIND (  IF (  EXISTS  {
+   ?var2  <http://www.wikidata.org/prop/direct/P50>  <http://www.wikidata.org/entity/Q28859650> .
+ }
+, "string1", "string2" )  AS  ?var4 ).
+  BIND (  STR (  YEAR (  ?var5  )  )  AS  ?var1 ).
+  ?var6  <http://www.wikidata.org/prop/direct/P50>  <http://www.wikidata.org/entity/Q28859650> .
+  ?var2  <http://www.wikidata.org/prop/direct/P2860>  ?var6 .
+  ?var2  <http://www.wikidata.org/prop/direct/P577>  ?var5 .
+}
+GROUP BY  ?var1  ?var4 
+ORDER BY  DESC( ?var1 )

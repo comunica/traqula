@@ -12,6 +12,7 @@ _initStaticsRoot(path.dirname(fileURLToPath(import.meta.url)));
 export * from './matchers/parsedQueryMatchers.js';
 export * from './matchers/toEqualParsedQuery.js';
 export * from './matchers/vitest.js';
+export * from './benchmarks.js';
 export * from './generators/generators.js';
 export * from './generators/algebraGenerators.js';
 export { getStaticFilePath, testNamedAggregators } from './generators/utils.js';

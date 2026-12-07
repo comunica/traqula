@@ -1,0 +1,34 @@
+SELECT(  GROUP_CONCAT (  DISTINCT  ?var1  )  AS  ?var2  ) ?var3  ?var4  ?var5  ?var6  ?var7 (  GROUP_CONCAT (  DISTINCT  ?var8 ; SEPARATOR =  ", " )  AS  ?var9  )(  GROUP_CONCAT (  DISTINCT  ?var10 ; SEPARATOR =  ", " )  AS  ?var11  )
+WHERE {
+ OPTIONAL {
+  ?var12  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q11424> .
+ }
+ OPTIONAL {
+  ?var12  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q5398426> .
+ }
+ OPTIONAL {
+  ?var12  <http://www.wikidata.org/prop/direct/P3495>  ?var5 .
+ }
+  BIND (  YEAR (  ?var13  )  AS  ?var4 ).
+  ?var12  <http://www.wikidata.org/prop/direct/P345>  ?var1 .
+  ?var12  <http://www.wikidata.org/prop/direct/P57>  ?var14 .
+  ?var12  <http://www.wikidata.org/prop/direct/P577>  ?var13 .
+  ?var12  <http://www.wikidata.org/prop/direct/P495>  ?var15 .
+ FILTER (  ( (  ?var4  = "2014"^^<http://www.w3.org/2001/XMLSchema#integer>  ) ) 
+) .
+ OPTIONAL {
+  ?var7  <http://schema.org/about>  ?var12 .
+  ?var7  <http://schema.org/isPartOf>  <https://pl.wikipedia.org/> .
+ }
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "pl,en".
+    ?var12  <http://www.w3.org/2000/01/rdf-schema#label>  ?var3 .
+    ?var14  <http://www.w3.org/2000/01/rdf-schema#label>  ?var8 .
+    ?var15  <http://www.w3.org/2000/01/rdf-schema#label>  ?var10 .
+  }
+ FILTER (  (  STRSTARTS (  ?var1 , "tt" )  ) 
+) .
+}
+GROUP BY  ?var3  ?var4  ?var7  ?var5  ?var6 
+ORDER BY ASC( ?var1 )
+LIMIT 150

@@ -1,0 +1,12 @@
+PREFIX CHEBI: <http://purl.obolibrary.org/obo/CHEBI_>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rh:<http://rdf.rhea-db.org/>
+
+SELECT
+  ?chebiChild
+  (str(?label) AS ?chebiChildName)
+WHERE {
+  ?chebiChild rdfs:subClassOf CHEBI:35179 .
+  ?chebiChild rdfs:label ?label .
+}
+ORDER BY ?chebiChild

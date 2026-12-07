@@ -1,0 +1,6 @@
+SELECT ?var1  ?var1Label 
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q146> .
+ FILTER (  ( (  ?var1Label  = "4"^^<http://www.w3.org/2001/XMLSchema#integer>  ) ) 
+) .
+}

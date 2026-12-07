@@ -1,0 +1,28 @@
+SELECT DISTINCT ?var1  ?var1Label  ?var2  ?var2Label  ?var3  ?var3Label 
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/direct/P149>  ?var4 .
+  ?var1  <http://www.wikidata.org/prop/direct/P31>  ?var2 .
+  ?var2  <http://www.wikidata.org/prop/direct/P31>  ?var3 .
+ FILTER (  (  NOT EXISTS  {
+   VALUES (  ?var3  ) {
+    (  <http://www.wikidata.org/entity/Q13406463>  )
+    (  <http://www.wikidata.org/entity/Q17197366>  )
+    (  <http://www.wikidata.org/entity/Q1269299>  )
+    (  <http://www.wikidata.org/entity/Q17197366>  )
+    (  <http://www.wikidata.org/entity/Q30634609>  )
+    (  <http://www.wikidata.org/entity/Q1434544>  )
+    (  <http://www.wikidata.org/entity/Q20202269>  )
+    (  <http://www.wikidata.org/entity/Q80071>  )
+    (  <http://www.wikidata.org/entity/Q4167410>  )
+    (  <http://www.wikidata.org/entity/Q28872924>  )
+    (  <http://www.wikidata.org/entity/Q3077461>  )
+    (  <http://www.wikidata.org/entity/Q151885>  )
+    (  <http://www.wikidata.org/entity/Q550637>  )
+   }
+ }
+ ) 
+) .
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "en".
+  }
+}

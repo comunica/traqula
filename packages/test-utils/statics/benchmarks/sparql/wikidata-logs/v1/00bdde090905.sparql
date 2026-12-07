@@ -1,0 +1,9 @@
+SELECT ?var1 ( COUNT (* ) AS  ?var2  )
+WHERE {
+  ?var3  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q5> .
+  ?var3  <http://www.wikidata.org/prop/direct/P21>  ?var1 .
+  ?var4  <http://schema.org/about>  ?var3 .
+  ?var4  <http://schema.org/inLanguage>  "pl".
+}
+GROUP BY  ?var1 
+ORDER BY ASC( ?var2 )

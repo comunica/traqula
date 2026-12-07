@@ -1,0 +1,33 @@
+SELECT ?var1Label  ?var2  ?var3  ?var4  ?var5  ?var6 
+WHERE {
+ OPTIONAL {
+  <http://www.wikidata.org/entity/Q3888077>  <http://www.w3.org/2000/01/rdf-schema#label>  ?var1Label .
+ FILTER (  ( (  LANG (  ?var1Label  )  =  ?var7  ) ) 
+) .
+  VALUES (  ?var7  ?var8  ) {
+   (  "it""1"^^<http://www.w3.org/2001/XMLSchema#integer>  )
+   (  "en""2"^^<http://www.w3.org/2001/XMLSchema#integer>  )
+   (  "de""3"^^<http://www.w3.org/2001/XMLSchema#integer>  )
+   (  "fr""4"^^<http://www.w3.org/2001/XMLSchema#integer>  )
+   (  "it""5"^^<http://www.w3.org/2001/XMLSchema#integer>  )
+  }
+ }
+ OPTIONAL {
+  <http://www.wikidata.org/entity/Q3888077>  <http://www.wikidata.org/prop/direct/P18>  ?var3 .
+ }
+ OPTIONAL {
+  <http://www.wikidata.org/entity/Q3888077>  <urn:dboabstract>  ?var2 .
+ FILTER (  ( (  LANG (  ?var2  )  =  "it" ) ) 
+) .
+ }
+ OPTIONAL {
+  <http://www.wikidata.org/entity/Q3888077>  <http://www.wikidata.org/prop/direct/P625>  ?var4 .
+ }
+ OPTIONAL {
+  ?var6  <http://www.w3.org/1999/02/22-rdf-syntax-ns#type>  <http://schema.org/Article> ;
+ <http://schema.org/about>  <http://www.wikidata.org/entity/Q3888077> ;
+ <http://schema.org/inLanguage>  "it";
+ <http://schema.org/isPartOf>  <https://it.wikipedia.org/> .
+ }
+}
+ORDER BY ASC( ?var8 )

@@ -1,0 +1,9 @@
+PREFIX : <http://nextprot.org/rdf/>
+PREFIX cv: <http://nextprot.org/rdf/terminology/>
+PREFIX source: <http://nextprot.org/rdf/source/>
+
+select distinct ?entry ?src where {
+  ?entry :isoform ?iso.
+  ?iso :activeSite /:evidence /:assignedBy ?src.
+  filter ( ?src not in (source:Uniprot))
+}

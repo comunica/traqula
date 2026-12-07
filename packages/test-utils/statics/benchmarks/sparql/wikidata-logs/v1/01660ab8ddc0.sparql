@@ -1,0 +1,26 @@
+SELECT ?var1  ?var1Label  ?var2  ?var2Label  ?var3Label  ?var4  ?var5  ?var6  ?var7Label  ?var8Label 
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q34770> .
+  ?var1  <http://www.wikidata.org/prop/direct/P17>  <http://www.wikidata.org/entity/Q252> .
+  ?var1  <http://www.wikidata.org/prop/direct/P276>  ?var2 .
+  ?var2  <http://www.wikidata.org/prop/direct/P31>  ?var3 .
+ OPTIONAL {
+  ?var2  <http://www.wikidata.org/prop/direct/P131>  ?var7 .
+ FILTER (  ( (  ?var7  !=  <http://www.wikidata.org/entity/Q252>  ) ) 
+) .
+  ?var7  <http://www.wikidata.org/prop/direct/P31>  ?var8 .
+ }
+ OPTIONAL {
+  ?var2  <http://www.wikidata.org/prop/direct/P625>  ?var4 .
+ }
+ OPTIONAL {
+  BIND (  IF ( (  ?var5  < "1000000"^^<http://www.w3.org/2001/XMLSchema#integer>  ), "<1M", IF ( (  ?var5  < "2000000"^^<http://www.w3.org/2001/XMLSchema#integer>  ), "1M-2M", IF ( (  ?var5  < "5000000"^^<http://www.w3.org/2001/XMLSchema#integer>  ), "2M-5M", IF ( (  ?var5  < "10000000"^^<http://www.w3.org/2001/XMLSchema#integer>  ), "5M-10M", IF ( (  ?var5  < "20000000"^^<http://www.w3.org/2001/XMLSchema#integer>  ), "10M-20M", ">20M" )  )  )  )  )  AS  ?var6 ).
+  ?var2  <http://www.wikidata.org/prop/direct/P1082>  ?var5 .
+ FILTER (  ( (  ?var5  >= "500000"^^<http://www.w3.org/2001/XMLSchema#integer>  ) ) 
+) .
+ }
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "id,en,nl".
+  }
+}
+ORDER BY  DESC( ?var5 )

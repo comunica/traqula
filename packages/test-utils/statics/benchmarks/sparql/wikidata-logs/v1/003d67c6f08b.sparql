@@ -1,0 +1,6 @@
+SELECT DISTINCT ?var1  ?var2 
+WHERE {
+  <http://www.wikidata.org/entity/Q57379>  <http://www.wikidata.org/prop/direct/P39>  <http://www.wikidata.org/entity/Q878222> .
+  <http://www.wikidata.org/entity/Q878222>  ?var1  ?var2 .
+}
+LIMIT 10

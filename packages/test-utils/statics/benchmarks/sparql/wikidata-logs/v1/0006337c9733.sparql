@@ -1,0 +1,13 @@
+SELECT *
+WHERE {
+ SERVICE  <http://linkedgeodata.org/sparql>   {
+    ?var1  <http://linkedgeodata.org/ontology/atm>     True
+.
+    <http://linkedgeodata.org/triplify/node447786236>  <http://geovocab.org/geometry#geometry>  [  <http://www.opengis.net/ont/geosparql#asWKT>  ?var2  ] .
+    ?var1  <http://www.w3.org/1999/02/22-rdf-syntax-ns#type>  <http://linkedgeodata.org/ontology/Amenity> ;
+ <http://www.w3.org/2000/01/rdf-schema#label>  ?var3 ;
+ <http://geovocab.org/geometry#geometry>  [  <http://www.opengis.net/ont/geosparql#asWKT>  ?var4  ] .
+ FILTER (    (  <bif:st_intersects>  ( ?var2 ,  ?var4 , "5"^^<http://www.w3.org/2001/XMLSchema#integer> )  ) 
+) .
+  }
+}

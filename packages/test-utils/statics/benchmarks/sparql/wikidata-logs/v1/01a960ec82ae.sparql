@@ -1,0 +1,12 @@
+SELECT ?var1 ( COUNT ( ?var2  ) AS  ?var3  )
+WHERE {
+  ?var2  ?var1  <http://www.wikidata.org/entity/Q1632769> .
+ OPTIONAL {
+  ?var2  <http://www.w3.org/2000/01/rdf-schema#label>  ?var4 .
+ FILTER (  ( (  LANG (  ?var4  )  =  "en" ) ) 
+) .
+ }
+}
+GROUP BY  ?var1 
+ HAVING  ( (  ?var3  > "1"^^<http://www.w3.org/2001/XMLSchema#integer>  ) ) 
+ ORDER BY  DESC( ?var3 )

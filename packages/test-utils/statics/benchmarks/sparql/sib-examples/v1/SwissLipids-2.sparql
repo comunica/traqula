@@ -1,0 +1,19 @@
+PREFIX SWISSLIPID: <https://swisslipids.org/rdf/SLM_>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Example 2
+SELECT ?startId ?startName ?rank ?id ?name
+WHERE
+{
+  # query: list of SwissLipids Species identifiers
+  VALUES ?startId { SWISSLIPID:000056420 SWISSLIPID:000308470 }
+  ?startId SWISSLIPID:rank SWISSLIPID:Species .
+  # SwissLipids Species name
+  ?startId rdfs:label ?startName .  
+  # Hierarchical search
+  ?id rdfs:subClassOf+ ?startId .
+  ?id SWISSLIPID:rank ?rank .
+  VALUES ?rank { SWISSLIPID:Isomeric_Subspecies SWISSLIPID:Molecular_Subspecies SWISSLIPID:Structural_Subspecies}
+  ?id rdfs:label ?name .
+} 
+ORDER BY DESC(?rank) ?startId

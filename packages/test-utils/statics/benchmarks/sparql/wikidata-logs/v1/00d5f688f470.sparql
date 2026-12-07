@@ -1,0 +1,30 @@
+SELECT ?var1  ?var2 (  SAMPLE ( ?var3Label  ) AS  ?var3Label  ) ?var4 
+WHERE {
+ SERVICE  <http://linkedgeodata.org/sparql>   {
+    ?var1  <http://www.w3.org/1999/02/22-rdf-syntax-ns#type>  <http://linkedgeodata.org/ontology/RailwayThing> ;
+ <http://geovocab.org/geometry#geometry>  [  <http://www.opengis.net/ont/geosparql#asWKT>  ?var2  ] .
+ FILTER (    (  <bif:st_intersects>  ( ?var2 ,  <bif:st_point>  ("13.383333"^^<http://www.w3.org/2001/XMLSchema#decimal> , "52.516667"^^<http://www.w3.org/2001/XMLSchema#decimal> ) , "0.1"^^<http://www.w3.org/2001/XMLSchema#decimal> )  ) 
+) .
+   OPTIONAL {
+    ?var1  <http://www.w3.org/2000/01/rdf-schema#label>  ?var3Label .
+   }
+   OPTIONAL {
+    BIND (  "subway"@en  AS  ?var5 ).
+    ?var1  <http://www.w3.org/1999/02/22-rdf-syntax-ns#type>  <http://linkedgeodata.org/ontology/Subway> .
+   }
+   OPTIONAL {
+    BIND (  "rail"@en  AS  ?var6 ).
+    ?var1  <http://www.w3.org/1999/02/22-rdf-syntax-ns#type>  <http://linkedgeodata.org/ontology/Rail> .
+   }
+   OPTIONAL {
+    BIND (  "light rail"@en  AS  ?var7 ).
+    ?var1  <http://www.w3.org/1999/02/22-rdf-syntax-ns#type>  <http://linkedgeodata.org/ontology/LightRail> .
+   }
+   OPTIONAL {
+    BIND (  "platform"@en  AS  ?var8 ).
+    ?var1  <http://www.w3.org/1999/02/22-rdf-syntax-ns#type>  <http://linkedgeodata.org/ontology/Platform> .
+   }
+  }
+  BIND (  COALESCE (  ?var5 , ?var7 , ?var6 , ?var8 , "other"@en  )  AS  ?var4 ).
+}
+GROUP BY  ?var1  ?var2  ?var4 

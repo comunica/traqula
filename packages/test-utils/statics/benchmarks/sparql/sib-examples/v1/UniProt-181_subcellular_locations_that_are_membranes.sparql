@@ -1,0 +1,13 @@
+PREFIX up: <http://purl.uniprot.org/core/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT DISTINCT
+  ?location
+  ?locationName
+WHERE {
+  GRAPH <http://sparql.uniprot.org/locations> {
+    ?location rdfs:subClassOf*/up:partOf+/rdfs:subClassOf* <http://purl.uniprot.org/locations/162> ;
+      skos:prefLabel ?locationName .
+  }
+}

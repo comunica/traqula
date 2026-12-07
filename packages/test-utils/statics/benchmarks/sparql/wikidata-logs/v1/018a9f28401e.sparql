@@ -1,0 +1,21 @@
+SELECT ?var1  ?var2Label  ?var3Label 
+WHERE {
+ {
+  SELECT ?var4 ( COUNT ( ?var5  ) AS  ?var1  )
+  WHERE   {
+    ?var5  <http://www.wikidata.org/prop/direct/P50>  <http://www.wikidata.org/entity/Q29891294> .
+    ?var5  <http://www.wikidata.org/prop/direct/P921>  ?var4 .
+  }
+  GROUP BY  ?var4 
+  ORDER BY  DESC( ?var1 )
+ }
+  BIND (  SUBSTR (  ?var6Label ,"1"^^<http://www.w3.org/2001/XMLSchema#integer> ,"60"^^<http://www.w3.org/2001/XMLSchema#integer>  )  AS  ?var3Label ).
+  ?var5  <http://www.wikidata.org/prop/direct/P50>  <http://www.wikidata.org/entity/Q29891294> .
+  ?var5  <http://www.wikidata.org/prop/direct/P921>  ?var4 .
+  ?var4  <http://www.w3.org/2000/01/rdf-schema#label>  ?var2Label .
+ FILTER (  ( (  LANG (  ?var2Label  )  =  "en" ) ) 
+) .
+  ?var5  <http://www.w3.org/2000/01/rdf-schema#label>  ?var6Label .
+ FILTER (  ( (  LANG (  ?var6Label  )  =  "en" ) ) 
+) .
+}

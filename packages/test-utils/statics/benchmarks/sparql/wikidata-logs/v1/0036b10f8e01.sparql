@@ -1,0 +1,22 @@
+SELECT ?var1Label  ?var2  ?var3 
+WHERE {
+  <http://www.wikidata.org/entity/Q20880595>  ?var4  ?var5 .
+  ?var6  <http://wikiba.se/ontology#directClaim>  ?var4 .
+ OPTIONAL {
+  ?var6  <http://www.wikidata.org/prop/direct/P1629>  ?var1 .
+ }
+ OPTIONAL {
+  ?var6  <http://www.wikidata.org/prop/direct/P1630>  ?var7 .
+ }
+  BIND (  IRI (  CONCAT (  STRBEFORE (  ?var7 , "$" ) , ?var5  )  )  AS  ?var2 ).
+  BIND (  IRI (  CONCAT (  "string1", ENCODE_FOR_URI (  STR (  ?var2  )  )  )  )  AS  ?var3 ).
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "en,en".
+  }
+  VALUES (  ?var4  ) {
+   (  <http://www.wikidata.org/prop/direct/P2847>  )
+   (  <http://www.wikidata.org/prop/direct/P2002>  )
+   (  <http://www.wikidata.org/prop/direct/P2013>  )
+   (  <http://www.wikidata.org/prop/direct/P3221>  )
+  }
+}

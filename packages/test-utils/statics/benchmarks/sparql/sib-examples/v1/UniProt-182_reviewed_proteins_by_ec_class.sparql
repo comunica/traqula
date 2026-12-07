@@ -1,0 +1,10 @@
+PREFIX up: <http://purl.uniprot.org/core/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT
+  (COUNT(DISTINCT ?protein) AS ?count)
+WHERE {
+  ?protein up:reviewed true ;
+    up:enzyme|up:annotation/up:catalyticActivity/up:enzymeClass ?ecNumber .
+  ?ecNumber rdfs:subClassOf <http://purl.uniprot.org/enzyme/2.7.-.->
+}

@@ -1,0 +1,13 @@
+SELECT DISTINCT ?var1 
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/direct/P31>  ?var2 .
+  ?var2  <http://www.wikidata.org/prop/direct/P279> * <http://www.wikidata.org/entity/Q486972> .
+  ?var1  <http://www.wikidata.org/prop/direct/P131> * ?var3 .
+  MINUS   {
+    ?var1  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q13406463> .
+  }
+ FILTER (  (  ?var3  IN (  <http://www.wikidata.org/entity/Q794>  )  ) 
+) .
+ FILTER (  (  ?var1  IN (  <http://www.wikidata.org/entity/Q3616> , <http://www.wikidata.org/entity/Q6417906> , <http://www.wikidata.org/entity/Q590866> , <http://www.wikidata.org/entity/Q27726511> , <http://www.wikidata.org/entity/Q4860575> , <http://www.wikidata.org/entity/Q643031> , <http://www.wikidata.org/entity/Q6875052> , <http://www.wikidata.org/entity/Q2687794> , <http://www.wikidata.org/entity/Q20051717> , <http://www.wikidata.org/entity/Q3777233> , <http://www.wikidata.org/entity/Q2082858> , <http://www.wikidata.org/entity/Q7694883> , <http://www.wikidata.org/entity/Q26917423> , <http://www.wikidata.org/entity/Q4068576> , <http://www.wikidata.org/entity/Q29542503> , <http://www.wikidata.org/entity/Q16814120> , <http://www.wikidata.org/entity/Q552269> , <http://www.wikidata.org/entity/Q5123141> , <http://www.wikidata.org/entity/Q7141617> , <http://www.wikidata.org/entity/Q18347137> , <http://www.wikidata.org/entity/Q4806307> , <http://www.wikidata.org/entity/Q22472598> , <http://www.wikidata.org/entity/Q3982596> , <http://www.wikidata.org/entity/Q6890572> , <http://www.wikidata.org/entity/Q2708943> , <http://www.wikidata.org/entity/Q6418572> , <http://www.wikidata.org/entity/Q26903608> , <http://www.wikidata.org/entity/Q26769315> , <http://www.wikidata.org/entity/Q5964542> , <http://www.wikidata.org/entity/Q3062300> , <http://www.wikidata.org/entity/Q26853970> , <http://www.wikidata.org/entity/Q224597> , <http://www.wikidata.org/entity/Q26000040> , <http://www.wikidata.org/entity/Q11896772> , <http://www.wikidata.org/entity/Q4070867> , <http://www.wikidata.org/entity/Q5556082> , <http://www.wikidata.org/entity/Q30072605> , <http://www.wikidata.org/entity/Q16746305> , <http://www.wikidata.org/entity/Q7896408> , <http://www.wikidata.org/entity/Q17086027> , <http://www.wikidata.org/entity/Q5431411> , <http://www.wikidata.org/entity/Q5636817> , <http://www.wikidata.org/entity/Q6052792> , <http://www.wikidata.org/entity/Q5819970> , <http://www.wikidata.org/entity/Q5242153> , <http://www.wikidata.org/entity/Q5847823> , <http://www.wikidata.org/entity/Q5683982> , <http://www.wikidata.org/entity/Q7487741> , <http://www.wikidata.org/entity/Q3663527> , <http://www.wikidata.org/entity/Q5437483>  )  ) 
+) .
+}

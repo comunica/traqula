@@ -1,0 +1,6 @@
+SELECT( COUNT (* ) AS  ?var1  )
+WHERE {
+  ?var2 ( <http://schema.org/isPartOf> / <http://wikiba.se/ontology#wikiGroup> ) "wiktionary";
+ <http://schema.org/about>  ?var3 .
+  ?var3  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q4167836> .
+}

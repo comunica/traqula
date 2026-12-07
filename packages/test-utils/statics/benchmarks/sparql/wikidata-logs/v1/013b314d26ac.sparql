@@ -1,0 +1,18 @@
+SELECT ?var1  ?var1Label  ?var2  ?var3Label  ?var4  ?var5 
+WHERE {
+  <http://www.wikidata.org/entity/Q21197>  <http://www.wikidata.org/prop/direct/P625>  ?var6 .
+ SERVICE  <http://wikiba.se/ontology#around>   {
+    ?var1  <http://www.wikidata.org/prop/direct/P625>  ?var2 .
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#center>  ?var6 .
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#radius>  "25".
+  }
+  ?var1 ( <http://www.wikidata.org/prop/direct/P1435> / <http://www.wikidata.org/prop/direct/P279> *) <http://www.wikidata.org/entity/Q12720953> .
+  ?var1  <http://www.wikidata.org/prop/direct/P1435>  ?var3 .
+  ?var1  <http://www.wikidata.org/prop/direct/P528>  ?var5 .
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P18>  ?var4 .
+ }
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "ro".
+  }
+}

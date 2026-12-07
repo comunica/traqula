@@ -1,0 +1,4 @@
+SELECT ?var1  ?var2 
+WHERE {
+  <http://www.wikidata.org/reference/4cd1f2cbc7c4f09488bc547557000246f9605cff>  ?var1  ?var2 .
+}

@@ -1,0 +1,13 @@
+SELECT DISTINCT ?var1  ?var1Label  ?var2  ?var2Label 
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/direct/P127>  ?var2 .
+  ?var1  <http://www.w3.org/2000/01/rdf-schema#label>  ?var3 .
+  ?var2  <http://www.w3.org/2000/01/rdf-schema#label>  ?var4 .
+ FILTER (  ( (  LANG (  ?var3  )  =  "zh-hans" ) || (  LANG (  ?var3  )  =  "zh-cn" ) || (  LANG (  ?var3  )  =  "zh" ) ) 
+) .
+ FILTER (  ( (  LANG (  ?var4  )  =  "zh-hans" ) || (  LANG (  ?var4  )  =  "zh-cn" ) || (  LANG (  ?var4  )  =  "zh" ) ) 
+) .
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "zh-hans,zh-cn,zh".
+  }
+}

@@ -1,0 +1,36 @@
+SELECT ?var1  ?var1Label 
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/direct/P131>  <http://www.wikidata.org/entity/Q1198> ;
+( <http://www.wikidata.org/prop/direct/P31> / <http://www.wikidata.org/prop/direct/P279> *) <http://www.wikidata.org/entity/Q387917> .
+  ?var1  <http://www.wikidata.org/prop/direct/P131>  ?var2 .
+ FILTER (  ( (  ?var2  =  <http://www.wikidata.org/entity/Q1198>  ) ) 
+) .
+ FILTER (  (  NOT EXISTS  {
+   ?var1  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q759421> .
+ }
+ ) 
+) .
+ FILTER (  (  NOT EXISTS  {
+   ?var1 ( <http://www.wikidata.org/prop/direct/P31> / <http://www.wikidata.org/prop/direct/P279> *) <http://www.wikidata.org/entity/Q192611> .
+ }
+ ) 
+) .
+ FILTER (  (  NOT EXISTS  {
+   ?var1 ( <http://www.wikidata.org/prop/direct/P31> / <http://www.wikidata.org/prop/direct/P279> *) <http://www.wikidata.org/entity/Q20296613> .
+ }
+ ) 
+) .
+ FILTER (  (  NOT EXISTS  {
+   ?var1 ( <http://www.wikidata.org/prop/direct/P31> / <http://www.wikidata.org/prop/direct/P279> *) <http://www.wikidata.org/entity/Q1643757> .
+ }
+ ) 
+) .
+ FILTER (  (  NOT EXISTS  {
+   ?var1 ( <http://www.wikidata.org/prop/direct/P31> / <http://www.wikidata.org/prop/direct/P279> *) <http://www.wikidata.org/entity/Q829277> .
+ }
+ ) 
+) .
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "de".
+  }
+}

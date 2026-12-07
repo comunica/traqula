@@ -1,0 +1,16 @@
+SELECT ?var1  ?var2  ?var2Label  ?var3Label 
+WHERE {
+  ?var2  <http://www.wikidata.org/prop/direct/P776>  ?var1 .
+ OPTIONAL {
+  ?var2  <http://www.wikidata.org/prop/P625>  ?var4 .
+  ?var4  <http://www.wikidata.org/prop/statement/P625>  ?var5 ;
+ <http://www.w3.org/ns/prov#wasDerivedFrom>  ?var6 .
+  ?var6  <http://www.wikidata.org/prop/reference/P248>  ?var3 .
+ }
+ FILTER (  ( !( BOUND (  ?var3  ) ) ) 
+) .
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "sv".
+  }
+}
+ORDER BY ASC( ?var1 )

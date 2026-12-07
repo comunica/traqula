@@ -1,0 +1,6 @@
+SELECT ?var1  ?var2Label 
+WHERE {
+  ?var3  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q20982366> .
+  ?var3  <http://www.wikidata.org/prop/direct/P31>  ?var2 .
+}
+LIMIT 10000

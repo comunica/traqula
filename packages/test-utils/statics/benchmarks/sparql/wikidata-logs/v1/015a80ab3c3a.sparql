@@ -1,0 +1,18 @@
+SELECT ?var1  ?var1Label  ?var2Label  ?var3Label  ?var4Label  ?var5Label  ?var6Label 
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q31157300> .
+  ?var1  <http://www.wikidata.org/prop/direct/P17>  ?var2 .
+  ?var1  <http://www.wikidata.org/prop/direct/P131>  ?var3 .
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P664>  ?var4 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P155>  ?var5 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P156>  ?var6 .
+ }
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "en,la,de".
+  }
+}

@@ -1,0 +1,9 @@
+PREFIX up: <http://purl.uniprot.org/core/>
+PREFIX : <http://purl.orthodb.org/>
+
+SELECT *
+WHERE {
+    ?tx a :Species; up:scientificName ?tax_name .
+    ?org a ?tx; up:scientificName ?org_name.
+    FILTER(strstarts (lcase(?tax_name ), "drosophila" ))
+}

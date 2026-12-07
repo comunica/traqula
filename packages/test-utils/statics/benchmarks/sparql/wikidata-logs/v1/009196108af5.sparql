@@ -1,0 +1,15 @@
+SELECT ?var1 
+WHERE {
+  ?var2  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q5> .
+  ?var2  <http://www.wikidata.org/prop/direct/P27>  <http://www.wikidata.org/entity/Q224> .
+  ?var2  <http://www.w3.org/2000/01/rdf-schema#label>  ?var1 .
+ FILTER (  ( (  LANG (  ?var1  )  =  "en" ) ) 
+) .
+  MINUS   {
+    ?var3  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q5> .
+    ?var3  <http://www.wikidata.org/prop/direct/P27>  <http://www.wikidata.org/entity/Q224> .
+    ?var3  <http://www.w3.org/2000/01/rdf-schema#label>  ?var4 .
+ FILTER (    ( (  LANG (  ?var4  )  =  "hr" ) ) 
+) .
+  }
+}

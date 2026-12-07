@@ -1,0 +1,8 @@
+SELECT ?var1  ?var2  ?var3 
+WHERE {
+  BIND (  <http://www.wikidata.org/entity/Q183>  AS  ?var1 ).
+  ?var3 ( <http://www.wikidata.org/prop/direct/P31> / <http://www.wikidata.org/prop/direct/P279> *) <http://www.wikidata.org/entity/Q515> .
+  ?var3  <http://www.wikidata.org/prop/direct/P17>  ?var1 .
+  ?var2 ( <http://www.wikidata.org/prop/direct/P31> / <http://www.wikidata.org/prop/direct/P279> *) <http://www.wikidata.org/entity/Q10864048> .
+  ?var3  <http://www.wikidata.org/prop/direct/P131> * ?var2 .
+}

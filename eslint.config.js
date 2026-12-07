@@ -51,6 +51,7 @@ export default config([
     // Specific rules for NodeJS-specific files
     files: [
       '**/test/**/*.ts',
+      'scripts/**/*.ts',
     ],
     rules: {
       'import/no-nodejs-modules': 'off',

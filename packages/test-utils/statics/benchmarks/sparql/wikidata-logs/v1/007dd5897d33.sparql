@@ -1,0 +1,37 @@
+SELECT DISTINCT ?var1  ?var1Label  ?var2Label  ?var3Label  ?var4Label  ?var5Label  ?var6Label  ?var7Label  ?var8Label 
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q811534> .
+  ?var1  <http://www.wikidata.org/prop/direct/P17>  <http://www.wikidata.org/entity/Q213> .
+  ?var1  <http://www.wikidata.org/prop/direct/P131> * <http://www.wikidata.org/entity/Q1085> .
+ OPTIONAL {
+  ?var4  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q548611> .
+  ?var1  <http://www.wikidata.org/prop/direct/P131> * ?var4 .
+ }
+ OPTIONAL {
+  ?var3  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q5119> .
+  ?var1  <http://www.wikidata.org/prop/direct/P131> * ?var3 .
+ }
+ OPTIONAL {
+ {
+   ?var1  <http://www.wikidata.org/prop/direct/P131> * ?var2 .
+ }
+  UNION
+ {
+   ?var2  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q548611> .
+   ?var2  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q5119> .
+ }
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P131>  ?var6 .
+ }
+ OPTIONAL {
+  ?var1 ( <http://www.wikidata.org/prop/direct/P131> / <http://www.wikidata.org/prop/direct/P131> ) ?var7 .
+ }
+ OPTIONAL {
+  ?var1 ( <http://www.wikidata.org/prop/direct/P131> / <http://www.wikidata.org/prop/direct/P131> / <http://www.wikidata.org/prop/direct/P131> ) ?var8 .
+ }
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "cs".
+  }
+}
+LIMIT 80

@@ -1,0 +1,8 @@
+SELECT ?var1  ?var2 
+WHERE {
+  ?var1  <http://www.w3.org/2004/02/skos/core#altLabel>  "Ελλάς"@el .
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "el".
+  }
+}
+LIMIT 100

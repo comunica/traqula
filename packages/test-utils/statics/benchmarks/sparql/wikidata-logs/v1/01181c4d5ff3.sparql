@@ -1,0 +1,16 @@
+SELECT DISTINCT ?var1  ?var1Label  ?var2Label  ?var3  ?var4 (  (  ?var4 - ?var3  )  AS  ?var5  )(  ROUND (  (  ?var5 /"365.2425"^^<http://www.w3.org/2001/XMLSchema#decimal>  )  )  AS  ?var6  )
+WHERE {
+  ?var1 ( <http://www.wikidata.org/prop/direct/P31> / <http://www.wikidata.org/prop/direct/P279> *) <http://www.wikidata.org/entity/Q7278> ;
+ <http://www.wikidata.org/prop/direct/P17>  <http://www.wikidata.org/entity/Q183> ;
+ <http://www.wikidata.org/prop/P488>  ?var7 .
+  ?var7  <http://www.wikidata.org/prop/statement/P488>  ?var2 ;
+ <http://www.wikidata.org/prop/qualifier/P580>  ?var3 .
+ OPTIONAL {
+  ?var7  <http://www.wikidata.org/prop/qualifier/P582>  ?var8 .
+ }
+  BIND (  COALESCE (  ?var8 , NOW (  )  )  AS  ?var4 ).
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "en,en".
+  }
+}
+ORDER BY  DESC( ?var5 )

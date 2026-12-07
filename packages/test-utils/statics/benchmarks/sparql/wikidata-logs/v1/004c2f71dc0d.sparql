@@ -1,0 +1,18 @@
+SELECT ?var1  ?var2Label  ?var3 
+WHERE {
+  <http://www.bigdata.com/queryHints#Query>  <http://www.bigdata.com/queryHints#optimizer>  "None".
+ {
+  SELECT DISTINCT ?var1 
+  WHERE   {
+    ?var4  <http://www.wikidata.org/prop/direct/P734>  ?var1 .
+  }
+  LIMIT 20
+ }
+  ?var1  <http://www.w3.org/2000/01/rdf-schema#label>  ?var2Label .
+  ?var1  <http://schema.org/description>  ?var3 .
+ FILTER (  ( (  LANG (  ?var2Label  )  =  "en" ) ) 
+) .
+ FILTER (  ( (  LANG (  ?var3  )  =  "en" ) ) 
+) .
+}
+LIMIT 20

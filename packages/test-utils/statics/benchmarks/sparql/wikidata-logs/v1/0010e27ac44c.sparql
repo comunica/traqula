@@ -1,0 +1,15 @@
+SELECT REDUCED ?var1  ?var2  ?var3  ?var1Label  ?var3Label 
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/P2370>  ?var4 .
+  ?var4  <http://www.w3.org/1999/02/22-rdf-syntax-ns#type>  <http://wikiba.se/ontology#BestRank> .
+  ?var4  <http://www.wikidata.org/prop/statement/value/P2370>  [  <http://wikiba.se/ontology#quantityAmount>  ?var2 ;
+ <http://wikiba.se/ontology#quantityUnit>  ?var3  ] .
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "en".
+  }
+ FILTER (  (  NOT EXISTS  {
+   ?var1  <http://www.wikidata.org/prop/direct/P31>  ?var5 .
+ }
+ ) 
+) .
+}

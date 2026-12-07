@@ -1,0 +1,5 @@
+SELECT DISTINCT ?var1 
+WHERE {
+  BIND (  <http://www.wikidata.org/entity/Q650715>  AS  ?var2 ).
+  ?var2 ( <http://www.wikidata.org/prop/direct/P30> | <http://www.wikidata.org/prop/direct/P17> | <http://www.wikidata.org/prop/direct/P131> | <http://www.wikidata.org/prop/direct/P376> | <http://www.wikidata.org/prop/direct/P501> )* ?var1 .
+}

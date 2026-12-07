@@ -1,0 +1,14 @@
+PREFIX up: <http://purl.uniprot.org/core/>
+
+SELECT 
+  ?uniparc
+  ?uniprot
+WHERE {
+  GRAPH <http://sparql.uniprot.org/uniparc>{
+    BIND(<http://purl.uniprot.org/uniparc/UPI000002DB1C> AS ?uniparc) 
+    ?uniparc up:sequenceFor ?uniprot .
+  }
+  GRAPH <http://sparql.uniprot.org/uniprot> {
+    ?uniprot a up:Protein .
+  }
+}

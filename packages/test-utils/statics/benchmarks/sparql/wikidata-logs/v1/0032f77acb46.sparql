@@ -1,0 +1,31 @@
+SELECT DISTINCT ?var1  ?var2Label  ?var3  ?var1Label  ?var4Label  ?var5  ?var6  ?var7Label  ?var8Label  ?var9 (  CONCAT (  "_", STR (  ?var10  )  )  AS  ?var11  ) ?var12Label 
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/direct/P569>  ?var3 ;
+ <http://www.wikidata.org/prop/P27>  ?var13 ;
+ <http://www.wikidata.org/prop/direct/P18>  ?var9 ;
+ <http://www.wikidata.org/prop/direct/P19>  ?var7 .
+  ?var13  <http://www.wikidata.org/prop/statement/P27>  ?var4 .
+  ?var7  <http://www.wikidata.org/prop/direct/P17>  ?var8 .
+  <http://fr.wikipedia.org/wiki/Franco%20Fagioli>  <http://schema.org/about>  ?var1 .
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P641>  ?var2 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P106>  ?var12 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P2416>  ?var14 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P373>  ?var10 .
+ }
+ OPTIONAL {
+  ?var13  <http://www.wikidata.org/prop/qualifier/P580>  ?var5 .
+ }
+ OPTIONAL {
+  ?var13  <http://www.wikidata.org/prop/qualifier/P582>  ?var6 .
+ }
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "fr".
+  }
+}

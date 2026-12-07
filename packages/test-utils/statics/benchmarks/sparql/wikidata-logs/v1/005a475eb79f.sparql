@@ -1,0 +1,4 @@
+SELECT *
+WHERE {
+  ?var1  <http://www.w3.org/2000/01/rdf-schema#label>  "Mendoza"@en .
+}

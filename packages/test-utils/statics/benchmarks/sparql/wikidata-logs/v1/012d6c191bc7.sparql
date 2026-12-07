@@ -1,0 +1,9 @@
+SELECT ?var1  ?var1Label  ?var2 
+WHERE {
+  BIND (  <http://www.wikidata.org/entity/Q30607501>  AS  ?var3 ).
+  ?var3  <http://www.wikidata.org/prop/direct/P1037>  ?var1 .
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "de,en".
+  }
+}
+ORDER BY  DESC( ?var2 )

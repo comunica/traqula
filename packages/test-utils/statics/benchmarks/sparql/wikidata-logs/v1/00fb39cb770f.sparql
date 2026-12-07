@@ -1,0 +1,25 @@
+SELECT DISTINCT ?var1 
+WHERE {
+ {
+   <http://www.wikidata.org/entity/Q7356570>  <http://www.wikidata.org/prop/direct/P18>  ?var1 .
+ }
+  UNION
+ {
+   <http://www.wikidata.org/entity/Q7356570>  ?var2  ?var3 .
+   ?var3  <http://www.wikidata.org/prop/direct/P18>  ?var1 .
+ FILTER (   ( (  ?var3  !=  <http://www.wikidata.org/entity/Q5>  ) ) 
+) .
+ }
+  UNION
+ {
+   ?var4  <http://www.wikidata.org/prop/direct/P50>  <http://www.wikidata.org/entity/Q7356570> .
+  {
+    ?var4  <http://www.wikidata.org/prop/direct/P921>  [  <http://www.wikidata.org/prop/direct/P18>  ?var1  ] .
+  }
+   UNION
+  {
+    ?var5  <http://www.wikidata.org/prop/direct/P50>  ?var4 .
+    ?var5  <http://www.wikidata.org/prop/direct/P18>  ?var1 .
+  }
+ }
+}

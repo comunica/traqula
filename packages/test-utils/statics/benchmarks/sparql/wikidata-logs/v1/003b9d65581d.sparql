@@ -1,0 +1,8 @@
+SELECT ?var1  ?var2 (  SAMPLE ( ?var3  ) AS  ?var3  )
+WHERE {
+  ?var4  <http://www.wikidata.org/prop/direct/P439>  ?var1 .
+  ?var2 ( <http://www.wikidata.org/prop/direct/P19> | <http://www.wikidata.org/prop/direct/P551> ) ?var4 ;
+ <http://www.wikidata.org/prop/direct/P106>  ?var3 .
+}
+GROUP BY  ?var1  ?var2 
+LIMIT 1000000000

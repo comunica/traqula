@@ -1,0 +1,15 @@
+PREFIX rh: <http://rdf.rhea-db.org/>
+
+SELECT 
+  (AVG(?linksToPubmedPerReaction) AS ?avgLinksToPubmedPerReaction)
+WHERE
+{
+    SELECT 
+      ?reaction 
+      (COUNT(DISTINCT ?citation) AS ?linksToPubmedPerReaction)
+    WHERE
+    {
+        ?reaction rh:citation ?citation .
+    }
+GROUP BY ?reaction ORDER BY DESC(?linksToPubmedPerReaction)
+}

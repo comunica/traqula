@@ -1,0 +1,4 @@
+SELECT ?var1  ?var2 
+WHERE {
+  ?var1  ?var2  <http://www.wikidata.org/entity/statement/Q14902080-2EF92F7C-3B26-4A17-A12D-2509ACE75E11> .
+}

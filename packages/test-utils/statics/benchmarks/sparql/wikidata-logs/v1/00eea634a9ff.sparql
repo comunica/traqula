@@ -1,0 +1,11 @@
+SELECT ?var1Label  ?var2 
+WHERE {
+  <http://www.wikidata.org/entity/Q2831>  <http://www.wikidata.org/prop/direct/P136>  ?var3 .
+  <http://www.wikidata.org/entity/Q2831>  <http://www.wikidata.org/prop/direct/P21>  ?var4 .
+  ?var3  <http://www.w3.org/2000/01/rdf-schema#label>  ?var1Label .
+ FILTER (  ( (  LANG (  ?var1Label  )  =  "de" ) ) 
+) .
+  ?var4  <http://www.w3.org/2000/01/rdf-schema#label1>  ?var2 .
+ FILTER (  ( (  LANG (  ?var2  )  =  "de" ) ) 
+) .
+}

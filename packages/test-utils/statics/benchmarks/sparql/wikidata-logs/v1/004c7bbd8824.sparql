@@ -1,0 +1,38 @@
+SELECT ?var1  ?var1Label  ?var2  ?var3  ?var4  ?var5  ?var6  ?var7  ?var8  ?var9  ?var10 
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q34770> .
+  ?var1  <http://www.wikidata.org/prop/direct/P17>  <http://www.wikidata.org/entity/Q252> .
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P276>  ?var11 .
+  ?var11  <http://www.wikidata.org/prop/direct/P625>  ?var10 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P18>  ?var12 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P1448>  ?var13 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P2590>  ?var2 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P220>  ?var3 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P305>  ?var4 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P2192>  ?var5 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P3823>  ?var7 .
+ }
+  BIND (  IF (  BOUND (  ?var7  ) , IRI (  CONCAT (  "string1", STR (  ?var3  )  )  ) , "" )  AS  ?var6 ).
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P1098>  ?var8 .
+ }
+  BIND (  IF ( (  ?var8  < "1000000"^^<http://www.w3.org/2001/XMLSchema#integer>  ), "<1M", IF ( (  ?var8  < "2000000"^^<http://www.w3.org/2001/XMLSchema#integer>  ), "1M-2M", IF ( (  ?var8  < "5000000"^^<http://www.w3.org/2001/XMLSchema#integer>  ), "2M-5M", IF ( (  ?var8  < "10000000"^^<http://www.w3.org/2001/XMLSchema#integer>  ), "5M-10M", IF ( (  ?var8  < "20000000"^^<http://www.w3.org/2001/XMLSchema#integer>  ), "10M-20M", ">20M" )  )  )  )  )  AS  ?var9 ).
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "id,en,nl".
+  }
+}

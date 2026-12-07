@@ -1,0 +1,11 @@
+SELECT ?var1  ?var1Label  ?var2  ?var3 
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q11344> .
+  ?var1  <http://www.wikidata.org/prop/direct/P2054>  ?var2 .
+  ?var1  <http://www.wikidata.org/prop/direct/P2054>  [  <http://www.w3.org/1999/02/22-rdf-syntax-ns#type>  <http://www.wikidata.org/prop/novalue/P2054> ;
+ <http://www.wikidata.org/prop/qualifier/P2076>  ?var3  ] .
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "en".
+  }
+}
+LIMIT 100

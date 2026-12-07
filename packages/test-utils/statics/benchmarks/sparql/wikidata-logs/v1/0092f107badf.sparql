@@ -1,0 +1,8 @@
+SELECT ?var1 ( COUNT ( ?var2  ) AS  ?var3  )
+WHERE {
+  ?var1 ( <http://www.wikidata.org/prop/direct/P31> / <http://www.wikidata.org/prop/direct/P279> *) <http://www.wikidata.org/entity/Q11060274> ;
+ <http://www.wikidata.org/prop/direct/P361>  <http://www.wikidata.org/entity/Q21542493> .
+  ?var1  <http://www.wikidata.org/prop/P2049>  [  <http://www.w3.org/ns/prov#wasDerivedFrom>  ?var2  ] .
+}
+GROUP BY  ?var1 
+ORDER BY  DESC( ?var3 )

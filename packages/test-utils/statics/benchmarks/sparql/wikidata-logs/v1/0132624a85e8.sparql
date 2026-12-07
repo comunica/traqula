@@ -1,0 +1,15 @@
+SELECT ?var1  ?var1Label 
+WHERE {
+ {
+  SELECT DISTINCT ?var1 
+  WHERE   {
+    _:bnode  <http://www.wikidata.org/prop/direct/P1080>  ?var1 .
+ FILTER (    (  isIRI (  ?var1  )  ) 
+) .
+  }
+  LIMIT 21
+ }
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "en".
+  }
+}

@@ -1,0 +1,4 @@
+SELECT ?var1  ?var2 (  IF (  isLITERAL (  ?var2  ) , STR (  DATATYPE (  ?var2  )  ) , "" )  AS  ?var3  )
+WHERE {
+  <http://www.wikidata.org/entity/Q12418>  ?var1  ?var2 .
+}

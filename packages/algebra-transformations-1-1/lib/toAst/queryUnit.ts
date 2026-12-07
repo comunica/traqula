@@ -42,7 +42,11 @@ function isSimpleTerm(term: any): term is RDF.Term {
 }
 
 /**
- * Will mostly return the same type as what you give in second arg.
+ * Replaces the variables bound to aggregates by those aggregates, mutating objects in place.
+ * Like toAlgebra's `mapAggregate`, it skips EXISTS patterns, since the query's aggregates do not apply there.
+ * @param s - The translated AST value to replace in.
+ * @param map - The aggregate expressions, by the name of their variable.
+ * @return the value with its aggregate variables replaced, mostly of the same type as the given value.
  */
 export const replaceAlgAggregatorVariables:
 AstIndir<'replaceAggregatorVariables', unknown, [unknown, Record<string, Expression>]> = {
@@ -56,6 +60,8 @@ AstIndir<'replaceAggregatorVariables', unknown, [unknown, Record<string, Express
         // Returns the ExpressionAggregate
         return map[st.value];
       }
+    } else if (F.isExpressionPatternOperation(st)) {
+      return s;
     } else if (Array.isArray(s)) {
       s = s.map(e => SUBRULE(replaceAlgAggregatorVariables, e, map));
     } else if (typeof s === 'object') {

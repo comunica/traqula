@@ -198,6 +198,9 @@ export const toAst11Builder = IndirBuilder
     algToSparql,
   );
 
+// Built once: the transformer only keeps the context of the call in progress.
+const toAst11Transformer = toAst11Builder.build();
+
 /**
  * Transform an operation to a SPARQL 1.1 Traqula AST.
  * @param op - the operation to transform.
@@ -206,6 +209,5 @@ export const toAst11Builder = IndirBuilder
  */
 export function toAst(op: Algebra.Operation, options: TransformerConfigs = {}): SparqlQuery {
   const c = createAstContext(options);
-  const transformer = toAst11Builder.build();
-  return transformer.algToSparql(c, op);
+  return toAst11Transformer.algToSparql(c, op);
 }

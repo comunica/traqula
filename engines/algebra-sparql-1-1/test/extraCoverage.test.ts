@@ -433,6 +433,13 @@ GROUP BY ?s`);
     });
   });
 
+  describe('translateAlgUpdateOperation with unknown update type', () => {
+    it('throws on an unrecognised update type within a composite update', ({ expect }) => {
+      const fakeUpdate = <any>{ type: 'UNKNOWN_UPDATE_TYPE_XYZ' };
+      expect(() => toAst(AF.createCompositeUpdate([ fakeUpdate ]))).toThrow(/Unknown Operation type/u);
+    });
+  });
+
   describe('translateAlgSinglePattern with PATTERN type', () => {
     it('wraps a PATTERN in a patternBgp', ({ expect }) => {
       const transformer = toAst11Builder.build();

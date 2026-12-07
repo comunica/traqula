@@ -68,12 +68,34 @@ function mentionsVariable(
 }
 
 /**
- * Removes quad component of triple and ...
+ * Whether a pattern or path of the operation lies in a graph other than the default graph.
+ * @param algebraTransformer the transformer deciding which keys hold operations.
+ * @param op the operation to search.
+ * @return whether the operation has graphs to remove.
+ */
+function mentionsNamedGraph(
+  algebraTransformer: TransformerSubTyped<Algebra.Operation>,
+  op: Algebra.Operation,
+): boolean {
+  let found = false;
+  const quadCallbacks = { preVisitor: (quad: Algebra.Pattern | Algebra.Path) => {
+    // A pattern or path without a graph, e.g. one not built by the algebra factory, is in the default graph
+    const graph = <Graph | undefined> quad.graph;
+    found = graph !== undefined && graph.termType !== 'DefaultGraph';
+    return { continue: false, shortcut: found };
+  } };
+  algebraTransformer.visitNode(op, { [types.PATTERN]: quadCallbacks, [types.PATH]: quadCallbacks });
+  return found;
+}
+
+/**
+ * Removes the graphs of patterns and paths, wrapping them in GRAPH operations instead.
+ * Returns the operation as is when all of them are in the default graph.
  */
 export const removeAlgQuads: AstIndir<'removeQuads', Algebra.Operation, [Algebra.Operation]> = {
   name: 'removeQuads',
-  fun: ({ SUBRULE }) => (_, op) =>
-    <typeof op>SUBRULE(removeAlgQuadsRecursive, op, [], false),
+  fun: ({ SUBRULE }) => ({ algebraTransformer = defaultAlgebraTransformer }, op) =>
+    mentionsNamedGraph(algebraTransformer, op) ? <typeof op>SUBRULE(removeAlgQuadsRecursive, op, [], false) : op,
 };
 
 /**

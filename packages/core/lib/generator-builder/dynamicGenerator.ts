@@ -91,6 +91,10 @@ export class DynamicGenerator<Context, Names extends string, RuleDefs extends Ge
   };
 
   protected readonly handleLoc: RuleDefArg['HANDLE_LOC'] = (localized, handle) => {
+    // Most nodes are generated, so check that first
+    if (this.factory.isSourceLocationNodeAutoGenerate(localized.loc)) {
+      return handle();
+    }
     if (this.factory.isSourceLocationNoMaterialize(localized.loc)) {
       return;
     }
@@ -130,7 +134,6 @@ export class DynamicGenerator<Context, Names extends string, RuleDefs extends Ge
       this.generatedUntil = Math.max(origPointer, localized.loc.end);
       return ret;
     }
-    // If autoGenerate - do nothing
 
     const ret = handle();
 

@@ -13,6 +13,20 @@ import {
   translateAlgUpdateOperation,
 } from './updateUnit.js';
 
+/**
+ * The types of the operations {@link translateAlgUpdateOperation} translates, all other operations are queries.
+ */
+const updateTypes = new Set<string>([
+  types.DELETE_INSERT,
+  types.LOAD,
+  types.CLEAR,
+  types.CREATE,
+  types.DROP,
+  types.ADD,
+  types.MOVE,
+  types.COPY,
+]);
+
 export const algToSparql: AstIndir<'algToSparql', SparqlQuery, [Algebra.Operation]> = {
   name: 'algToSparql',
   fun: ({ SUBRULE }) => (_, op) => {
@@ -24,10 +38,9 @@ export const algToSparql: AstIndir<'algToSparql', SparqlQuery, [Algebra.Operatio
     if (op.type === types.NOP) {
       return SUBRULE(toUpdate, []);
     }
-    try {
+    if (updateTypes.has(op.type)) {
       return SUBRULE(toUpdate, [ SUBRULE(translateAlgUpdateOperation, <Algebra.Update> op) ]);
-    } catch { /* That's okay, it's not an update */}
-    // If no Update, must be query.
+    }
     const result = SUBRULE(translateAlgModifiedQuery, op);
     return <Query> result.patterns[0];
   },

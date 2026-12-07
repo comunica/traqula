@@ -11,7 +11,7 @@ import { getStaticFilePath } from './generators/utils.js';
 export const benchmarkWorkloads = <const> {
   sparql: {
     queryFileExtension: '.sparql',
-    workloads: [ 'large-object-list/v1', 'ldbc-snb-interactive/v1', 'sib-examples/v1', 'wikidata-logs/v1' ],
+    workloads: [ 'ldbc-snb-interactive/v1', 'sib-examples/v1', 'traqula-problematic/v1', 'wikidata-logs/v1' ],
   },
 };
 

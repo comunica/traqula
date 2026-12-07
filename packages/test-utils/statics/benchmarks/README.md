@@ -14,4 +14,4 @@ Like the other scripts, it runs TypeScript directly, which requires Node.js 22.1
 | [`wikidata-logs`](sparql/wikidata-logs) | 600 | Real-world queries sent to the Wikidata query service | CC0 1.0 |
 | [`sib-examples`](sparql/sib-examples) | 298 | Hand-written examples for SIB's life-science endpoints | MIT |
 | [`ldbc-snb-interactive`](sparql/ldbc-snb-interactive) | 37 | The LDBC Social Network Benchmark's Interactive workload | Apache 2.0 |
-| [`large-object-list`](sparql/large-object-list) | 1 | A synthetic update with long object lists | MIT |
+| [`traqula-problematic`](sparql/traqula-problematic) | 1 | Queries that were slow in Traqula, such as long object lists | MIT |

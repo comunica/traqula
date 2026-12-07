@@ -43,7 +43,7 @@ describe('toAlgebra 1.1, exclude parser construction', () => {
 
     /**
      * This test benefits sparqlAlgebra since it needs to process a smaller AST, but it still provides usefull insights.
-     * It is skipped for workloads of which SPARQLAlgebra.js mutates every query, such as the large object list.
+     * It is skipped for workloads of which SPARQLAlgebra.js mutates every query, such as traqula-problematic/v1.
      */
     describe.skipIf(unmutatedQueries.length === 0)(`${workload} queries - only transformation`, () => {
       const traqulaAsts = unmutatedQueries.map(query => traqulaParser.parse(query));

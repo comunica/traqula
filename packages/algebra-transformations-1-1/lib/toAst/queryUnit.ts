@@ -43,34 +43,31 @@ function isSimpleTerm(term: any): term is RDF.Term {
 
 /**
  * Replaces the variables bound to aggregates by those aggregates, mutating objects in place.
- * Like toAlgebra's `mapAggregate`, it skips EXISTS patterns, since the query's aggregates do not apply there.
- * @param s - The translated AST value to replace in.
- * @param map - The aggregate expressions, by the name of their variable.
+ * Like toAlgebra's `mapAggregate`, it skips (NOT) EXISTS patterns, as aggregates written there would not
+ * aggregate the groups of this query.
+ * @param value - The translated AST value to replace in.
+ * @param aggregators - The aggregate expressions, by the name of their variable.
  * @return the value with its aggregate variables replaced, mostly of the same type as the given value.
  */
 export const replaceAlgAggregatorVariables:
 AstIndir<'replaceAggregatorVariables', unknown, [unknown, Record<string, Expression>]> = {
   name: 'replaceAggregatorVariables',
-  fun: ({ SUBRULE }) => ({ astFactory: F }, s, map) => {
-    const st: Sparql11Nodes = isSimpleTerm(s) ? SUBRULE(translateAlgTerm, s) : <Sparql11Nodes> s;
+  fun: ({ SUBRULE }) => ({ astFactory: F }, value, aggregators) => {
+    const astValue: Sparql11Nodes = isSimpleTerm(value) ? SUBRULE(translateAlgTerm, value) : <Sparql11Nodes> value;
 
-    // Look for TermVariable, if we find, replace it by the aggregator.
-    if (F.isTermVariable(st)) {
-      if (map[st.value]) {
-        // Returns the ExpressionAggregate
-        return map[st.value];
+    if (F.isTermVariable(astValue)) {
+      if (aggregators[astValue.value]) {
+        return aggregators[astValue.value];
       }
-    } else if (F.isExpressionPatternOperation(st)) {
-      return s;
-    } else if (Array.isArray(s)) {
-      s = s.map(e => SUBRULE(replaceAlgAggregatorVariables, e, map));
-    } else if (typeof s === 'object') {
-      const obj = <Record<string, any>> s;
-      for (const key of Object.keys(obj)) {
-        obj[key] = SUBRULE(replaceAlgAggregatorVariables, obj[key], map);
+    } else if (Array.isArray(value)) {
+      value = value.map(element => SUBRULE(replaceAlgAggregatorVariables, element, aggregators));
+    } else if (typeof value === 'object' && !F.isExpressionPatternOperation(astValue)) {
+      const record = <Record<string, unknown>> value;
+      for (const key of Object.keys(record)) {
+        record[key] = SUBRULE(replaceAlgAggregatorVariables, record[key], aggregators);
       }
     }
-    return s;
+    return value;
   },
 };
 

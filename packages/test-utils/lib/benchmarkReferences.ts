@@ -19,9 +19,17 @@ export const BENCHMARK_REFERENCES_VARIABLE = 'TRAQULA_BENCHMARK_REFERENCES';
 const TRAQULA_PACKAGE_NAME = /^@traqula\/[\da-z][\da-z-]*$/u;
 
 /**
+ * A SemVer prerelease identifier, which has no leading zeros if numeric.
+ */
+const PRERELEASE_IDENTIFIER = String.raw`(?:0|[1-9]\d*|\d*[a-zA-Z-][\da-zA-Z-]*)`;
+
+/**
  * A release version as npm stores it, as npm also accepts variants such as `01.5.0` for `1.5.0`.
  */
-const RELEASE_VERSION = /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-[\da-z]+(?:\.[\da-z]+)*)?$/u;
+const RELEASE_VERSION = new RegExp(
+  String.raw`^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-${PRERELEASE_IDENTIFIER}(?:\.${PRERELEASE_IDENTIFIER})*)?$`,
+  'u',
+);
 
 /**
  * The registry Traqula is published to, used whatever registry npm is configured with.

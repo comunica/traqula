@@ -106,6 +106,13 @@ describe('benchmarkReferences', () => {
       expect(execFileSync).not.toHaveBeenCalled();
     });
 
+    it('accepts every form of a released version', ({ expect }) => {
+      vi.stubEnv(BENCHMARK_REFERENCES_VARIABLE, 'false');
+      for (const version of [ '0.0.0', '10.20.30', '1.0.0-alpha.1', '1.0.0-ALPHA.0', '2.0.0-rc-1', '1.0.0-0a.1' ]) {
+        expect(benchmarkImplementations(head, version, packageNames)).toEqual({ head });
+      }
+    });
+
     it('rejects a reference that is not a released version', ({ expect }) => {
       for (const version of [
         'latest',
@@ -116,7 +123,8 @@ describe('benchmarkReferences', () => {
         '--registry=https://example.org',
         '01.0.0',
         '1.0.00',
-        '1.0.0-ALPHA.1',
+        '1.0.0-alpha.01',
+        '1.0.0+build.1',
       ]) {
         expect(() => benchmarkImplementations(head, version, packageNames)).toThrow('is not a released version');
       }

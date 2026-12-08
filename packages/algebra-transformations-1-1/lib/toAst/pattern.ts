@@ -206,7 +206,7 @@ export const translateAlgFilter: AstIndir<'translateFilter', PatternGroup, [Alge
   fun: ({ SUBRULE }) => ({ astFactory: F, having }, op) => {
     const input = SUBRULE(translateAlgPatternNew, op.input);
     const expression = SUBRULE(translateAlgPureExpression, op.expression);
-    if (SUBRULE(findAlgGroupBelow, op.input, 'having')) {
+    if (SUBRULE(findAlgGroupBelow, op, 'having')) {
       having.push(expression);
       // Stacked HAVING conditions should not introduce nested groups
       return F.isPatternGroup(input) ? input : F.patternGroup([ input ].flat(), F.gen());

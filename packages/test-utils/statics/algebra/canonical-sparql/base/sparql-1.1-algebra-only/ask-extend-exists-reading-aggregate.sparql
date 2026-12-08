@@ -1,0 +1,12 @@
+ASK WHERE {
+  {
+    SELECT ( COUNT( ?y ) AS ?c ) ?x WHERE {
+      ?x ?p ?y .
+    }
+    GROUP BY ?x
+  }
+  BIND( EXISTS {
+    ?x <http://ex.org/q> ?c .
+  }
+  AS ?e )
+}

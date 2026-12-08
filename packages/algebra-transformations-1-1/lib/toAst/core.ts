@@ -158,24 +158,20 @@ AstIndir<'collectVariables', Set<string>, [object, Set<string>, string[]?]> = {
 };
 
 /**
- * Determines whether the pattern of a (NOT) EXISTS in the expressions reads one of the variables, by substitution.
+ * Collects the names of the variables that the patterns of the (NOT) EXISTS in the expressions read by substitution.
  * @param expressions - The expression or expressions to search.
- * @param variables - The names of the variables to find.
- * @return whether such a pattern mentions one of them.
+ * @param names - The set to add the names to.
+ * @return the given set of names.
  */
-export const algExistsReadsAnyVariable:
-AstIndir<'existsReadsAnyVariable', boolean, [Algebra.Expression | Algebra.Expression[], Set<string>]> = {
-  name: 'existsReadsAnyVariable',
-  fun: ({ SUBRULE }) => ({ algebraTransformer = defaultAlgebraTransformer }, expressions, variables) => {
-    if (variables.size === 0) {
-      return false;
-    }
-    const readVariables = new Set<string>();
+export const collectAlgExistsVariables:
+AstIndir<'collectExistsVariables', Set<string>, [Algebra.Expression | Algebra.Expression[], Set<string>]> = {
+  name: 'collectExistsVariables',
+  fun: ({ SUBRULE }) => ({ algebraTransformer = defaultAlgebraTransformer }, expressions, names) => {
     algebraTransformer.visitNodeSpecific(expressions, {}, { [types.EXPRESSION]: { [eTypes.EXISTENCE]: {
       preVisitor: () => ({ continue: false }),
-      visitor: existence => SUBRULE(collectAlgVariables, existence, readVariables),
+      visitor: existence => SUBRULE(collectAlgVariables, existence, names),
     }}});
-    return [ ...readVariables ].some(variable => variables.has(variable));
+    return names;
   },
 };
 
@@ -188,8 +184,10 @@ AstIndir<'existsReadsAnyVariable', boolean, [Algebra.Expression | Algebra.Expres
  */
 export const isAlgHavingCondition: AstIndir<'isHavingCondition', boolean, [Algebra.Expression, Algebra.Group]> = {
   name: 'isHavingCondition',
-  fun: ({ SUBRULE }) => (_, expression, group) =>
-    !SUBRULE(algExistsReadsAnyVariable, expression, algAggregateVariables(group.aggregates)),
+  fun: ({ SUBRULE }) => (_, expression, group) => {
+    const existsVariables = SUBRULE(collectAlgExistsVariables, expression, new Set());
+    return group.aggregates.every(aggregate => !existsVariables.has(aggregate.variable.value));
+  },
 };
 
 /**

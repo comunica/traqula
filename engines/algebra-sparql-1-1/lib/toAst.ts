@@ -5,7 +5,7 @@ import type {
 import {
   registerProjection,
   findAlgGroupBelow,
-  algExistsReadsAnyVariable,
+  collectAlgExistsVariables,
   isAlgHavingCondition,
   resetContext,
   translateAlgAggregateExpression,
@@ -110,7 +110,7 @@ export const toAst11Builder = IndirBuilder
     registerProjection,
     findAlgGroupBelow,
     collectAlgVariables,
-    algExistsReadsAnyVariable,
+    collectAlgExistsVariables,
     isAlgHavingCondition,
   ])
   .addMany(

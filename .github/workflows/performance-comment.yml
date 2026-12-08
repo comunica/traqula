@@ -31,11 +31,13 @@ jobs:
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -eu
-          if ! gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name performance-comparison; then
+          # Outside the workspace, so the files of the artifact cannot take the place of any other
+          if ! gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name performance-comparison \
+              --dir "$RUNNER_TEMP/performance-comparison"; then
             echo "The CI run has no benchmark comparison, skipping the comment."
             exit 0
           fi
-          number=$(tr -cd '0-9' < comparison-pull-request.txt 2> /dev/null || true)
+          number=$(tr -cd '0-9' < "$RUNNER_TEMP/performance-comparison/comparison-pull-request.txt" 2> /dev/null || true)
           head=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${number:-0}" --jq '.head.sha' 2> /dev/null || true)
           if [ "$head" = "$HEAD_SHA" ]; then
             echo "number=$number" >> "$GITHUB_OUTPUT"
@@ -56,5 +58,5 @@ jobs:
         with:
           issue-number: ${{ steps.pull-request.outputs.number }}
           comment-id: ${{ steps.previous-comment.outputs.comment-id }}
-          body-path: comparison-comment.md
+          body-path: ${{ runner.temp }}/performance-comparison/comparison-comment.md
           edit-mode: replace

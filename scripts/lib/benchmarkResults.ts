@@ -30,6 +30,7 @@ export interface GithubActionBenchmarkEntry {
   unit: string;
   value: number;
   range: string;
+  extra: string;
 }
 
 /**
@@ -46,6 +47,12 @@ export interface ComparisonOptions {
  * Ratio of the mean durations from which a benchmark is marked as slower or faster than on the base commit.
  */
 const SIGNIFICANT_RATIO = 1.2;
+
+/**
+ * The suffix that `regressionBench` of `@traqula/test-utils` gives a benchmark of the reference release,
+ * with the version of that release.
+ */
+const REFERENCE_SUFFIX = / \[reference ([^\]]+)\]$/u;
 
 /**
  * Flatten a vitest benchmark report into results, named without their file path and leaving out failed benchmarks.
@@ -91,17 +98,38 @@ export function readFastestBenchmarkResults(directory: string): BenchmarkResult[
 }
 
 /**
- * Convert results to the `customSmallerIsBetter` format of github-action-benchmark.
- * @param results - The benchmark results.
- * @returns The entries to store in the performance history.
+ * Convert results to the `customSmallerIsBetter` format of github-action-benchmark,
+ * as the ratio of each benchmark's duration to that of its reference release.
+ * @param results - The benchmark results, including those of the reference releases.
+ * @param machine - A description of the machine that measured the results.
+ * @returns One entry per benchmark with a reference, named with the reference version.
  */
-export function toGithubActionBenchmark(results: BenchmarkResult[]): GithubActionBenchmarkEntry[] {
-  return results.map(result => ({
-    name: result.name,
-    unit: 'ms',
-    value: result.mean,
-    range: `±${formatPercentage(result.relativeMarginOfError)}`,
-  }));
+export function toGithubActionBenchmark(results: BenchmarkResult[], machine: string): GithubActionBenchmarkEntry[] {
+  const resultByName = indexByName(results);
+  const entries = results.flatMap((reference) => {
+    const match = REFERENCE_SUFFIX.exec(reference.name);
+    if (!match) {
+      return [];
+    }
+    const name = reference.name.slice(0, match.index);
+    const version = match[1];
+    const head = resultByName.get(name);
+    if (!head) {
+      throw new Error(`Benchmark '${name}' has no result to compare with its reference ${version}`);
+    }
+    return [{
+      name: `${name} vs ${version}`,
+      unit: 'ratio to reference',
+      value: head.mean / reference.mean,
+      // The relative errors of a quotient add up, at most
+      range: `±${formatPercentage(head.relativeMarginOfError + reference.relativeMarginOfError)}`,
+      extra: `Current: ${formatResult(head)}, ${version}: ${formatResult(reference)}\nMachine: ${machine}`,
+    }];
+  });
+  if (entries.length === 0) {
+    throw new Error('No benchmark has a reference result, measure them with TRAQULA_BENCHMARK_REFERENCES=true');
+  }
+  return entries;
 }
 
 /**
@@ -116,8 +144,8 @@ export function renderComparisonComment(
   baseResults: BenchmarkResult[],
   options: ComparisonOptions,
 ): string {
-  const headByName = new Map(headResults.map(result => [ result.name, result ]));
-  const baseByName = new Map(baseResults.map(result => [ result.name, result ]));
+  const headByName = indexByName(headResults);
+  const baseByName = indexByName(baseResults);
   const names = [ ...new Set([ ...headByName.keys(), ...baseByName.keys() ]) ].sort();
   let comparedCount = 0;
   let slowerCount = 0;
@@ -160,6 +188,15 @@ export function renderComparisonComment(
     `Measured by [this CI run](${options.runUrl}). See also the [history on the main branch](${options.historyUrl}).`,
     '',
   ].join('\n');
+}
+
+/**
+ * Index results by their name.
+ * @param results - The results, with unique names.
+ * @returns Each result keyed by its name.
+ */
+function indexByName(results: BenchmarkResult[]): Map<string, BenchmarkResult> {
+  return new Map(results.map(result => [ result.name, result ]));
 }
 
 function formatResult(result: BenchmarkResult | undefined): string {

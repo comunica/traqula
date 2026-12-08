@@ -25,7 +25,8 @@ The rest of this document focuses on creating an indirection-based transformer p
 Similar to `ParserRule` and `GeneratorRule`, a transformer pipeline uses `IndirDef` exposed by `@traqula/core`.
 An `IndirDef` has a `name` and a `fun` function.
 The `fun` function receives helper utilities (currently just `SUBRULE` for calling other definitions)
-and returns the actual implementation, which receives a context and optional parameters:
+and returns the actual implementation, which receives a context and optional parameters.
+`fun` is called once when the transformer is built, so keep per-call state within the implementation it returns:
 
 ```typescript
 import { type IndirDef } from '@traqula/core';
@@ -49,8 +50,8 @@ const ruleAddingOne: IndirDef<Context, 'addingOne', number, [ number ]> = {
 > Always provide explicit type parameters for your `IndirDef` definitions.
 > See the [guidelines](../guidelines.md) for more details on typing rules.
 
-When using `SUBRULE`, the call is resolved at runtime to whatever definition is _currently registered_ under that name.
-This means that if someone later patches `ruleReturningOne`, all callers automatically use the new implementation — this is the key to modularity.
+When using `SUBRULE`, the call is resolved to whatever definition is registered under that name when the transformer is built.
+This means that if someone patches `ruleReturningOne` in a builder, all callers automatically use the new implementation — this is the key to modularity.
 
 ## Building a Transformer
 

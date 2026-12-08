@@ -1,21 +1,35 @@
-import { Parser } from '@traqula/parser-sparql-1-1';
-import { processEach, readBenchmarkWorkloads, regressionBenchmarkOptions } from '@traqula/test-utils';
-import { bench, describe } from 'vitest';
-import { toAlgebra, toAst } from '../lib/index.js';
+import * as headParser from '@traqula/parser-sparql-1-1';
+import {
+  benchmarkImplementations,
+  prepareImplementations,
+  processEach,
+  readBenchmarkWorkloads,
+  regressionBench,
+} from '@traqula/test-utils';
+import { describe } from 'vitest';
+import * as headAlgebra from '../lib/index.js';
+
+const implementations = benchmarkImplementations({ algebra: headAlgebra, parser: headParser }, '1.5.0', {
+  algebra: '@traqula/algebra-sparql-1-1',
+  parser: '@traqula/parser-sparql-1-1',
+});
 
 describe('SPARQL 1.1 algebra', () => {
-  const parser = new Parser();
+  const engines = prepareImplementations(implementations, ({ algebra, parser }) => ({
+    algebra,
+    parser: new parser.Parser(),
+  }));
 
   for (const [ workload, queries ] of readBenchmarkWorkloads('sparql')) {
-    const asts = queries.map(query => parser.parse(query));
-    const operations = asts.map(ast => toAlgebra(ast, { quads: true }));
+    const parsedWorkload = prepareImplementations(engines, ({ algebra, parser }) => {
+      const asts = queries.map(query => parser.parse(query));
+      return { algebra, asts, operations: asts.map(ast => algebra.toAlgebra(ast, { quads: true })) };
+    });
 
-    bench(
-      `toAlgebra ${workload}`,
-      processEach(asts, ast => toAlgebra(ast, { quads: true })),
-      regressionBenchmarkOptions,
-    );
+    regressionBench(`toAlgebra ${workload}`, parsedWorkload, ({ algebra, asts }) =>
+      processEach(asts, ast => algebra.toAlgebra(ast, { quads: true })));
 
-    bench(`toAst ${workload}`, processEach(operations, operation => toAst(operation)), regressionBenchmarkOptions);
+    regressionBench(`toAst ${workload}`, parsedWorkload, ({ algebra, operations }) =>
+      processEach(operations, operation => algebra.toAst(operation)));
   }
 });

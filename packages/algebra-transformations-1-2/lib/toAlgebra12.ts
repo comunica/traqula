@@ -30,32 +30,35 @@ export type MapAggregateType = Wildcard | Expression | Ordering | PatternBind;
 
 export const translateTerm12: AlgebraIndir<(typeof translateTerm)['name'], RDF.Term, [Term]> = {
   name: 'translateTerm',
-  fun: $ => (C, term) => {
-    if (C.astFactory.isTermTriple(term)) {
-      return C.dataFactory.quad(
-        $.SUBRULE(translateTerm12, term.subject),
-        $.SUBRULE(translateTerm12, term.predicate),
-        $.SUBRULE(translateTerm12, term.object),
-      );
-    }
-    if (C.astFactory.isTermLiteral(term)) {
-      if (!term.langOrIri) {
-        return C.dataFactory.literal(term.value);
+  fun: ($) => {
+    const translateTerm11 = translateTerm.fun($);
+    return (C, term) => {
+      if (C.astFactory.isTermTriple(term)) {
+        return C.dataFactory.quad(
+          $.SUBRULE(translateTerm12, term.subject),
+          $.SUBRULE(translateTerm12, term.predicate),
+          $.SUBRULE(translateTerm12, term.object),
+        );
       }
-      if (typeof term.langOrIri === 'object') {
-        const iri = $.SUBRULE(translateNamed, term.langOrIri);
-        return C.dataFactory.literal(term.value, iri);
+      if (C.astFactory.isTermLiteral(term)) {
+        if (!term.langOrIri) {
+          return C.dataFactory.literal(term.value);
+        }
+        if (typeof term.langOrIri === 'object') {
+          const iri = $.SUBRULE(translateNamed, term.langOrIri);
+          return C.dataFactory.literal(term.value, iri);
+        }
+        const [ lang, langDir ] = term.langOrIri.split('--');
+        if (langDir && (langDir === '' || langDir === 'ltr' || langDir === 'rtl')) {
+          return C.dataFactory.literal(term.value, {
+            language: lang,
+            direction: langDir,
+          });
+        }
+        return C.dataFactory.literal(term.value, term.langOrIri);
       }
-      const [ lang, langDir ] = term.langOrIri.split('--');
-      if (langDir && (langDir === '' || langDir === 'ltr' || langDir === 'rtl')) {
-        return C.dataFactory.literal(term.value, {
-          language: lang,
-          direction: langDir,
-        });
-      }
-      return C.dataFactory.literal(term.value, term.langOrIri);
-    }
-    return translateTerm.fun($)(C, term);
+      return translateTerm11(C, term);
+    };
   },
 };
 
@@ -65,24 +68,27 @@ void,
 [TripleCollection, FlattenedTriple[]]
 > = {
   name: 'translateTripleCollection',
-  fun: s => (c, collection, result) => {
-    if (c.astFactory.isTripleCollectionReifiedTriple(collection)) {
-      const { SUBRULE } = s;
-      const { dataFactory } = c;
-      const identifier = SUBRULE(translateTerm12, collection.identifier);
-      SUBRULE(translateTripleNesting12, collection.triples[0], result);
-      // Given the rule for triple nesting, the triple itself is always generated last
-      // (followed by annotations, but they are not allowed within reified triples
-      const { subject, predicate, object } = result.pop()!;
-      const asTerm = dataFactory.quad(subject, <Exclude<typeof predicate, T11.PathPure>> predicate, object);
-      result.push({
-        subject: identifier,
-        predicate: dataFactory.namedNode(reificationIri),
-        object: asTerm,
-      });
-    } else {
-      translateTripleCollection.fun(s)(c, <T11.TripleCollection> collection, result);
-    }
+  fun: (s) => {
+    const translateTripleCollection11 = translateTripleCollection.fun(s);
+    return (c, collection, result) => {
+      if (c.astFactory.isTripleCollectionReifiedTriple(collection)) {
+        const { SUBRULE } = s;
+        const { dataFactory } = c;
+        const identifier = SUBRULE(translateTerm12, collection.identifier);
+        SUBRULE(translateTripleNesting12, collection.triples[0], result);
+        // Given the rule for triple nesting, the triple itself is always generated last
+        // (followed by annotations, but they are not allowed within reified triples
+        const { subject, predicate, object } = result.pop()!;
+        const asTerm = dataFactory.quad(subject, <Exclude<typeof predicate, T11.PathPure>> predicate, object);
+        result.push({
+          subject: identifier,
+          predicate: dataFactory.namedNode(reificationIri),
+          object: asTerm,
+        });
+      } else {
+        translateTripleCollection11(c, <T11.TripleCollection> collection, result);
+      }
+    };
   },
 };
 
@@ -96,39 +102,42 @@ void,
 [TripleNesting, FlattenedTriple[]]
 > = {
   name: 'translateTripleNesting',
-  fun: s => (c, triple, result) => {
-    translateTripleNesting.fun(s)(c, <T11.TripleNesting>triple, result);
-    const SUBRULE = s.SUBRULE;
-    const { subject, predicate, object } = result.at(-1)!;
-    const { astFactory: F, dataFactory } = c;
-    if (triple.annotations && triple.annotations.length > 0) {
-      // Blocks know who identifies them. -> Can just add it to list of triples
-      //  -> a blocks identifier only need to be registered when the identifier is not explicitly registered before.
-      //  We register: <annotationNode, reifies, tripleNesting>
-      // You cannot have an annotation on a triple that has paths
-      const asTerm = dataFactory.quad(subject, <Exclude<typeof predicate, T11.PathPure>> predicate, object);
-      const registered = new Set<string>();
-      for (const annotation of triple.annotations) {
-        let subject: RDF.Term;
-        const tripleCollection = F.isTripleCollection(annotation);
-        if (tripleCollection) {
-          subject = SUBRULE(translateTerm12, annotation.identifier);
-        } else {
-          subject = SUBRULE(translateTerm12, annotation.val);
-        }
-        if (!registered.has(termToString(subject))) {
-          result.push({
-            subject,
-            predicate: dataFactory.namedNode(reificationIri),
-            object: asTerm,
-          });
-        }
-        registered.add(termToString(subject));
-        if (tripleCollection) {
-          SUBRULE(translateTripleCollection12, annotation, result);
+  fun: (s) => {
+    const { SUBRULE } = s;
+    const translateTripleNesting11 = translateTripleNesting.fun(s);
+    return (c, triple, result) => {
+      translateTripleNesting11(c, <T11.TripleNesting>triple, result);
+      const { subject, predicate, object } = result.at(-1)!;
+      const { astFactory: F, dataFactory } = c;
+      if (triple.annotations && triple.annotations.length > 0) {
+        // Blocks know who identifies them. -> Can just add it to list of triples
+        //  -> a blocks identifier only need to be registered when the identifier is not explicitly registered before.
+        //  We register: <annotationNode, reifies, tripleNesting>
+        // You cannot have an annotation on a triple that has paths
+        const asTerm = dataFactory.quad(subject, <Exclude<typeof predicate, T11.PathPure>> predicate, object);
+        const registered = new Set<string>();
+        for (const annotation of triple.annotations) {
+          let subject: RDF.Term;
+          const tripleCollection = F.isTripleCollection(annotation);
+          if (tripleCollection) {
+            subject = SUBRULE(translateTerm12, annotation.identifier);
+          } else {
+            subject = SUBRULE(translateTerm12, annotation.val);
+          }
+          if (!registered.has(termToString(subject))) {
+            result.push({
+              subject,
+              predicate: dataFactory.namedNode(reificationIri),
+              object: asTerm,
+            });
+          }
+          registered.add(termToString(subject));
+          if (tripleCollection) {
+            SUBRULE(translateTripleCollection12, annotation, result);
+          }
         }
       }
-    }
+    };
   },
 };
 

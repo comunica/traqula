@@ -1,5 +1,5 @@
 import type * as RDF from '@rdfjs/types';
-import type { IndirDef, IndirDefArg, TransformerSubTyped, VisitContext } from '@traqula/core';
+import type { IndirDef, TransformerSubTyped, VisitContext } from '@traqula/core';
 import { forEveryNodeType } from '@traqula/core';
 import type { Expression, PatternValues } from '@traqula/rules-sparql-1-1';
 import { AstFactory, AstTransformer } from '@traqula/rules-sparql-1-1';
@@ -159,25 +159,25 @@ AstIndir<'collectVariables', Set<string>, [object, Set<string>, string[]?]> = {
 
 /**
  * Collects the aggregate variables that the patterns of the (NOT) EXISTS in the expressions read by substitution.
- * @param SUBRULE - Calls the rules of the translation.
- * @param algebraTransformer - The transformer to visit the expressions with.
  * @param expressions - The expression or expressions to search.
  * @param aggregates - The bound aggregates whose variables can be read.
  * @return the names of the aggregate variables read.
  */
-export function collectAlgAggregatesReadByExists(
-  SUBRULE: IndirDefArg['SUBRULE'],
-  algebraTransformer: TransformerSubTyped<Algebra.Operation>,
-  expressions: Algebra.Expression | Algebra.Expression[],
-  aggregates: Algebra.BoundAggregate[],
-): Set<string> {
-  const existsVariables = new Set<string>();
-  algebraTransformer.visitNodeSpecific(expressions, {}, { [types.EXPRESSION]: { [eTypes.EXISTENCE]: {
-    preVisitor: () => ({ continue: false }),
-    visitor: existence => SUBRULE(collectAlgVariables, existence, existsVariables),
-  }}});
-  return new Set([ ...algAggregateVariables(aggregates) ].filter(variable => existsVariables.has(variable)));
-}
+export const collectAlgAggregatesReadByExists: AstIndir<
+  'collectAggregatesReadByExists',
+Set<string>,
+[Algebra.Expression | Algebra.Expression[], Algebra.BoundAggregate[]]
+> = {
+  name: 'collectAggregatesReadByExists',
+  fun: ({ SUBRULE }) => ({ algebraTransformer = defaultAlgebraTransformer }, expressions, aggregates) => {
+    const existsVariables = new Set<string>();
+    algebraTransformer.visitNodeSpecific(expressions, {}, { [types.EXPRESSION]: { [eTypes.EXISTENCE]: {
+      preVisitor: () => ({ continue: false }),
+      visitor: existence => SUBRULE(collectAlgVariables, existence, existsVariables),
+    }}});
+    return new Set([ ...algAggregateVariables(aggregates) ].filter(variable => existsVariables.has(variable)));
+  },
+};
 
 /**
  * Finds the group of a query below the operation, wrapped from the top by the extends and orderings of the projection,
@@ -192,7 +192,7 @@ Algebra.Group | undefined,
 [Algebra.Operation, 'projection' | 'values' | 'having']
 > = {
   name: 'findGroupBelow',
-  fun: ({ SUBRULE }) => ({ queryGroup, algebraTransformer = defaultAlgebraTransformer }, op, from) => {
+  fun: ({ SUBRULE }) => ({ queryGroup }, op, from) => {
     let input = op;
     if (from === 'projection') {
       while (input.type === types.EXTEND || input.type === types.ORDER_BY) {
@@ -209,7 +209,7 @@ Algebra.Group | undefined,
     }
     // The HAVING conditions of the query's own group were checked when finding it
     if (input.type === types.GROUP && (input === queryGroup ||
-      collectAlgAggregatesReadByExists(SUBRULE, algebraTransformer, conditions, input.aggregates).size === 0)) {
+      SUBRULE(collectAlgAggregatesReadByExists, conditions, input.aggregates).size === 0)) {
       return input;
     }
   },

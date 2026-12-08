@@ -5,6 +5,7 @@ import type {
 import {
   registerProjection,
   findAlgGroupBelow,
+  algExistsReadsVariable,
   resetContext,
   translateAlgAggregateExpression,
   translateAlgAnyExpression,
@@ -103,7 +104,7 @@ import type { SparqlQuery } from '@traqula/rules-sparql-1-1';
  * Use {@link IndirBuilder.create IndirBuilder.create(toAst11Builder)} to extend it.
  */
 export const toAst11Builder = IndirBuilder
-  .create(<const> [ resetContext, registerProjection, findAlgGroupBelow ])
+  .create(<const> [ resetContext, registerProjection, findAlgGroupBelow, collectAlgVariables, algExistsReadsVariable ])
   .addMany(
     translateAlgPureExpression,
     translateAlgExpressionOrWild,
@@ -167,7 +168,6 @@ export const toAst11Builder = IndirBuilder
     // QueryUnit
     translateAlgConstruct,
     replaceAlgAggregatorVariables,
-    collectAlgVariables,
     reorderAlgQueryChain,
     findAlgSubqueryCut,
     wrapAlgInSubquery,

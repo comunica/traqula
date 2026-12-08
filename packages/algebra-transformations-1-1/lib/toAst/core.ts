@@ -1,11 +1,13 @@
 import type * as RDF from '@rdfjs/types';
-import type { IndirDef, TransformerSubTyped } from '@traqula/core';
+import type { IndirDef, TransformerSubTyped, VisitContext } from '@traqula/core';
+import { forEveryNodeType } from '@traqula/core';
 import type { Expression, PatternValues } from '@traqula/rules-sparql-1-1';
 import { AstFactory, AstTransformer } from '@traqula/rules-sparql-1-1';
 import * as Algebra from '../algebra.js';
 import { AlgebraFactory } from '../algebraFactory.js';
 import type { TransformerConfigs } from '../toAlgebra/index.js';
-import { defaultAlgebraTransformer, types } from '../toAlgebra/index.js';
+import { defaultAlgebraTransformer, isTerm, types } from '../toAlgebra/index.js';
+import { forEachTermVariable } from '../util.js';
 
 export interface AstContext {
   /**
@@ -105,9 +107,78 @@ export function splitAlgValuesJoin(op: Algebra.Operation):
 }
 
 /**
+ * @param group - The group whose aggregates are read.
+ * @return the names of the variables the aggregates of the group are bound to.
+ */
+export function algAggregateVariables(group: Algebra.Group): Set<string> {
+  return new Set(group.aggregates.map(aggregate => aggregate.variable.value));
+}
+
+/**
+ * Collects the names of the variables in the given value, not descending into the given keys of the value itself.
+ * A nested subquery only exposes the variables it projects.
+ */
+export const collectAlgVariables:
+AstIndir<'collectVariables', Set<string>, [object, Set<string>, string[]?]> = {
+  name: 'collectVariables',
+  fun: () => ({ algebraTransformer = defaultAlgebraTransformer }, value, names, ignoreKeysList = []) => {
+    const ignoreKeys = new Set(ignoreKeysList);
+    const rootContext: VisitContext = { ignoreKeys };
+    const nodeContext: VisitContext = {};
+    const subqueryContext: VisitContext = { continue: false };
+    const addVariables = (term: unknown): void => {
+      if (isTerm(term)) {
+        forEachTermVariable(term, variable => names.add(variable.value));
+      }
+    };
+    // Callbacks only fire on typed nodes, not on terms, so the visitor of a node reads the terms it holds
+    const callbacks = {
+      preVisitor: (node: object) => {
+        if (node === value) {
+          return rootContext;
+        }
+        return (<Algebra.Operation> node).type === types.PROJECT ? subqueryContext : nodeContext;
+      },
+      visitor: (node: object) => {
+        for (const [ key, held ] of Object.entries(node)) {
+          if (node !== value || !ignoreKeys.has(key)) {
+            for (const term of Array.isArray(held) ? held : [ held ]) {
+              addVariables(term);
+            }
+          }
+        }
+      },
+    };
+    algebraTransformer.visitNode(value, forEveryNodeType(callbacks));
+    return names;
+  },
+};
+
+/**
+ * Determines whether a (NOT) EXISTS in the expressions reads one of the variables.
+ * Its pattern reads them through substitution, so `replaceAlgAggregatorVariables` does not replace them by aggregates.
+ * @param expressions - The expressions to search.
+ * @param variables - The names of the variables to find.
+ * @return whether the pattern of such an EXISTS mentions one of them.
+ */
+export const algExistsReadsVariable: AstIndir<'existsReadsVariable', boolean, [Algebra.Expression[], Set<string>]> = {
+  name: 'existsReadsVariable',
+  fun: ({ SUBRULE }) => ({ algebraTransformer = defaultAlgebraTransformer }, expressions, variables) => {
+    const readVariables = new Set<string>();
+    algebraTransformer.visitNodeSpecific(expressions, {}, { [types.EXPRESSION]: { [eTypes.EXISTENCE]: {
+      preVisitor: () => ({ continue: false }),
+      visitor: existence => SUBRULE(collectAlgVariables, existence, readVariables),
+    }}});
+    return [ ...readVariables ].some(variable => variables.has(variable));
+  },
+};
+
+/**
  * Finds the group of a query below the given operation.
  * From the top, a group can be wrapped by the extends and orderings of the projection, then the trailing VALUES clause,
  * and then the HAVING conditions. `from` tells which of these the given operation can still be.
+ * A filter whose EXISTS reads an aggregate is no HAVING condition, since only the later SELECT expressions bind those.
+ * The group then needs a subquery of its own, so none is found.
  */
 export const findAlgGroupBelow: AstIndir<
   'findGroupBelow',
@@ -115,7 +186,7 @@ Algebra.Group | undefined,
 [Algebra.Operation, 'projection' | 'values' | 'having']
 > = {
   name: 'findGroupBelow',
-  fun: () => (_, op, from) => {
+  fun: ({ SUBRULE }) => (_, op, from) => {
     let input = op;
     if (from === 'projection') {
       while (input.type === types.EXTEND || input.type === types.ORDER_BY) {
@@ -125,10 +196,14 @@ Algebra.Group | undefined,
     if (from !== 'having') {
       input = splitAlgValuesJoin(input)?.other ?? input;
     }
+    const conditions: Algebra.Expression[] = [];
     while (input.type === types.FILTER) {
+      conditions.push(input.expression);
       input = input.input;
     }
-    return input.type === types.GROUP ? input : undefined;
+    if (input.type === types.GROUP && !SUBRULE(algExistsReadsVariable, conditions, algAggregateVariables(input))) {
+      return input;
+    }
   },
 };
 

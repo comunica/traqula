@@ -151,4 +151,11 @@ SELECT * WHERE { VALUES ?x { ex:a ex:b ex:c } ?x ?x ?x }`);
       expect(() => parser.parse(out)).not.toThrow();
     });
   });
+
+  it('generates the same source tracked AST alike when generating it again', ({ expect }) => {
+    const query = 'SELECT * WHERE {   ?s   ?p   ?o . }  # comment';
+    const ast = parser.parse(query);
+    expect(generator.generate(ast)).toBe(query);
+    expect(generator.generate(ast)).toBe(query);
+  });
 });

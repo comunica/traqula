@@ -100,10 +100,39 @@ describe('benchmarkResults', () => {
   });
 
   describe('toGithubActionBenchmark', () => {
-    it('converts results to the customSmallerIsBetter format', ({ expect }) => {
-      expect(toGithubActionBenchmark([ result('parse', 1.5) ])).toEqual([
-        { name: 'parse', unit: 'ms', value: 1.5, range: '±2.0%' },
+    it('stores the ratio of each benchmark to its reference', ({ expect }) => {
+      expect(toGithubActionBenchmark([
+        result('parser > parse', 1.5),
+        result('parser > parse [reference 1.5.0]', 1.2),
+        result('parser > without reference', 1),
+        result('generator > generate', 2),
+        result('generator > generate [reference 1.4.0-alpha.1]', 4),
+      ], 'Example CPU')).toEqual([
+        {
+          name: 'parser > parse vs 1.5.0',
+          unit: 'ratio to reference',
+          value: 1.25,
+          range: '±4.0%',
+          extra: 'Current: 1.5 ms ±2.0%, 1.5.0: 1.2 ms ±2.0%\nMachine: Example CPU',
+        },
+        {
+          name: 'generator > generate vs 1.4.0-alpha.1',
+          unit: 'ratio to reference',
+          value: 0.5,
+          range: '±4.0%',
+          extra: 'Current: 2 ms ±2.0%, 1.4.0-alpha.1: 4 ms ±2.0%\nMachine: Example CPU',
+        },
       ]);
+    });
+
+    it('rejects a reference without a result of the current sources', ({ expect }) => {
+      expect(() => toGithubActionBenchmark([ result('parse [reference 1.5.0]', 1) ], 'Example CPU'))
+        .toThrow(`Benchmark 'parse' has no result to compare with its reference 1.5.0`);
+    });
+
+    it('rejects results without references', ({ expect }) => {
+      expect(() => toGithubActionBenchmark([ result('parse', 1) ], 'Example CPU'))
+        .toThrow('No benchmark has a reference result');
     });
   });
 

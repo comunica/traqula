@@ -8,15 +8,21 @@ import type { Reporter } from 'vitest/reporters';
 const root = path.resolve();
 
 /**
- * Fail the benchmark run when a benchmark throws, which vitest reports as pending while still exiting successfully.
+ * Fail the benchmark run when a benchmark throws, which vitest reports as pending while still exiting successfully,
+ * or when no benchmark ran, such as when a name pattern matches none.
  */
 const failedBenchmarkReporter: Reporter = {
   onTestRunEnd(testModules) {
-    const failedBenchmarks = testModules
+    const ranBenchmarks = testModules
       .flatMap(testModule => [ ...testModule.children.allTests() ])
-      .filter(benchmark => benchmark.options.mode === 'run' && benchmark.result().state !== 'passed')
+      .filter(benchmark => benchmark.options.mode === 'run');
+    const failedBenchmarks = ranBenchmarks
+      .filter(benchmark => benchmark.result().state !== 'passed')
       .map(benchmark => benchmark.fullName);
-    if (failedBenchmarks.length > 0) {
+    if (ranBenchmarks.length === 0) {
+      process.stderr.write('No benchmark ran\n');
+      process.exitCode = 1;
+    } else if (failedBenchmarks.length > 0) {
       process.stderr.write(`Failed benchmarks: ${failedBenchmarks.join(', ')}\n`);
       process.exitCode = 1;
     }

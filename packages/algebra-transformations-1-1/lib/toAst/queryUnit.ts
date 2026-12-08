@@ -20,9 +20,10 @@ import { inScopeVariables } from '../util.js';
 import type { AstIndir } from './core.js';
 import {
   algAggregateVariables,
-  algExistsReadsVariable,
+  algExistsReadsAnyVariable,
   collectAlgVariables,
   findAlgGroupBelow,
+  isAlgHavingCondition,
   resetContext,
   splitAlgValuesJoin,
 } from './core.js';
@@ -132,8 +133,7 @@ export const reorderAlgQueryChain: AstIndir<'reorderQueryChain', AlgQueryForm, [
       return op;
     }
 
-    // Filters reading only group keys and aggregates move down onto the HAVING conditions,
-    //  unless an EXISTS reads the aggregates, see findAlgGroupBelow
+    // Filters reading only group keys and aggregates move down onto the HAVING conditions
     const valuesJoin = splitAlgValuesJoin(bottom);
     const group = SUBRULE(findAlgGroupBelow, valuesJoin?.other ?? bottom, 'having');
     // The filters of the chain that become HAVING conditions
@@ -145,11 +145,11 @@ export const reorderAlgQueryChain: AstIndir<'reorderQueryChain', AlgQueryForm, [
         algebraTransformer.visitNode(operation, callbacks))
         .map(variable => variable.value)
         .filter(variable => !valuesVariables.has(variable)));
-      const aggregateVariables = algAggregateVariables(group);
+      const readsOnlyGroupedVariables = (expression: Algebra.Expression): boolean =>
+        [ ...SUBRULE(collectAlgVariables, expression, new Set()) ].every(variable => groupedVariables.has(variable));
       for (const operation of chain) {
-        if (operation.type === types.FILTER && [ ...SUBRULE(collectAlgVariables, operation.expression, new Set()) ]
-          .every(variable => groupedVariables.has(variable)) &&
-          !SUBRULE(algExistsReadsVariable, [ operation.expression ], aggregateVariables)) {
+        if (operation.type === types.FILTER && readsOnlyGroupedVariables(operation.expression) &&
+          SUBRULE(isAlgHavingCondition, operation.expression, group)) {
           havingFilters.add(operation);
         }
       }
@@ -186,9 +186,9 @@ export const reorderAlgQueryChain: AstIndir<'reorderQueryChain', AlgQueryForm, [
 /**
  * Determines whether the query form needs the extends and group of its input to be evaluated in a SELECT subquery.
  * Above a group, extends that are not SELECT expressions would be BINDs, evaluated before the grouping.
- * An EXISTS can only read an aggregate that a SELECT expression binds, so the subquery then starts below it.
  * Without a SELECT clause, a query form can moreover only read the group variables of a group.
  * The group is found by {@link findAlgGroupBelow}, below the chain of extends and orderings of the input.
+ * @param op - The query form whose input is cut.
  * @return the cut, or undefined when no subquery is needed.
  */
 export const findAlgSubqueryCut: AstIndir<'findSubqueryCut', AlgSubqueryCut | undefined, [AlgQueryForm]> = {
@@ -208,17 +208,18 @@ export const findAlgSubqueryCut: AstIndir<'findSubqueryCut', AlgSubqueryCut | un
     }
     const group = SUBRULE(findAlgGroupBelow, input, 'values');
     if (group) {
-      const aggregateVariables = algAggregateVariables(group);
+      const aggregateVariables = algAggregateVariables(group.aggregates);
       // Without a SELECT clause, no extend or aggregate can become a SELECT expression
       const projected = new Set(op.type === types.PROJECT ? op.variables.map(variable => variable.value) : []);
       const unprojectedAggregates = new Set([ ...aggregateVariables ].filter(variable => !projected.has(variable)));
-      const readsUnprojectedAggregate = (expressions: Algebra.Expression[]): boolean =>
-        SUBRULE(algExistsReadsVariable, expressions, unprojectedAggregates);
-      // Orderings stay above the subquery, as do the extends down to the last one reading an unprojected aggregate
-      const outerExtends = chainExtends.reduce((count, extend, index) =>
-        readsUnprojectedAggregate([ extend.expression ]) ? index + 1 : count, 0);
-      if (outerExtends > 0 || readsUnprojectedAggregate(orderingExpressions)) {
-        return { start: chainExtends[outerExtends] ?? input, aggregateVariables };
+      const readsUnprojectedAggregate = (expressions: Algebra.Expression | Algebra.Expression[]): boolean =>
+        SUBRULE(algExistsReadsAnyVariable, expressions, unprojectedAggregates);
+      // An EXISTS can only read an aggregate that a SELECT expression binds.
+      //  The orderings and the extends down to the last one whose EXISTS reads another thus stay above the subquery.
+      const outerExtendCount = chainExtends.reduce((count, extend, index) =>
+        readsUnprojectedAggregate(extend.expression) ? index + 1 : count, 0);
+      if (outerExtendCount > 0 || readsUnprojectedAggregate(orderingExpressions)) {
+        return { start: chainExtends[outerExtendCount] ?? input, aggregateVariables };
       }
       const selectable = countSelectableExtends(chainExtends, variable => projected.has(variable.value));
       if (selectable < chainExtends.length) {
@@ -469,7 +470,7 @@ export const registerValues: AstIndir<'registerValues', void, [QueryBase]> = {
 export const registerVariables:
 AstIndir<'registerVariables', void, [QuerySelect, RDF.Variable[] | undefined, Record<string, Expression>]> = {
   name: 'registerVariables',
-  fun: ({ SUBRULE }) => ({ astFactory: F, extend }, select, variables, unplacedExpressions) => {
+  fun: ({ SUBRULE }) => ({ astFactory: F, extend, aggregates }, select, variables, unplacedExpressions) => {
     if (variables) {
       // Extends whose expression GROUP BY did not place yet, from outermost to innermost.
       const unplacedExtends = extend.filter(extend => unplacedExpressions[extend.variable.value]);
@@ -481,11 +482,17 @@ AstIndir<'registerVariables', void, [QuerySelect, RDF.Variable[] | undefined, Re
       );
 
       // SELECT expressions are evaluated left to right, so an extend must come after the extends it wraps,
-      //  and after the aggregates, which its EXISTS can read. The projection is a set, so the SELECT expressions
-      //  can fill their positions in that order: aggregates first, then extends innermost first.
-      const extendVariables = new Set(unplacedExtends.map(extend => extend.variable.value));
-      const projectedAggregates = variables
-        .filter(variable => unplacedExpressions[variable.value] && !extendVariables.has(variable.value));
+      //  and after the aggregates when an EXISTS in it reads those. The projection is a set,
+      //  so the SELECT expressions can fill their positions in that order: aggregates, then extends innermost first.
+      const aggregateVariables = algAggregateVariables(aggregates);
+      const existsReadsAggregate = SUBRULE(
+        algExistsReadsAnyVariable,
+        selectedExtends.map(extend => extend.expression),
+        aggregateVariables,
+      );
+      const projectedAggregates = existsReadsAggregate ?
+        variables.filter(variable => aggregateVariables.has(variable.value) && unplacedExpressions[variable.value]) :
+          [];
       const evaluationOrder = [ ...projectedAggregates, ...selectedExtends.map(extend => extend.variable).reverse() ];
       const selectedVariables = new Set(evaluationOrder.map(variable => variable.value));
       const orderedVariables = variables.map(variable =>

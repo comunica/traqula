@@ -1,0 +1,15 @@
+SELECT ?x WHERE {
+  ?x ?p ?y .
+}
+GROUP BY ?x
+HAVING EXISTS {
+  {
+    {
+      SELECT ?x ( COUNT( ?y ) AS ?var0 ) WHERE {
+        ?x ?p ?y .
+      }
+      GROUP BY ?x
+    }
+    FILTER ( ( ?var0 > "1"^^<http://www.w3.org/2001/XMLSchema#integer> ) )
+  }
+}

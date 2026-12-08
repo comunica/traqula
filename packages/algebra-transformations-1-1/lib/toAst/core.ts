@@ -1,5 +1,5 @@
 import type * as RDF from '@rdfjs/types';
-import type { IndirDef, TransformerSubTyped, VisitContext } from '@traqula/core';
+import type { IndirDef, IndirDefArg, TransformerSubTyped, VisitContext } from '@traqula/core';
 import { forEveryNodeType } from '@traqula/core';
 import type { Expression, PatternValues } from '@traqula/rules-sparql-1-1';
 import { AstFactory, AstTransformer } from '@traqula/rules-sparql-1-1';
@@ -159,42 +159,29 @@ AstIndir<'collectVariables', Set<string>, [object, Set<string>, string[]?]> = {
 
 /**
  * Collects the aggregate variables that the patterns of the (NOT) EXISTS in the expressions read by substitution.
+ * @param SUBRULE - Calls the rules of the translation.
+ * @param algebraTransformer - The transformer to visit the expressions with.
  * @param expressions - The expression or expressions to search.
  * @param aggregates - The bound aggregates whose variables can be read.
  * @return the names of the aggregate variables read.
  */
-export const collectAlgAggregatesReadByExists: AstIndir<
-  'collectAggregatesReadByExists',
-Set<string>,
-[Algebra.Expression | Algebra.Expression[], Algebra.BoundAggregate[]]
-> = {
-  name: 'collectAggregatesReadByExists',
-  fun: ({ SUBRULE }) => ({ algebraTransformer = defaultAlgebraTransformer }, expressions, aggregates) => {
-    const existsVariables = new Set<string>();
-    algebraTransformer.visitNodeSpecific(expressions, {}, { [types.EXPRESSION]: { [eTypes.EXISTENCE]: {
-      preVisitor: () => ({ continue: false }),
-      visitor: existence => SUBRULE(collectAlgVariables, existence, existsVariables),
-    }}});
-    return new Set([ ...algAggregateVariables(aggregates) ].filter(variable => existsVariables.has(variable)));
-  },
-};
-
-/**
- * Determines whether a filter on the group can be a HAVING condition, whose EXISTS can not read the aggregates,
- * as only the later SELECT expressions bind those.
- * @param expression - The expression of the filter.
- * @param group - The group the filter is on.
- * @return whether the filter can be a HAVING condition.
- */
-export const isAlgHavingCondition: AstIndir<'isHavingCondition', boolean, [Algebra.Expression, Algebra.Group]> = {
-  name: 'isHavingCondition',
-  fun: ({ SUBRULE }) => (_, expression, group) =>
-    SUBRULE(collectAlgAggregatesReadByExists, expression, group.aggregates).size === 0,
-};
+export function collectAlgAggregatesReadByExists(
+  SUBRULE: IndirDefArg['SUBRULE'],
+  algebraTransformer: TransformerSubTyped<Algebra.Operation>,
+  expressions: Algebra.Expression | Algebra.Expression[],
+  aggregates: Algebra.BoundAggregate[],
+): Set<string> {
+  const existsVariables = new Set<string>();
+  algebraTransformer.visitNodeSpecific(expressions, {}, { [types.EXPRESSION]: { [eTypes.EXISTENCE]: {
+    preVisitor: () => ({ continue: false }),
+    visitor: existence => SUBRULE(collectAlgVariables, existence, existsVariables),
+  }}});
+  return new Set([ ...algAggregateVariables(aggregates) ].filter(variable => existsVariables.has(variable)));
+}
 
 /**
  * Finds the group of a query below the operation, wrapped from the top by the extends and orderings of the projection,
- * the trailing VALUES clause, and the HAVING conditions, see {@link isAlgHavingCondition}.
+ * the trailing VALUES clause, and the HAVING conditions, whose EXISTS can not read the aggregates bound after them.
  * @param op - The operation to search below.
  * @param from - The first of those wrappers that the operation can still be.
  * @return the group, or undefined when there is none.
@@ -205,7 +192,7 @@ Algebra.Group | undefined,
 [Algebra.Operation, 'projection' | 'values' | 'having']
 > = {
   name: 'findGroupBelow',
-  fun: ({ SUBRULE }) => ({ queryGroup }, op, from) => {
+  fun: ({ SUBRULE }) => ({ queryGroup, algebraTransformer = defaultAlgebraTransformer }, op, from) => {
     let input = op;
     if (from === 'projection') {
       while (input.type === types.EXTEND || input.type === types.ORDER_BY) {
@@ -220,11 +207,10 @@ Algebra.Group | undefined,
       conditions.push(input.expression);
       input = input.input;
     }
-    const group = input;
     // The HAVING conditions of the query's own group were checked when finding it
-    if (group.type === types.GROUP && (group === queryGroup ||
-      conditions.every(condition => SUBRULE(isAlgHavingCondition, condition, group)))) {
-      return group;
+    if (input.type === types.GROUP && (input === queryGroup ||
+      collectAlgAggregatesReadByExists(SUBRULE, algebraTransformer, conditions, input.aggregates).size === 0)) {
+      return input;
     }
   },
 };

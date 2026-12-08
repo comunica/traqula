@@ -5,7 +5,8 @@ import type {
 import {
   registerProjection,
   findAlgGroupBelow,
-  collectAlgExistsVariables,
+  collectAlgVariables,
+  collectAlgAggregatesReadByExists,
   isAlgHavingCondition,
   resetContext,
   translateAlgAggregateExpression,
@@ -91,7 +92,6 @@ import {
   algToSparql,
   registerAlgGroupBy,
   replaceAlgAggregatorVariables,
-  collectAlgVariables,
   findAlgSubqueryCut,
   reorderAlgQueryChain,
   wrapAlgInSubquery,
@@ -110,7 +110,7 @@ export const toAst11Builder = IndirBuilder
     registerProjection,
     findAlgGroupBelow,
     collectAlgVariables,
-    collectAlgExistsVariables,
+    collectAlgAggregatesReadByExists,
     isAlgHavingCondition,
   ])
   .addMany(

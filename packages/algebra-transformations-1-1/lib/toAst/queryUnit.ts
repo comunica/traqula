@@ -20,7 +20,7 @@ import { inScopeVariables } from '../util.js';
 import type { AstIndir } from './core.js';
 import {
   algAggregateVariables,
-  collectAlgExistsVariables,
+  collectAlgAggregatesReadByExists,
   collectAlgVariables,
   findAlgGroupBelow,
   isAlgHavingCondition,
@@ -212,8 +212,8 @@ export const findAlgSubqueryCut: AstIndir<'findSubqueryCut', AlgSubqueryCut | un
       // Without a SELECT clause, no extend or aggregate can become a SELECT expression
       const projected = new Set(op.type === types.PROJECT ? op.variables.map(variable => variable.value) : []);
       const readsUnprojectedAggregate = (expressions: Algebra.Expression | Algebra.Expression[]): boolean =>
-        [ ...SUBRULE(collectAlgExistsVariables, expressions, new Set()) ]
-          .some(variable => aggregateVariables.has(variable) && !projected.has(variable));
+        [ ...SUBRULE(collectAlgAggregatesReadByExists, expressions, group.aggregates) ]
+          .some(variable => !projected.has(variable));
       // An EXISTS can only read an aggregate that a SELECT expression binds. The orderings and the extends
       //  down to the last one whose EXISTS reads an unprojected aggregate thus stay above the subquery.
       const outerExtendCount = chainExtends.reduce((count, extend, index) =>
@@ -467,6 +467,12 @@ export const registerValues: AstIndir<'registerValues', void, [QueryBase]> = {
   },
 };
 
+/**
+ * Registers the SELECT clause, turning the selected extends and projected aggregates into SELECT expressions.
+ * @param select - The query to register the clause on.
+ * @param variables - The projected variables, or undefined when the query form has no SELECT clause.
+ * @param unplacedExpressions - The expressions not yet placed, by variable name, from which placed ones are removed.
+ */
 export const registerVariables:
 AstIndir<'registerVariables', void, [QuerySelect, RDF.Variable[] | undefined, Record<string, Expression>]> = {
   name: 'registerVariables',
@@ -484,15 +490,15 @@ AstIndir<'registerVariables', void, [QuerySelect, RDF.Variable[] | undefined, Re
       // SELECT expressions are evaluated left to right, so an extend must come after the extends it wraps,
       //  and after the aggregates its EXISTS reads. The projection is a set, so the SELECT expressions
       //  can fill their positions in that order: those aggregates, then extends innermost first.
-      const aggregateVariables = algAggregateVariables(aggregates);
-      const existsVariables = SUBRULE(
-        collectAlgExistsVariables,
+      const aggregatesReadByExists = SUBRULE(
+        collectAlgAggregatesReadByExists,
         selectedExtends.map(extend => extend.expression),
-        new Set(),
+        aggregates,
       );
-      const readAggregates = variables
-        .filter(variable => aggregateVariables.has(variable.value) && existsVariables.has(variable.value));
-      const evaluationOrder = [ ...readAggregates, ...selectedExtends.map(extend => extend.variable).reverse() ];
+      const evaluationOrder = [
+        ...variables.filter(variable => aggregatesReadByExists.has(variable.value)),
+        ...selectedExtends.map(extend => extend.variable).reverse(),
+      ];
       const selectedVariables = new Set(evaluationOrder.map(variable => variable.value));
       const orderedVariables = variables.map(variable =>
         selectedVariables.has(variable.value) ? evaluationOrder.shift()! : variable);

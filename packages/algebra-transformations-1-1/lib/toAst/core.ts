@@ -158,20 +158,24 @@ AstIndir<'collectVariables', Set<string>, [object, Set<string>, string[]?]> = {
 };
 
 /**
- * Collects the names of the variables that the patterns of the (NOT) EXISTS in the expressions read by substitution.
+ * Collects the aggregate variables that the patterns of the (NOT) EXISTS in the expressions read by substitution.
  * @param expressions - The expression or expressions to search.
- * @param names - The set to add the names to.
- * @return the given set of names.
+ * @param aggregates - The bound aggregates whose variables can be read.
+ * @return the names of the aggregate variables read.
  */
-export const collectAlgExistsVariables:
-AstIndir<'collectExistsVariables', Set<string>, [Algebra.Expression | Algebra.Expression[], Set<string>]> = {
-  name: 'collectExistsVariables',
-  fun: ({ SUBRULE }) => ({ algebraTransformer = defaultAlgebraTransformer }, expressions, names) => {
+export const collectAlgAggregatesReadByExists: AstIndir<
+  'collectAggregatesReadByExists',
+Set<string>,
+[Algebra.Expression | Algebra.Expression[], Algebra.BoundAggregate[]]
+> = {
+  name: 'collectAggregatesReadByExists',
+  fun: ({ SUBRULE }) => ({ algebraTransformer = defaultAlgebraTransformer }, expressions, aggregates) => {
+    const existsVariables = new Set<string>();
     algebraTransformer.visitNodeSpecific(expressions, {}, { [types.EXPRESSION]: { [eTypes.EXISTENCE]: {
       preVisitor: () => ({ continue: false }),
-      visitor: existence => SUBRULE(collectAlgVariables, existence, names),
+      visitor: existence => SUBRULE(collectAlgVariables, existence, existsVariables),
     }}});
-    return names;
+    return new Set([ ...algAggregateVariables(aggregates) ].filter(variable => existsVariables.has(variable)));
   },
 };
 
@@ -184,10 +188,8 @@ AstIndir<'collectExistsVariables', Set<string>, [Algebra.Expression | Algebra.Ex
  */
 export const isAlgHavingCondition: AstIndir<'isHavingCondition', boolean, [Algebra.Expression, Algebra.Group]> = {
   name: 'isHavingCondition',
-  fun: ({ SUBRULE }) => (_, expression, group) => {
-    const existsVariables = SUBRULE(collectAlgExistsVariables, expression, new Set());
-    return group.aggregates.every(aggregate => !existsVariables.has(aggregate.variable.value));
-  },
+  fun: ({ SUBRULE }) => (_, expression, group) =>
+    SUBRULE(collectAlgAggregatesReadByExists, expression, group.aggregates).size === 0,
 };
 
 /**
@@ -203,7 +205,7 @@ Algebra.Group | undefined,
 [Algebra.Operation, 'projection' | 'values' | 'having']
 > = {
   name: 'findGroupBelow',
-  fun: ({ SUBRULE }) => (_, op, from) => {
+  fun: ({ SUBRULE }) => ({ queryGroup }, op, from) => {
     let input = op;
     if (from === 'projection') {
       while (input.type === types.EXTEND || input.type === types.ORDER_BY) {
@@ -219,7 +221,9 @@ Algebra.Group | undefined,
       input = input.input;
     }
     const group = input;
-    if (group.type === types.GROUP && conditions.every(condition => SUBRULE(isAlgHavingCondition, condition, group))) {
+    // The HAVING conditions of the query's own group were checked when finding it
+    if (group.type === types.GROUP && (group === queryGroup ||
+      conditions.every(condition => SUBRULE(isAlgHavingCondition, condition, group)))) {
       return group;
     }
   },

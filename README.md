@@ -40,8 +40,18 @@ An engine for another language, such as ShEx, adds workloads for that language a
 Run all benchmarks with `yarn bench`, or only the regression benchmarks with `yarn bench:regression`.
 To compare with another commit, run `yarn bench:regression --outputJson base.json` there, and `yarn bench:regression --compare base.json` on your changes.
 
-CI comments on each pull request how its regression benchmarks compare to its base commit, using the fastest of two alternating runs,
-and stores those of the main branch in the [benchmark history](https://comunica.github.io/comunica-performance-results/traqula/main/benchmarks/).
+CI comments on each pull request how its regression benchmarks compare to its base commit, using the fastest of two alternating runs.
+
+As CI machines can differ more than twice in speed, the [benchmark history](https://comunica.github.io/comunica-performance-results/traqula/main/benchmarks/) of the main branch does not store durations,
+but the ratio of each regression benchmark's duration to that of a reference: the same benchmark on a release, measured right after it on the same machine.
+Each `regression.bench.ts` declares its reference release with `benchmarkImplementations`, and a benchmark can declare another with its own.
+CI installs that release with its dependencies as they were at the end of the release, so the reference stays the same over time.
+Moving a benchmark to a newer reference starts a new series in the history, as the reference is part of its name there.
+An engine without a release, such as a new ShEx engine, passes only `{ head }` as implementations to `regressionBench`:
+it is compared on pull requests, and enters the history once it has a release to reference.
+Pull requests also run the reference benchmarks, apart from the comparison, so an invalid reference fails before it is merged.
+As ratios compare the sources as Vitest runs them with the release as published, an upgrade of Vitest can shift them all at once.
+To measure the references locally, set the environment variable `TRAQULA_BENCHMARK_REFERENCES=true`, which runs npm to install them, so not on Windows.
 
 ## Versioning
 

@@ -1,26 +1,36 @@
-import { AstFactory } from '@traqula/rules-sparql-1-2';
-import { processEach, readBenchmarkWorkloads, regressionBenchmarkOptions } from '@traqula/test-utils';
-import { bench, describe } from 'vitest';
-import { Parser } from '../lib/index.js';
+import * as headRules from '@traqula/rules-sparql-1-2';
+import {
+  benchmarkImplementations,
+  prepareImplementations,
+  processEach,
+  readBenchmarkWorkloads,
+  regressionBench,
+} from '@traqula/test-utils';
+import { describe } from 'vitest';
+import * as headParser from '../lib/index.js';
+
+const implementations = benchmarkImplementations({ parser: headParser, rules: headRules }, '1.5.0', {
+  parser: '@traqula/parser-sparql-1-2',
+  rules: '@traqula/rules-sparql-1-2',
+});
 
 describe('SPARQL 1.2 parser', () => {
-  const parser = new Parser();
-  const sourceTrackingParser = new Parser({
-    defaultContext: { astFactory: new AstFactory() },
-    lexerConfig: { positionTracking: 'full' },
-  });
+  const parsers = prepareImplementations(implementations, ({ parser, rules }) => ({
+    parser: new parser.Parser(),
+    sourceTrackingParser: new parser.Parser({
+      defaultContext: { astFactory: new rules.AstFactory() },
+      lexerConfig: { positionTracking: 'full' },
+    }),
+  }));
 
   for (const [ workload, queries ] of readBenchmarkWorkloads('sparql')) {
-    bench(`parse ${workload}`, processEach(queries, query => parser.parse(query)), regressionBenchmarkOptions);
+    regressionBench(`parse ${workload}`, parsers, ({ parser }) => processEach(queries, query => parser.parse(query)));
 
-    bench(
-      `parse ${workload} with source tracking`,
-      processEach(queries, query => sourceTrackingParser.parse(query)),
-      regressionBenchmarkOptions,
-    );
+    regressionBench(`parse ${workload} with source tracking`, parsers, ({ sourceTrackingParser }) =>
+      processEach(queries, query => sourceTrackingParser.parse(query)));
   }
 
-  bench('construct parser', () => {
-    new Parser();
-  }, regressionBenchmarkOptions);
+  regressionBench('construct parser', implementations, ({ parser }) => () => {
+    new parser.Parser();
+  });
 });

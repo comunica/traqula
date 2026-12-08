@@ -134,6 +134,8 @@ jobs:
           path: head
           # On pull requests, the merge commit and its first parent, the base commit to compare with
           fetch-depth: 2
+          # The benchmarks and the reference releases they install need no token
+          persist-credentials: false
       - name: Check out the base commit
         if: github.event_name == 'pull_request'
         run: git -C head worktree add --detach ../base HEAD^1
@@ -151,9 +153,14 @@ jobs:
         continue-on-error: true
         run: yarn install --frozen-lockfile --ignore-scripts
         working-directory: base
+      - name: Describe the machine
+        run: lscpu
       - name: Run benchmarks
         # Two rounds, of which the fastest results are kept, reduce the effect of noise on the runner.
         # They run in the order base, head, head, base, so a runner that slows down over time favors neither.
+        env:
+          # The main branch also measures each benchmark on its reference release, as the history stores their ratio
+          TRAQULA_BENCHMARK_REFERENCES: ${{ github.event_name == 'push' }}
         run: |
           benchmark() { # <checkout directory> <round>
             (cd "$1" && yarn bench:regression --outputJson "../$1-benchmarks/$2.json")
@@ -188,6 +195,14 @@ jobs:
           path: |
             comparison-comment.md
             comparison-pull-request.txt
+      - name: Check the reference benchmarks
+        # Pull requests do not measure the reference releases that the main branch does, so they run those once,
+        # after the comparison, to fail on an invalid reference before it is merged instead of after
+        if: github.event_name == 'pull_request'
+        env:
+          TRAQULA_BENCHMARK_REFERENCES: true
+        run: yarn bench:regression --testNamePattern ' \[reference '
+        working-directory: head
       - name: Convert the results for the history
         if: github.event_name == 'push'
         run: node head/scripts/bin/benchmark-history.ts head-benchmarks > benchmark-history.json
@@ -227,7 +242,7 @@ jobs:
           output-file-path: benchmark-history.json
           github-token: ${{ env.PERFORMANCE_RESULTS_TOKEN }}
           auto-push: true
-          # Above the 20% of pull request comments, as consecutive runs on main may use different runners
+          # Above the 20% of pull request comments until the history shows how much ratios vary between runners
           alert-threshold: '130%'
           comment-on-alert: true
           summary-always: true

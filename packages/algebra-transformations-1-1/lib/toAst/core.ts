@@ -1,11 +1,11 @@
 import type * as RDF from '@rdfjs/types';
 import type { IndirDef, TransformerSubTyped } from '@traqula/core';
-import type { Expression, PatternValues } from '@traqula/rules-sparql-1-1';
-import { AstFactory, AstTransformer } from '@traqula/rules-sparql-1-1';
+import type { AstTransformer, Expression, PatternValues } from '@traqula/rules-sparql-1-1';
+import { AstFactory } from '@traqula/rules-sparql-1-1';
 import * as Algebra from '../algebra.js';
 import { AlgebraFactory } from '../algebraFactory.js';
 import type { TransformerConfigs } from '../toAlgebra/index.js';
-import { defaultAlgebraTransformer, types } from '../toAlgebra/index.js';
+import { defaultAlgebraTransformer, defaultAstTransformer, types } from '../toAlgebra/index.js';
 
 export interface AstContext {
   /**
@@ -67,7 +67,7 @@ export function createAstContext(config: TransformerConfigs = {}): AstContext {
     order: [],
     algebraFactory: new AlgebraFactory(),
     astFactory: new AstFactory(),
-    transformer: config.astTransformer ?? new AstTransformer(),
+    transformer: config.astTransformer ?? defaultAstTransformer,
     algebraTransformer: config.algebraTransformer ?? defaultAlgebraTransformer,
   };
 }

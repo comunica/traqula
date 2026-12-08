@@ -30,7 +30,7 @@ export interface AlgebraContext {
  * The transformers the rules traverse with, e.g. ones using known keys allowlists to skip unknown keys.
  */
 export interface TransformerConfigs {
-  /** Transformer to traverse the AST with. Defaults to an {@link AstTransformer}. */
+  /** Transformer to traverse the AST with. Defaults to {@link defaultAstTransformer}. */
   astTransformer?: AstTransformer;
   /** Transformer to traverse the algebra with. Defaults to the transformer of the algebra utilities. */
   algebraTransformer?: TransformerSubTyped<Algebra.Operation>;
@@ -40,6 +40,11 @@ export interface TransformerConfigs {
  * The algebra transformer of the contexts that are given none, shared since transformers are stateless.
  */
 export const defaultAlgebraTransformer = algebraTransformer({});
+
+/**
+ * The AST transformer of the contexts that are given none, shared since transformers are stateless.
+ */
+export const defaultAstTransformer = new AstTransformer();
 
 export interface ContextConfigs extends TransformerConfigs {
   dataFactory?: RDF.DataFactory<RDF.BaseQuad> & { variable: Function };
@@ -59,7 +64,7 @@ export function createAlgebraContext(config: ContextConfigs): AlgebraContext {
     variables: new Set<string>(),
     varCount: 0,
     useQuads: false,
-    transformer: config.astTransformer ?? new AstTransformer(),
+    transformer: config.astTransformer ?? defaultAstTransformer,
     algebraTransformer: config.algebraTransformer ?? defaultAlgebraTransformer,
     astFactory: new AstFactory(),
     dataFactory,

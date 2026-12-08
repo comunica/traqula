@@ -1,6 +1,7 @@
 import type { Algebra } from '@traqula/algebra-transformations-1-1';
 import { AlgebraFactory, Canonicalizer, Types, algebraUtils, createAstContext, createAlgebraContext }
   from '@traqula/algebra-transformations-1-1';
+import { IndirBuilder } from '@traqula/core';
 import { Generator } from '@traqula/generator-sparql-1-1';
 import { Parser } from '@traqula/parser-sparql-1-1';
 import { AstFactory } from '@traqula/rules-sparql-1-1';
@@ -460,6 +461,29 @@ GROUP BY ?s`);
       const c = createAstContext();
       const fakeOp = <any>{ type: 'UNKNOWN_OP_TYPE_XYZ' };
       expect(() => transformer.translatePatternIntoGroup(c, fakeOp)).toThrow(/Unknown Operation type/u);
+    });
+  });
+
+  describe('algToSparql with an update type added by a patch', () => {
+    it('translates the operation with the patched translateAlgUpdateOperation', ({ expect }) => {
+      const customOperation = <any> { type: 'updateOperation', subType: 'custom' };
+      const translateKnownUpdate = toAst11Builder.getRule('translateUpdateOperation');
+      const transformer = IndirBuilder.create(toAst11Builder).patchRule({
+        name: 'translateUpdateOperation',
+        fun: ($) => {
+          const translateKnown = translateKnownUpdate.fun($);
+          return (c, op) => (op).type === 'customUpdate' ? customOperation : translateKnown(c, op);
+        },
+      }).build();
+      const update = <any> transformer.algToSparql(createAstContext(), <any> { type: 'customUpdate' });
+      expect(update.updates[0].operation).toBe(customOperation);
+    });
+  });
+
+  describe('translateAlgUpdateOperation with unknown update type', () => {
+    it('throws on an unrecognised update type within a composite update', ({ expect }) => {
+      const fakeUpdate = <any>{ type: 'UNKNOWN_UPDATE_TYPE_XYZ' };
+      expect(() => toAst(AF.createCompositeUpdate([ fakeUpdate ]))).toThrow(/Unknown Operation type/u);
     });
   });
 

@@ -52,6 +52,12 @@ The functions `toMultiset` and `toList` have been removed for brevity.
 Conversions between the two are implied by the operations used.
 
 #### Quads
+**Deprecated:** the `quads` option will be removed in the next major version.
+Pushing every `graph` operation into the patterns it contains changes the meaning of some queries,
+e.g. with `MINUS`, `EXISTS`, or a `FILTER` on the graph variable.
+Translate without quads, and push `graph` operations down only where that keeps the meaning,
+as the graph pushdown optimizer of Comunica does (`@comunica/actor-optimize-query-operation-graph-pushdown`).
+
 The `translate` function has an optional second parameter
 indicating whether patterns should be translated to triple or quad patterns.
 In the case of quads the `graph` operation will be removed

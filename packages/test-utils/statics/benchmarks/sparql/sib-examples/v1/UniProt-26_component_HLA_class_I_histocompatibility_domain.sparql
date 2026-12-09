@@ -1,0 +1,11 @@
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX up: <http://purl.uniprot.org/core/>
+
+SELECT ?protein ?anyKindOfName
+WHERE
+{
+		?protein a up:Protein .
+		?protein (up:recommendedName|up:alternativeName)|((up:domain|up:component)/(up:recommendedName|up:alternativeName)) ?structuredName .
+		?structuredName ?anyKindOfName  "HLA class I histocompatibility antigen, B-73 alpha chain" .
+		?anyKindOfName rdfs:subPropertyOf up:structuredNameType .
+}

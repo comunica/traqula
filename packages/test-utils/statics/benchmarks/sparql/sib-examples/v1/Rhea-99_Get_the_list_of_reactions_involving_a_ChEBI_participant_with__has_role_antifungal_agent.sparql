@@ -1,0 +1,33 @@
+PREFIX CHEBI: <http://purl.obolibrary.org/obo/CHEBI_>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+PREFIX rh:<http://rdf.rhea-db.org/>
+PREFIX chemrof:<https://w3id.org/chemrof/>
+SELECT
+  (count(distinct ?reaction) as ?reactionCount)
+WHERE {
+  ?reaction rdfs:subClassOf rh:Reaction .
+  ?reaction rh:status rh:Approved .
+  ?reaction rh:equation ?reactionEquation .
+  ?reaction rh:side ?reactionSide .
+  ?reactionSide rh:contains ?participant .
+  ?participant rh:compound ?compound .
+  ?compound rh:chebi ?chebiInRhea .
+  {
+    ?chebiInRhea rdfs:subClassOf ?chebiRestrictionRole .
+    ?chebiRestrictionRole a owl:Restriction .
+    ?chebiRestrictionRole owl:onProperty obo:RO_0000087 .
+    ?chebiRestrictionRole owl:someValuesFrom CHEBI:35718 .
+  }
+  UNION
+  {
+    ?chebi rdfs:subClassOf ?chebiRestrictionRole .
+    ?chebiRestrictionRole a owl:Restriction .
+    ?chebiRestrictionRole owl:onProperty obo:RO_0000087 .
+    ?chebiRestrictionRole owl:someValuesFrom CHEBI:35718 .
+
+    ?chebi chemrof:has_major_microspecies_at_pH_7_3 ?chebiInRhea .
+  }
+}

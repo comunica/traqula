@@ -1,0 +1,19 @@
+SELECT DISTINCT ?var1  ?var1Label  ?var2  ?var3  ?var3Label  ?var4 
+WHERE {
+ {
+  SELECT(  MAX ( ?var2  ) AS  ?var2  ) ?var3 
+  WHERE   {
+    ?var1  <http://www.wikidata.org/prop/direct/P1082>  ?var2 .
+    ?var1  <http://www.wikidata.org/prop/direct/P17>  ?var3 .
+  }
+  GROUP BY  ?var3 
+  ORDER BY  DESC( ?var2 )
+ }
+  ?var1  <http://www.wikidata.org/prop/direct/P1082>  ?var2 .
+  ?var1  <http://www.wikidata.org/prop/direct/P17>  ?var3 .
+  ?var1  <http://www.wikidata.org/prop/direct/P625>  ?var4 .
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "en".
+  }
+}
+LIMIT 20

@@ -183,7 +183,7 @@ describe('transformer', () => {
 describe('transformerObject', () => {
   it('cloneObj handles primitives and null', ({ expect }) => {
     const transformer = new TransformerObject();
-    expect(transformer.cloneObj(null)).toBe(null);
+    expect(transformer.cloneObj(null)).toBeNull();
     expect(transformer.cloneObj(42)).toBe(42);
     expect(transformer.cloneObj('hello')).toBe('hello');
     expect(transformer.cloneObj(true)).toBe(true);
@@ -489,7 +489,7 @@ describe('transformerSubTyped without-specific-preVisitor fallback', () => {
       { cat: { small: { preVisitor: () => ({ continue: false }), visitor: () => visited.push('small') }}},
     );
     // PreVisitor stops recursion into children; visitor is still called
-    expect(visited.length).toBe(1);
+    expect(visited).toHaveLength(1);
   });
 });
 

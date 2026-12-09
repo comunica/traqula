@@ -1,0 +1,38 @@
+SELECT DISTINCT ?var1  ?var1Label  ?var2Label  ?var3Label  ?var4  ?var5  ?var6  ?var7  ?var8  ?var9 
+WHERE {
+ SERVICE  <http://wikiba.se/ontology#around>   {
+    ?var1  <http://www.wikidata.org/prop/direct/P625>  ?var10 .
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#center>  "POINT(43 52)"^^<http://www.opengis.net/ont/geosparql#wktLiteral> .
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#radius>  "100".
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#distance>  ?var9 .
+  }
+ FILTER (  ( (  ?var9  > "2"^^<http://www.w3.org/2001/XMLSchema#integer>  ) ) 
+) .
+ {
+   ?var1 ( <http://www.wikidata.org/prop/direct/P31> / <http://www.wikidata.org/prop/direct/P279> *) <http://www.wikidata.org/entity/Q515> .
+ }
+ {
+   ?var1  <http://www.wikidata.org/prop/direct/P18>  ?var4 .
+ }
+ {
+   ?var1  <http://www.wikidata.org/prop/direct/P131>  ?var3 .
+ }
+ {
+   ?var3  <http://www.wikidata.org/prop/direct/P131>  ?var2 .
+ }
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "en".
+  }
+ OPTIONAL {
+  ?var5  <http://schema.org/about>  ?var1 .
+  ?var5  <http://schema.org/inLanguage>  "en".
+  ?var5  <http://schema.org/isPartOf>  <https://en.wikipedia.org/> .
+ }
+  ?var1  <http://www.wikidata.org/prop/direct/P625>  ?var8 .
+  ?var1  <http://www.wikidata.org/prop/P625>  ?var11 .
+  ?var11  <http://www.wikidata.org/prop/statement/value/P625>  ?var12 .
+  ?var12  <http://wikiba.se/ontology#geoLatitude>  ?var6 .
+  ?var12  <http://wikiba.se/ontology#geoLongitude>  ?var7 .
+}
+ORDER BY ASC( ?var1 )
+LIMIT 5

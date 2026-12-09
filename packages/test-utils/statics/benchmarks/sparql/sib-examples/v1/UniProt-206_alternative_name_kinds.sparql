@@ -1,0 +1,19 @@
+PREFIX up: <http://purl.uniprot.org/core/>
+
+SELECT
+  ?protein
+  ?kind
+  ?name
+WHERE {
+  ?protein up:alternativeName ?altName .
+  {
+    ?altName up:allergenName ?name .
+    BIND("allergen" AS ?kind)
+  } UNION {
+    ?altName up:cdAntigenName ?name .
+    BIND("CD antigen" AS ?kind)
+  } UNION {
+    ?altName up:internationalNonproprietaryName ?name .
+    BIND("INN" AS ?kind)
+  }
+}

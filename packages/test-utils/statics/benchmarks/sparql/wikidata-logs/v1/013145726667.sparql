@@ -1,0 +1,6 @@
+SELECT DISTINCT ?var1 
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/direct/P570>  ?var2 .
+ FILTER (  ( (  ?var2  >=  "1903-08-01T00:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>  ) && (  ?var2  <=  "1903-08-31T23:59:59Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>  ) ) 
+) .
+}

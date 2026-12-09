@@ -1,0 +1,13 @@
+SELECT ?x WHERE {
+  {
+    SELECT ( COUNT( ?y ) AS ?c ) ?x WHERE {
+      ?x ?p ?y .
+    }
+    GROUP BY ?x
+    HAVING ISIRI( ?x )
+  }
+  FILTER ( EXISTS {
+    ?x <http://ex.org/q> ?c .
+  }
+  )
+}

@@ -5,6 +5,7 @@ import type {
 import {
   registerProjection,
   findAlgGroupBelow,
+  collectAlgAggregatesReadByExists,
   resetContext,
   translateAlgAggregateExpression,
   translateAlgAnyExpression,
@@ -103,7 +104,7 @@ import type { SparqlQuery } from '@traqula/rules-sparql-1-1';
  * Use {@link IndirBuilder.create IndirBuilder.create(toAst11Builder)} to extend it.
  */
 export const toAst11Builder = IndirBuilder
-  .create(<const> [ resetContext, registerProjection, findAlgGroupBelow ])
+  .create(<const> [ resetContext, registerProjection, findAlgGroupBelow, collectAlgAggregatesReadByExists ])
   .addMany(
     translateAlgPureExpression,
     translateAlgExpressionOrWild,
@@ -198,6 +199,8 @@ export const toAst11Builder = IndirBuilder
     algToSparql,
   );
 
+const toAst11Transformer = toAst11Builder.build();
+
 /**
  * Transform an operation to a SPARQL 1.1 Traqula AST.
  * @param op - the operation to transform.
@@ -206,6 +209,5 @@ export const toAst11Builder = IndirBuilder
  */
 export function toAst(op: Algebra.Operation, options: TransformerConfigs = {}): SparqlQuery {
   const c = createAstContext(options);
-  const transformer = toAst11Builder.build();
-  return transformer.algToSparql(c, op);
+  return toAst11Transformer.algToSparql(c, op);
 }

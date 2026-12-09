@@ -377,7 +377,7 @@ describe('astFactory', () => {
     it('throws on invalid path combination', ({ expect }) => {
       const iri = F.termNamed(genLoc, 'http://p');
       // No branch matches for ^ with multiple items - should throw
-      expect(() => F.path(<any> '^', [ iri, iri ], genLoc)).toThrowError('Invalid path type');
+      expect(() => F.path(<any> '^', [ iri, iri ], genLoc)).toThrow('Invalid path type');
     });
   });
 

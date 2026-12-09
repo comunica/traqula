@@ -1,0 +1,4 @@
+SELECT ?var1  ?var2 (  IF (  isLITERAL (  ?var2  ) , CONCAT (  "string1", STR (  DATATYPE (  ?var2  )  )  ) , IF (  isIRI (  ?var2  ) , "IRI", IF (  isBLANK (  ?var2  ) , "string2", "save us!!!" )  )  )  AS  ?var3  )
+WHERE {
+  <http://www.wikidata.org/entity/statement/Q12418-8EDF7B01-3F71-4DA7-8B52-8C26242F0293>  ?var1  ?var2 .
+}

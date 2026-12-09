@@ -1,0 +1,29 @@
+SELECT ?var1  ?var2Label  ?var3Label  ?var4Label  ?var5Label 
+WHERE {
+ {
+   ?var1 ( <http://www.wikidata.org/prop/direct/P31> / <http://www.wikidata.org/prop/direct/P279> *) <http://www.wikidata.org/entity/Q16970> .
+ }
+  UNION
+ {
+   ?var1 ( <http://www.wikidata.org/prop/direct/P31> / <http://www.wikidata.org/prop/direct/P279> *) <http://www.wikidata.org/entity/Q44613> .
+ }
+  ?var1  <http://www.wikidata.org/prop/direct/P571>  ?var6 .
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P17>  ?var2 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P611>  ?var3 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P612>  ?var4 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P825>  ?var5 .
+ }
+  BIND (  YEAR (  ?var6  )  AS  ?var7 ).
+ FILTER (  ( (  ?var7  > "400"^^<http://www.w3.org/2001/XMLSchema#integer>  ) && (  ?var7  < "1501"^^<http://www.w3.org/2001/XMLSchema#integer>  ) ) 
+) .
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "en".
+  }
+}

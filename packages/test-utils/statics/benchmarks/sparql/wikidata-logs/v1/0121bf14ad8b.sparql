@@ -1,0 +1,15 @@
+SELECT *
+WHERE {
+ {
+  SELECT ?var1 ( COUNT ( ?var2  ) AS  ?var3  )(  GROUP_CONCAT (  ?var2 ; SEPARATOR =  " , " )  AS  ?var4  )
+  WHERE   {
+   {
+     ?var2  <http://www.wikidata.org/prop/direct/P2093>  ?var1 .
+   }
+  }
+  GROUP BY  ?var1 
+ }
+ FILTER (  (  CONTAINS (  LCASE (  ?var1  ) , "dottir" )  ) 
+) .
+}
+ORDER BY  DESC( ?var3 )

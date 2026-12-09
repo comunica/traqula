@@ -146,4 +146,21 @@ describe('indirBuilder', () => {
       );
     });
   });
+
+  describe('build', () => {
+    it('creates the implementation of a rule once', ({ expect }) => {
+      let createdImplementations = 0;
+      const counted: IndirDef<Record<string, never>, 'counted', number, []> = {
+        name: 'counted',
+        fun: () => {
+          createdImplementations++;
+          return () => createdImplementations;
+        },
+      };
+      const built = IndirBuilder.create(<const> [ counted ]).build();
+      built.counted({});
+      built.counted({});
+      expect(createdImplementations).toBe(1);
+    });
+  });
 });

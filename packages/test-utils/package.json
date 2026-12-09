@@ -35,7 +35,8 @@
     "dist/*/lib/**/*.js.map",
     "dist/cjs/package.json",
     "statics/**/*.json",
-    "statics/**/*.sparql"
+    "statics/**/*.sparql",
+    "statics/benchmarks/**"
   ],
   "engines": {
     "node": "^20.19.0 || >=22.12.0"

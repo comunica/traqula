@@ -1,0 +1,5 @@
+SELECT ?var1 
+WHERE {
+  <http://dati.emilia-romagna.it/id/ibc/IT-ER-FE040> ( <http://www.wikidata.org/prop/direct/P31> / <http://www.wikidata.org/prop/direct/P279> *) <http://www.wikidata.org/entity/Q33506> ;
+ <http://www.wikidata.org/prop/direct/P2003>  ?var1 .
+}

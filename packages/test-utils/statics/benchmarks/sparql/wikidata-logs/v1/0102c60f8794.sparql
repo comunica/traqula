@@ -1,0 +1,28 @@
+SELECT ?var1  ?var2  ?var3Label  ?var4  ?var5  ?var6  ?var7 
+WHERE {
+  ?var2  <http://www.wikidata.org/prop/direct/P119>  <http://www.wikidata.org/entity/Q252312> ;
+ <http://www.wikidata.org/prop/P119>  [  <http://www.wikidata.org/prop/qualifier/P965>  ?var8 ;
+ <http://www.wikidata.org/prop/qualifier/P625>  ?var6  ] .
+ OPTIONAL {
+  ?var2  <http://www.wikidata.org/prop/direct/P106>  <http://www.wikidata.org/entity/Q42973> .
+ }
+ OPTIONAL {
+  ?var2  <http://www.wikidata.org/prop/direct/P3217>  ?var9 .
+ }
+ OPTIONAL {
+  ?var2  <http://www.wikidata.org/prop/direct/P18>  ?var4 .
+ }
+ OPTIONAL {
+  ?var2  <http://www.wikidata.org/prop/direct/P1442>  ?var5 .
+ }
+  BIND (  IRI (  CONCAT (  "string1", ?var9  )  )  AS  ?var7 ).
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "sv".
+    ?var2  <http://www.w3.org/2000/01/rdf-schema#label>  ?var3Label .
+  }
+ OPTIONAL {
+  ?var1  <http://schema.org/about>  ?var2 .
+  ?var1  <http://schema.org/inLanguage>  "sv".
+  ?var1  <http://schema.org/isPartOf>  <https://sv.wikipedia.org/> .
+ }
+}

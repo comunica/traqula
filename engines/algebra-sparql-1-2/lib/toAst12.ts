@@ -19,6 +19,8 @@ export const toAst12Builder = IndirBuilder
     [algToSparql.name]: [SparqlQuery, [Algebra.Operation]];
   }>();
 
+const toAst12Transformer = toAst12Builder.build();
+
 /**
  * Transform an operation to a Traqula SPARQL 1.2 AST.
  * @param op - the operation to transform.
@@ -27,6 +29,5 @@ export const toAst12Builder = IndirBuilder
  */
 export function toAst(op: Algebra.Operation, options: TransformerConfigs = {}): SparqlQuery {
   const c = createAstContext(options);
-  const transformer = toAst12Builder.build();
-  return transformer.algToSparql(c, op);
+  return toAst12Transformer.algToSparql(c, op);
 }

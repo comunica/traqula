@@ -3,8 +3,31 @@
 // eslint-disable-next-line import/no-nodejs-modules
 import path from 'node:path';
 import { defineConfig } from 'vite';
+import type { Reporter } from 'vitest/reporters';
 
 const root = path.resolve();
+
+/**
+ * Fail the benchmark run when a benchmark throws, which vitest reports as pending while still exiting successfully,
+ * or when no benchmark ran, such as when a name pattern matches none.
+ */
+const failedBenchmarkReporter: Reporter = {
+  onTestRunEnd(testModules) {
+    const ranBenchmarks = testModules
+      .flatMap(testModule => [ ...testModule.children.allTests() ])
+      .filter(benchmark => benchmark.options.mode === 'run');
+    const failedBenchmarks = ranBenchmarks
+      .filter(benchmark => benchmark.result().state !== 'passed')
+      .map(benchmark => benchmark.fullName);
+    if (ranBenchmarks.length === 0) {
+      process.stderr.write('No benchmark ran\n');
+      process.exitCode = 1;
+    } else if (failedBenchmarks.length > 0) {
+      process.stderr.write(`Failed benchmarks: ${failedBenchmarks.join(', ')}\n`);
+      process.exitCode = 1;
+    }
+  },
+};
 
 /**
  * Redirect every @traqula/* import through vite's TypeScript transform so that
@@ -43,6 +66,7 @@ export default defineConfig({
       include: [
         'packages/*/lib/**/*.ts',
         'engines/*/lib/**/*.ts',
+        'scripts/lib/**/*.ts',
       ],
       exclude: [
         // CJS-only entry point compiled by tsconfig.cjs.json; cannot be loaded in the
@@ -59,6 +83,7 @@ export default defineConfig({
     include: [
       'engines/*/test/**/*.test.ts',
       'packages/*/test/**/*.test.ts',
+      'scripts/test/**/*.test.ts',
     ],
     typecheck: {
       enabled: true,
@@ -73,6 +98,7 @@ export default defineConfig({
         '**/node_modules/**',
         '**/dist/**',
       ],
+      reporters: [ 'default', failedBenchmarkReporter ],
     },
   },
 });

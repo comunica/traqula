@@ -65,8 +65,9 @@ describe('a SPARQL 1.1 + adjust parser', () => {
       it(`should NOT parse ${name}`, async({ expect }) => {
         const { query } = await statics();
         const negativeContext = { ...context, namedAggregatorCallback };
-        expect(() => sourceTrackingParser.parse(query, negativeContext), 'with source tracking parser').toThrow();
-        expect(() => noSourceTrackingParser.parse(query, negativeContext), 'with noSourceTracking parser').toThrow();
+        expect(() => sourceTrackingParser.parse(query, negativeContext), 'with source tracking parser').toThrow(Error);
+        expect(() => noSourceTrackingParser.parse(query, negativeContext), 'with noSourceTracking parser')
+          .toThrow(Error);
       });
     }
   });

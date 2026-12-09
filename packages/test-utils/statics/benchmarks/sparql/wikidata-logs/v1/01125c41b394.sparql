@@ -1,0 +1,5 @@
+SELECT *
+WHERE {
+  <http://www.wikidata.org/entity/Q1052478>  ?var1  ?var2 .
+  ?var2  <http://www.w3.org/2000/01/rdf-schema#label>  ?var3Label .
+}

@@ -1,0 +1,5 @@
+SELECT ?var1 
+WHERE {
+  <http://identifiers.org/wikipathways/WP3557_r87084>  <http://www.wikidata.org/prop/direct/P2410>  ?var1 ;
+ <http://www.wikidata.org/prop/direct/P703>  <http://www.wikidata.org/entity/Q15978631> .
+}

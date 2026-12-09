@@ -1,0 +1,14 @@
+PREFIX SWISSLIPID: <https://swisslipids.org/rdf/SLM_>
+PREFIX oboInOwl: <http://www.geneontology.org/formats/oboInOwl#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?swisslipid ?swissLipidsName ?lipidMapsEntry ?lipidMapsName
+WHERE {
+  VALUES ?swisslipid { SWISSLIPID:000000035 }
+  ?swisslipid rdfs:label ?swissLipidsName ;
+    oboInOwl:hasDbXref ?lipidMapsEntry .
+  FILTER(STRSTARTS(STR(?lipidMapsEntry), "https://www.lipidmaps.org/rdf/"))
+  SERVICE <https://lipidmaps.org/sparql> {
+    ?lipidMapsEntry rdfs:label ?lipidMapsName .
+  }
+}

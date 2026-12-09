@@ -1,0 +1,10 @@
+PREFIX SWISSLIPID: <https://swisslipids.org/rdf/SLM_>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?lipid ?label ?depiction
+WHERE {
+  VALUES ?lipid { SWISSLIPID:000000035 }
+  ?lipid rdfs:label ?label ;
+    foaf:depiction ?depiction .
+}

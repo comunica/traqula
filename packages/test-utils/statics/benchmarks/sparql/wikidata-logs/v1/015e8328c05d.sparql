@@ -1,0 +1,8 @@
+SELECT ?var1  ?var2 
+WHERE {
+  <http://www.wikidata.org/entity/Q20654>  <http://www.wikidata.org/prop/direct/P910>  ?var1 .
+  ?var1  <http://www.w3.org/2000/01/rdf-schema#label>  ?var2 .
+ FILTER (  ( (  LANG (  ?var2  )  =  "en" ) ) 
+) .
+}
+LIMIT 50

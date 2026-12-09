@@ -1,0 +1,7 @@
+SELECT(  ?var1  AS  ?var2  ) ?var3  ?var4  ?var1 
+WHERE {
+  VALUES (  ?var3  ?var4  ?var1  ) {
+   ( "1"^^<http://www.w3.org/2001/XMLSchema#integer> "1"^^<http://www.w3.org/2001/XMLSchema#integer>  "" )
+   ( "2"^^<http://www.w3.org/2001/XMLSchema#integer> "2"^^<http://www.w3.org/2001/XMLSchema#integer>  "" )
+  }
+}

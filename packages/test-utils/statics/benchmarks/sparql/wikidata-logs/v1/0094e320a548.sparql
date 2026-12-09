@@ -1,0 +1,19 @@
+SELECT ?var1Label  ?var1  ?var2  ?var3 
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/direct/P463>  ?var4 ;
+ <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q5> .
+  ?var4  <http://www.wikidata.org/prop/direct/P279> * <http://www.wikidata.org/entity/Q123885> .
+ OPTIONAL {
+  ?var2  <http://www.wikidata.org/prop/qualifier/P585>  ?var4 .
+ }
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P569>  ?var3 .
+ }
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "en,fr,es".
+  }
+ FILTER (  ( (  ?var3  >=  "1970-00-00T00:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>  ) ) 
+) .
+}
+ORDER BY  DESC( ?var3 )
+LIMIT 50

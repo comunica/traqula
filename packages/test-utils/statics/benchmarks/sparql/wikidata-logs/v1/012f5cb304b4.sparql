@@ -1,0 +1,12 @@
+SELECT ?var1  ?var2Label  ?var3Label  ?var4Label 
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q79007> .
+  ?var1  <http://www.wikidata.org/prop/direct/P17>  <http://www.wikidata.org/entity/Q51685> .
+  ?var1  <http://www.wikidata.org/prop/direct/P131>  ?var3 .
+  ?var1  <http://www.wikidata.org/prop/direct/P138>  ?var4 .
+  ?var4  <http://www.wikidata.org/prop/direct/P21>  <http://www.wikidata.org/entity/Q6581072> .
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "en".
+  }
+}
+ORDER BY ASC( ?var3 )

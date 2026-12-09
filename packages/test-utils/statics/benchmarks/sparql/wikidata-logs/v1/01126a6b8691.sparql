@@ -1,0 +1,9 @@
+SELECT ?var1Label 
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/direct/P742>  "string1".
+  ?var1 ( <http://www.wikidata.org/prop/direct/P106> / <http://www.wikidata.org/prop/direct/P279> *) <http://www.wikidata.org/entity/Q33999> .
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "en".
+  }
+}
+LIMIT 20

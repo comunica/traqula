@@ -1,0 +1,21 @@
+SELECT ?var1 ( COUNT ( DISTINCT  ?var2  ) AS  ?var3  )
+WHERE {
+  ?var4  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q5> .
+  ?var4  <http://www.w3.org/2000/01/rdf-schema#label>  ?var5 .
+  ?var4  <http://www.wikidata.org/prop/direct/P69>  ?var6 .
+  ?var4  <http://www.wikidata.org/prop/direct/P106>  <http://www.wikidata.org/entity/Q2526255> .
+ FILTER (  ( (  LANG (  ?var5  )  =  "es" ) ) 
+) .
+  ?var6  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q3918> .
+  ?var6  <http://www.wikidata.org/prop/direct/P17>  <http://www.wikidata.org/entity/Q298> .
+  ?var6  <http://www.w3.org/2000/01/rdf-schema#label>  ?var1 .
+ FILTER (  ( (  LANG (  ?var1  )  =  "es" ) ) 
+) .
+  ?var2  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q11424> .
+  ?var2  <http://www.wikidata.org/prop/direct/P57>  ?var4 .
+  ?var2  <http://www.w3.org/2000/01/rdf-schema#label>  ?var7 .
+ FILTER (  ( (  LANG (  ?var7  )  =  "es" ) ) 
+) .
+}
+GROUP BY  ?var1 
+ORDER BY  DESC( ?var3 )

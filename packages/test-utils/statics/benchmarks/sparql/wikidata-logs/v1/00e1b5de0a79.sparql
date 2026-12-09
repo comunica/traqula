@@ -1,0 +1,9 @@
+SELECT ?var1  ?var2 
+WHERE {
+  ?var2  <http://www.wikidata.org/prop/direct/P352>  ?var1 ;
+ <http://www.wikidata.org/prop/direct/P129>  ?var3 ;
+ <http://www.wikidata.org/prop/direct/P2888>  <http://purl.uniprot.org/uniprot/Q5IJ48> ;
+ <http://www.wikidata.org/prop/direct/P703>  <http://www.wikidata.org/entity/Q15978631> .
+ FILTER (  ( !( isLITERAL (  <http://purl.uniprot.org/uniprot/Q5IJ48>  ) ) ) 
+) .
+}

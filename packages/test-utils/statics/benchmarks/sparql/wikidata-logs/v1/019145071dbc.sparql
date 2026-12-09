@@ -1,0 +1,5 @@
+SELECT *
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q4167410> .
+  ?var1  <http://schema.org/description>  "scalene"@az .
+}

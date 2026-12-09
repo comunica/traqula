@@ -1,0 +1,20 @@
+SELECT ?var1  ?var2  ?var3 (  SAMPLE ( ?var4  ) AS  ?var5  )
+WHERE {
+ {
+  SELECT DISTINCT ?var1  ?var2  ?var3 
+  WHERE   {
+    ?var2  ?var6  <http://www.wikidata.org/entity/P575> .
+    ?var1  ?var7  ?var2 .
+    ?var3  <http://wikiba.se/ontology#statementProperty>  ?var6 .
+    ?var3  <http://wikiba.se/ontology#claim>  ?var7 .
+ FILTER (    ( (  ?var3  !=  <http://www.wikidata.org/entity/P31>  ) ) 
+) .
+  }
+  LIMIT 101
+ }
+ OPTIONAL {
+  ?var2  ?var4  ?var8 .
+  ?var9  <http://wikiba.se/ontology#qualifier>  ?var4 .
+ }
+}
+GROUP BY  ?var1  ?var2  ?var3 

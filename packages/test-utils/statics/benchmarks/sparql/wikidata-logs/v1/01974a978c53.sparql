@@ -1,0 +1,6 @@
+SELECT ?var1  ?var2 
+WHERE {
+  <http://it.dbpedia.org/resource/Area_archeologica_di_Capo_Colonna>  <http://www.w3.org/2002/07/owl#sameAs>  ?var2 .
+  ?var2 ( <http://www.wikidata.org/prop/direct/P31> / <http://www.wikidata.org/prop/direct/P279> *) <http://www.wikidata.org/entity/Q33506> ;
+ <http://www.wikidata.org/prop/direct/P2003>  ?var1 .
+}

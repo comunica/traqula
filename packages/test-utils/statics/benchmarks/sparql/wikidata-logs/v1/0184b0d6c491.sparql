@@ -1,0 +1,14 @@
+SELECT DISTINCT ?var1  ?var1Label 
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q13442814> ;
+ <http://www.w3.org/2000/01/rdf-schema#label>  ?var1Label .
+  MINUS   {
+    ?var1  <http://www.wikidata.org/prop/direct/P921>  <http://www.wikidata.org/entity/Q1514944> .
+  }
+ FILTER (  (  CONTAINS (  LCASE (  ?var1Label  ) , "learn" )  ) 
+) .
+ FILTER (  (  CONTAINS (  LCASE (  ?var1Label  ) , "song" )  ) 
+) .
+ FILTER (  ( (  LANG (  ?var1Label  )  =  "en" ) ) 
+) .
+}

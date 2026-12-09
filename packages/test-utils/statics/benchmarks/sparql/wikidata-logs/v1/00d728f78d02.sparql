@@ -1,0 +1,5 @@
+SELECT ?var1Label ( COUNT ( ?var2  ) AS  ?var3  )
+WHERE {
+  ?var2  <http://www.wikidata.org/prop/direct/P1340>  ?var1 .
+}
+GROUP BY  ?var1Label 

@@ -457,12 +457,15 @@ export const graphNodePath: SparqlRule<'graphNodePath', GraphNode> = <const> {
     { ALT: () => S11.graphNodePath.impl($)(C) },
     { ALT: () => $.SUBRULE(reifiedTriple) },
   ]),
-  gImpl: $ => (ast, C) => {
-    if (C.astFactory.isTripleCollectionReifiedTriple(ast)) {
-      $.SUBRULE(reifiedTriple, ast);
-    } else {
-      S11.graphNodePath.gImpl($)(<T11.Term | T11.TripleCollection> ast, C);
-    }
+  gImpl: ($) => {
+    const graphNodePath11 = S11.graphNodePath.gImpl($);
+    return (ast, C) => {
+      if (C.astFactory.isTripleCollectionReifiedTriple(ast)) {
+        $.SUBRULE(reifiedTriple, ast);
+      } else {
+        graphNodePath11(<T11.Term | T11.TripleCollection> ast, C);
+      }
+    };
   },
 };
 
@@ -969,11 +972,14 @@ export const generateTriplesBlock: SparqlGeneratorRule<'triplesBlock', PatternBg
  */
 export const generateGraphTerm: SparqlGeneratorRule<'graphTerm', GraphTerm> = {
   name: 'graphTerm',
-  gImpl: $ => (ast, C) => {
-    if (C.astFactory.isTermTriple(ast)) {
-      $.SUBRULE(tripleTerm, ast);
-    } else {
-      S11.graphTerm.gImpl($)(ast, C);
-    }
+  gImpl: ($) => {
+    const graphTerm11 = S11.graphTerm.gImpl($);
+    return (ast, C) => {
+      if (C.astFactory.isTermTriple(ast)) {
+        $.SUBRULE(tripleTerm, ast);
+      } else {
+        graphTerm11(ast, C);
+      }
+    };
   },
 };

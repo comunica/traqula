@@ -1,0 +1,12 @@
+SELECT ?var1  ?var2 
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q5> .
+  ?var1  <http://www.wikidata.org/prop/P2002>  ?var3 .
+ OPTIONAL {
+  ?var1  <http://www.wikidata.org/prop/direct/P2002>  ?var2 .
+ }
+  MINUS   {
+    ?var1  <http://www.wikidata.org/prop/direct/P856>  [] .
+  }
+}
+LIMIT 100

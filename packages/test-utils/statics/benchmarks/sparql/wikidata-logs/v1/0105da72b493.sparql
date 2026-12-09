@@ -1,0 +1,7 @@
+SELECT DISTINCT *
+WHERE {
+  <http://www.wikidata.org/entity/Q226636>  <http://www.w3.org/2000/01/rdf-schema#label>  ?var1Label .
+ FILTER (  (  LANGMATCHES (  LANG (  ?var1Label  ) ,  "EN" )  ) 
+) .
+}
+LIMIT 1

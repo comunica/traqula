@@ -1,0 +1,10 @@
+PREFIX SWISSLIPID: <https://swisslipids.org/rdf/SLM_>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+SELECT ?lipid ?prefLabel (GROUP_CONCAT(DISTINCT ?altLabel; separator=", ") AS ?altLabels)
+WHERE {
+  VALUES ?lipid { SWISSLIPID:000000002 }
+  ?lipid skos:prefLabel ?prefLabel .
+  OPTIONAL { ?lipid skos:altLabel ?altLabel }
+}
+GROUP BY ?lipid ?prefLabel

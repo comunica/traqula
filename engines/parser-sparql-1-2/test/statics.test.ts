@@ -45,7 +45,6 @@ describe('a SPARQL 1.2 parser', () => {
   function _sinkAst(suite: string, test: string, response: object): void {
     const dir = getStaticFilePath();
     const fileLoc = path.join(dir, 'ast', 'ast-source-tracked', suite, `${test}.json`);
-    // eslint-disable-next-line no-sync
     fs.writeFileSync(fileLoc, JSON.stringify(response, null, 2));
   }
 
@@ -97,8 +96,9 @@ describe('a SPARQL 1.2 parser', () => {
       it(`should NOT parse ${name}`, async({ expect }) => {
         const { query } = await statics();
         const negativeContext = { ...context, namedAggregatorCallback };
-        expect(() => sourceTrackingParser.parse(query, negativeContext), 'with source tracking parser').toThrow();
-        expect(() => noSourceTrackingParser.parse(query, negativeContext), 'with noSourceTracking parser').toThrow();
+        expect(() => sourceTrackingParser.parse(query, negativeContext), 'with source tracking parser').toThrow(Error);
+        expect(() => noSourceTrackingParser.parse(query, negativeContext), 'with noSourceTracking parser')
+          .toThrow(Error);
       });
     }
   });
@@ -124,8 +124,8 @@ describe('a SPARQL 1.2 parser', () => {
       it(`should NOT parse ${name}`, async({ expect }) => {
         const { query } = await statics();
         const negativeContext = { ...context, namedAggregatorCallback };
-        expect(() => sourceTrackingParser.parse(query, negativeContext), 'source tracking').toThrow();
-        expect(() => noSourceTrackingParser.parse(query, negativeContext), 'no source tracking').toThrow();
+        expect(() => sourceTrackingParser.parse(query, negativeContext), 'source tracking').toThrow(Error);
+        expect(() => noSourceTrackingParser.parse(query, negativeContext), 'no source tracking').toThrow(Error);
       });
     }
   });

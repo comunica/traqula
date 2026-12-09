@@ -1,0 +1,9 @@
+PREFIX up: <http://purl.uniprot.org/core/>
+PREFIX keywords: <http://purl.uniprot.org/keywords/>
+
+SELECT
+  (COUNT(DISTINCT ?protein) AS ?count)
+WHERE {
+  ?protein up:reviewed true ;
+    up:classifiedWith keywords:418 .
+}

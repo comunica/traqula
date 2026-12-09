@@ -1,0 +1,13 @@
+SELECT DISTINCT ?var1Label  ?var2  ?var2Label  ?var3  ?var3Label  ?var4Label  ?var5 
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/direct/P352>  "P78509".
+  ?var1  <http://www.wikidata.org/prop/direct/P681>  ?var2 .
+  ?var1  <http://www.wikidata.org/prop/P681>  ?var6 .
+  ?var6  <http://www.wikidata.org/prop/qualifier/P459>  ?var3 .
+  ?var6 ( <http://www.w3.org/ns/prov#wasDerivedFrom> / <http://www.wikidata.org/prop/reference/P248> ) ?var4 .
+  ?var6 ( <http://www.w3.org/ns/prov#wasDerivedFrom> / <http://www.wikidata.org/prop/reference/P813> ) ?var5 .
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "en".
+  }
+}
+LIMIT 100

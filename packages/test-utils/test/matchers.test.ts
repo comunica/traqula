@@ -21,8 +21,8 @@ describe('toEqualParsedQuery matchers', () => {
   });
 
   it('reports differences for mismatched structures', ({ expect }) => {
-    expect(() => expect({ a: 1, b: 2 }).toEqualParsedQuery({ a: 1, b: 3 })).toThrowError();
-    expect(() => expect([ 1, 2, 3 ]).toEqualParsedQuery([ 1, 2 ])).toThrowError();
+    expect(() => expect({ a: 1, b: 2 }).toEqualParsedQuery({ a: 1, b: 3 })).toThrow('toEqualParsedQuery');
+    expect(() => expect([ 1, 2, 3 ]).toEqualParsedQuery([ 1, 2 ])).toThrow('toEqualParsedQuery');
   });
 
   it('ignores selected keys only when selector matches', ({ expect }) => {
@@ -39,7 +39,7 @@ describe('toEqualParsedQuery matchers', () => {
 
     expect(() =>
       expect(received).toEqualParsedQueryIgnoring(() => false, [ 'generatedAt' ], expected))
-      .toThrowError();
+      .toThrow('toEqualParsedQueryIgnoring');
   });
 
   it('handles primitive comparisons', ({ expect }) => {
@@ -51,18 +51,18 @@ describe('toEqualParsedQuery matchers', () => {
   });
 
   it('fails when comparing array to non-array', ({ expect }) => {
-    expect(() => expect([ 1, 2 ]).toEqualParsedQuery({ 0: 1, 1: 2 })).toThrowError();
+    expect(() => expect([ 1, 2 ]).toEqualParsedQuery({ 0: 1, 1: 2 })).toThrow('toEqualParsedQuery');
   });
 
   it('fails when comparing object to primitive', ({ expect }) => {
-    expect(() => expect({ a: 1 }).toEqualParsedQuery(42)).toThrowError();
-    expect(() => expect({ a: 1 }).toEqualParsedQuery(null)).toThrowError();
-    expect(() => expect({ a: 1 }).toEqualParsedQuery([ 1 ])).toThrowError();
+    expect(() => expect({ a: 1 }).toEqualParsedQuery(42)).toThrow('toEqualParsedQuery');
+    expect(() => expect({ a: 1 }).toEqualParsedQuery(null)).toThrow('toEqualParsedQuery');
+    expect(() => expect({ a: 1 }).toEqualParsedQuery([ 1 ])).toThrow('toEqualParsedQuery');
   });
 
   it('detects missing keys in expected', ({ expect }) => {
     // Expected has more keys than received
-    expect(() => expect({ a: 1 }).toEqualParsedQuery({ a: 1, b: 2 })).toThrowError();
+    expect(() => expect({ a: 1 }).toEqualParsedQuery({ a: 1, b: 2 })).toThrow('toEqualParsedQuery');
   });
 
   it('handles deeply nested arrays', ({ expect }) => {
@@ -98,13 +98,13 @@ describe('toEqualParsedQuery matchers', () => {
     const expected = {
       data: [[ 1, 2 ], [ 3, 5 ]],
     };
-    expect(() => expect(received).toEqualParsedQuery(expected)).toThrowError();
+    expect(() => expect(received).toEqualParsedQuery(expected)).toThrow('toEqualParsedQuery');
   });
 
   it('triggers pass message when using .not on a passing match', ({ expect }) => {
-    expect(() => expect({ a: 1 }).not.toEqualParsedQuery({ a: 1 })).toThrowError();
+    expect(() => expect({ a: 1 }).not.toEqualParsedQuery({ a: 1 })).toThrow('toEqualParsedQuery');
     expect(() =>
-      expect({ a: 1 }).not.toEqualParsedQueryIgnoring(() => false, [], { a: 1 })).toThrowError();
+      expect({ a: 1 }).not.toEqualParsedQueryIgnoring(() => false, [], { a: 1 })).toThrow('toEqualParsedQueryIgnoring');
   });
 
   it('handles term-like objects with termType and equals', ({ expect }) => {
@@ -121,9 +121,9 @@ describe('toEqualParsedQuery matchers', () => {
       equals: (other: unknown) => other !== null && typeof other === 'object' &&
         (<{ value?: unknown }> other).value === 'http://other.org/',
     };
-    expect(() => expect(term).toEqualParsedQuery(otherTerm)).toThrowError();
+    expect(() => expect(term).toEqualParsedQuery(otherTerm)).toThrow('toEqualParsedQuery');
     const plainObj = { value: 'http://other.org/' };
-    expect(() => expect(plainObj).toEqualParsedQuery(term)).toThrowError();
+    expect(() => expect(plainObj).toEqualParsedQuery(term)).toThrow('toEqualParsedQuery');
   });
 });
 

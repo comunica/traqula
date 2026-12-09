@@ -71,16 +71,22 @@ AstIndir<'translateAggregateExpression', ExpressionAggregate, [Algebra.Aggregate
     ),
 };
 
+/**
+ * The pattern of an EXISTS is not part of the query holding it, so a group within it is translated in a subquery
+ * of its own, also when it is the very group of that query, as it can be in algebra not made by the parser.
+ */
 export const translateAlgExistenceExpression:
 AstIndir<'translateExistenceExpression', ExpressionPatternOperation, [Algebra.ExistenceExpression]> = {
   name: 'translateExistenceExpression',
-  fun: ({ SUBRULE }) => ({ astFactory: F }, expr) =>
-    F.expressionPatternOperation(
-      expr.not ? 'notexists' : 'exists',
-      // TranslateOperation can give an array
-      F.patternGroup([ SUBRULE(translateAlgPatternNew, expr.input) ].flat(), F.gen()),
-      F.gen(),
-    ),
+  fun: ({ SUBRULE }) => (c, expr) => {
+    const F = c.astFactory;
+    const queryGroup = c.queryGroup;
+    c.queryGroup = undefined;
+    // TranslateOperation can give an array
+    const patterns = [ SUBRULE(translateAlgPatternNew, expr.input) ].flat();
+    c.queryGroup = queryGroup;
+    return F.expressionPatternOperation(expr.not ? 'notexists' : 'exists', F.patternGroup(patterns, F.gen()), F.gen());
+  },
 };
 
 /**

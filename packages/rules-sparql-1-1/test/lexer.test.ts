@@ -7,8 +7,8 @@ describe('lexer', () => {
   it('does not parse escaped URI', ({ expect }) => {
     const valid = lexer.tokenize('aair:appel\\/test');
     expect(valid).toMatchObject({ tokens: [{ tokenType: { name: 'PNameLn' }}]});
-    expect(valid.errors.length).toBe(0);
-    expect(valid.tokens.length).toBe(1);
+    expect(valid.errors).toHaveLength(0);
+    expect(valid.tokens).toHaveLength(1);
     // \\/ is matched by PN_LOCAL_ESC [173]
     expect(pnLocalPattern.test('appel\\/test')).toBe(true);
 

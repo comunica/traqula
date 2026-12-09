@@ -1,0 +1,4 @@
+SELECT( COUNT (* ) AS  ?var1  )
+WHERE {
+  []  <http://schema.org/description>  "string1"@en .
+}

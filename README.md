@@ -10,6 +10,7 @@
 <a href="https://github.com/comunica/traqula/actions?query=workflow%3ACI+branch%3Amain"><img src="https://github.com/comunica/traqula/actions/workflows/ci.yml/badge.svg" alt="Build Status"></a>
 <a href='https://coveralls.io/github/comunica/traqula?branch=main'><img src='https://coveralls.io/repos/github/comunica/traqula/badge.svg?branch=main' alt='Coverage Status' /></a>
 <a href="https://comunica.github.io/traqula/"><img src="https://img.shields.io/badge/doc-code_documentation-blueviolet"/></a>
+<a href="https://comunica.github.io/comunica-performance-results/traqula/main/benchmarks/"><img src="https://img.shields.io/badge/performance-benchmarks-orange" alt="Performance Benchmarks"></a>
 </p>
 
 This repository is a [monorepo](https://monorepo.tools/) containing multiple packages.
@@ -28,6 +29,29 @@ In order to create or modify the parsers, transformers and generators to your de
 If you are building a project that depends on Traqula, see the [**guidelines for dependent projects**](docs/guidelines.md).
 Additionally, a documentation website is generated based on the source code's documentation: [https://comunica.github.io/traqula/](https://comunica.github.io/traqula/).
 The source code itself is available on [GitHub](https://github.com/comunica/traqula/).
+
+## Benchmarks
+
+The SPARQL engines have [Vitest benchmarks](https://vitest.dev/guide/features.html#benchmarking) in their `test` directory:
+`regression.bench.ts` tracks Traqula's own performance, and the parsers and algebra transformers have a `comparison.bench.ts` that compares Traqula to SPARQL.js and SPARQLAlgebra.js.
+Both run the [fixed benchmark workloads](packages/test-utils/statics/benchmarks) of their language, which never change so results stay comparable over time.
+These SPARQL workloads only use SPARQL 1.1 syntax, so the SPARQL 1.2 engines are not yet benchmarked on SPARQL 1.2 features.
+An engine for another language, such as ShEx, adds workloads for that language and its own `regression.bench.ts`, which CI picks up automatically.
+Run all benchmarks with `yarn bench`, or only the regression benchmarks with `yarn bench:regression`.
+To compare with another commit, run `yarn bench:regression --outputJson base.json` there, and `yarn bench:regression --compare base.json` on your changes.
+
+CI comments on each pull request how its regression benchmarks compare to its base commit, using the fastest of two alternating runs.
+
+As CI machines can differ more than twice in speed, the [benchmark history](https://comunica.github.io/comunica-performance-results/traqula/main/benchmarks/) of the main branch does not store durations,
+but the ratio of each regression benchmark's duration to that of a reference: the same benchmark on a release, measured right after it on the same machine.
+Each `regression.bench.ts` declares its reference release with `benchmarkImplementations`, and a benchmark can declare another with its own.
+CI installs that release with its dependencies as they were at the end of the release, so the reference stays the same over time.
+Moving a benchmark to a newer reference starts a new series in the history, as the reference is part of its name there.
+An engine without a release, such as a new ShEx engine, passes only `{ head }` as implementations to `regressionBench`:
+it is compared on pull requests, and enters the history once it has a release to reference.
+Pull requests also run the reference benchmarks, apart from the comparison, so an invalid reference fails before it is merged.
+As ratios compare the sources as Vitest runs them with the release as published, an upgrade of Vitest can shift them all at once.
+To measure the references locally, set the environment variable `TRAQULA_BENCHMARK_REFERENCES=true`, which runs npm to install them, so not on Windows.
 
 ## Versioning
 

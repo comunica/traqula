@@ -1,0 +1,15 @@
+SELECT DISTINCT ?var1Label  ?var2Label 
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q5> .
+  ?var1  <http://www.wikidata.org/prop/direct/P39>  <http://www.wikidata.org/entity/Q11696> .
+  ?var1  <http://www.wikidata.org/prop/direct/P26>  ?var2 .
+  ?var1  <http://www.wikidata.org/prop/P39>  ?var3 .
+  ?var3  <http://www.wikidata.org/prop/qualifier/P580>  ?var4 .
+ FILTER (  ( (  ?var4  >=  "1971-01-01T00:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>  ) ) 
+) .
+  ?var1  <http://www.wikidata.org/prop/direct/P40>  ?var5 .
+  ?var5  <http://www.wikidata.org/prop/direct/P21>  <http://www.wikidata.org/entity/Q6581072> .
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "en".
+  }
+}

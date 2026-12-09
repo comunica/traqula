@@ -1,0 +1,14 @@
+SELECT ?var1  ?var2 
+WHERE {
+  ?var3  <http://www.wikidata.org/prop/direct/P569>  ?var2 .
+ OPTIONAL {
+  ?var3  <http://www.w3.org/2000/01/rdf-schema#label>  ?var1 .
+ FILTER (  ( (  LANG (  ?var1  )  =  "el" ) ) 
+) .
+ }
+ FILTER (  ( (  ?var2  >=  "2000-01-01T00:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>  ) && (  ?var2  <=  "2000-12-31T23:59:59Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>  ) ) 
+) .
+ FILTER (  (  ?var1  ) 
+) .
+}
+ORDER BY ASC( ?var2 )

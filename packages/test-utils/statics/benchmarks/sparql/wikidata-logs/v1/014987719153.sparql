@@ -1,0 +1,19 @@
+SELECT ?var1 
+WHERE {
+  ?var1  <http://www.wikidata.org/prop/direct/P21>  <http://www.wikidata.org/entity/Q6581072> .
+ OPTIONAL {
+  ?var2  <http://schema.org/about>  ?var1 .
+  ?var2  <http://schema.org/inLanguage>  "ca".
+ }
+ FILTER (  ( !( BOUND (  ?var2  ) ) ) 
+) .
+  ?var1  <http://www.wikidata.org/prop/direct/P31>  <http://www.wikidata.org/entity/Q5> .
+  ?var1  <http://www.wikidata.org/prop/direct/P106>  <http://www.wikidata.org/entity/Q1028181> .
+  ?var1  <http://www.w3.org/2000/01/rdf-schema#label>  ?var3Label .
+ FILTER (  ( (  LANG (  ?var3Label  )  =  "en" ) ) 
+) .
+ SERVICE  <http://wikiba.se/ontology#label>   {
+    <http://www.bigdata.com/rdf#serviceParam>  <http://wikiba.se/ontology#language>  "ca,es,en,fr".
+  }
+}
+LIMIT 5000

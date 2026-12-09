@@ -1,0 +1,23 @@
+PREFIX up: <http://purl.uniprot.org/core/>
+PREFIX trt:   <http://plazi.org/vocab/treatment#>
+PREFIX dwc:   <http://rs.tdwg.org/dwc/terms/>
+PREFIX dwcFP: <http://filteredpush.org/ontologies/oa/dwcFP#>
+SELECT
+  ?proteome 
+  ?ncbiTaxon 
+  ?treatment
+WHERE 
+{
+  {
+    SERVICE <https://lindas.admin.ch/query> {
+      ?tc a dwcFP:TaxonConcept ;
+          dwc:ID-ENA ?ena .
+      ?treatment trt:augmentsTaxonConcept|trt:definesTaxonConcept ?tc ;
+                 dwc:basisOfRecord ?mc .
+      ?mc trt:gbifOccurrenceId ?occ .
+    }
+  }
+  BIND(IRI(CONCAT('http://purl.uniprot.org/taxonomy/', ?ena)) AS ?ncbiTaxon)
+  ?proteome a up:Proteome ;
+            up:organism ?ncbiTaxon 
+}

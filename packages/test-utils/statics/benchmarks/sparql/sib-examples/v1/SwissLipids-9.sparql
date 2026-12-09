@@ -1,0 +1,13 @@
+PREFIX lipidmaps: <https://www.lipidmaps.org/rdf/>
+PREFIX oboInOwl: <http://www.geneontology.org/formats/oboInOwl#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Example 9
+SELECT ?lipidmaps ?slm ?slmName 
+WHERE {
+  VALUES ?lipidmaps {lipidmaps:LMSP01020001 lipidmaps:LMST01010069 lipidmaps:LMST04030222}
+  ?slm rdfs:label ?slmName . 
+  # Corresponding SwissLipds entries
+  ?slm oboInOwl:hasDbXref ?lipidmaps .
+}
+ORDER BY ?lipidmaps

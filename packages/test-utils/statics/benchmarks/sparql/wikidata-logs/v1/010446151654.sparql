@@ -1,0 +1,11 @@
+SELECT DISTINCT ?var1  ?var2  ?var3 
+WHERE {
+  ?var1 ( <http://www.wikidata.org/prop/direct/P31> / <http://www.wikidata.org/prop/direct/P279> *) <http://www.wikidata.org/entity/Q878123> .
+  VALUES (  ?var4  ) {
+   (  <http://www.wikidata.org/prop/qualifier/value/P2781>  )
+  }
+  ?var1  ?var5  [  ?var4  [  <http://wikiba.se/ontology#quantityAmount>  ?var2 ;
+ <http://wikiba.se/ontology#quantityUnit>  ?var3  ]  ] .
+ FILTER (  ( (  ?var3  =  <http://www.wikidata.org/entity/Q199>  ) ) 
+) .
+}

@@ -1,6 +1,7 @@
 import type { Algebra } from '@traqula/algebra-transformations-1-1';
-import { AlgebraFactory, Canonicalizer, algebraUtils, createAstContext, createAlgebraContext }
+import { AlgebraFactory, Canonicalizer, Types, algebraUtils, createAstContext, createAlgebraContext }
   from '@traqula/algebra-transformations-1-1';
+import { IndirBuilder } from '@traqula/core';
 import { Generator } from '@traqula/generator-sparql-1-1';
 import { Parser } from '@traqula/parser-sparql-1-1';
 import { AstFactory } from '@traqula/rules-sparql-1-1';
@@ -294,6 +295,36 @@ GROUP BY ?s`);
     });
   });
 
+  describe('a group occurring in several places', () => {
+    const x = AF.dataFactory.variable!('x');
+    const exists = (input: Algebra.Operation): Algebra.Expression => AF.createExistenceExpression(false, input);
+    function group(): Algebra.Group {
+      let operation = toAlgebra(parser.parse('SELECT ?x (COUNT(?y) AS ?c) WHERE { ?x ?p ?y } GROUP BY ?x'));
+      while (operation.type !== Types.GROUP) {
+        operation = (<Algebra.Single> operation).input;
+      }
+      return operation;
+    }
+    function generate(op: Algebra.Operation): string {
+      return generator.generate(F.forcedAutoGenTree(toAst(op)));
+    }
+
+    const queries: Record<string, (outer: Algebra.Group, inner: Algebra.Group) => Algebra.Operation> = {
+      HAVING: (outer, inner) => AF.createProject(AF.createFilter(outer, exists(inner)), [ x ]),
+      'a SELECT expression': (outer, inner) => AF.createProject(
+        AF.createExtend(outer, AF.dataFactory.variable!('e'), exists(inner)),
+        [ x, AF.dataFactory.variable!('e') ],
+      ),
+      'ORDER BY': (outer, inner) => AF.createProject(AF.createOrderBy(outer, [ exists(inner) ]), [ x ]),
+    };
+    for (const [ position, query ] of Object.entries(queries)) {
+      it(`translates the group of a query in an EXISTS of its ${position} like a copy of it`, ({ expect }) => {
+        const shared = group();
+        expect(generate(query(shared, shared))).toBe(generate(query(group(), group())));
+      });
+    }
+  });
+
   describe('removing the graphs of quads', () => {
     const s = AF.dataFactory.variable!('s');
     const p = AF.dataFactory.variable!('p');
@@ -439,6 +470,29 @@ GROUP BY ?s`);
       const c = createAstContext();
       const fakeOp = <any>{ type: 'UNKNOWN_OP_TYPE_XYZ' };
       expect(() => transformer.translatePatternIntoGroup(c, fakeOp)).toThrow(/Unknown Operation type/u);
+    });
+  });
+
+  describe('algToSparql with an update type added by a patch', () => {
+    it('translates the operation with the patched translateAlgUpdateOperation', ({ expect }) => {
+      const customOperation = <any> { type: 'updateOperation', subType: 'custom' };
+      const translateKnownUpdate = toAst11Builder.getRule('translateUpdateOperation');
+      const transformer = IndirBuilder.create(toAst11Builder).patchRule({
+        name: 'translateUpdateOperation',
+        fun: ($) => {
+          const translateKnown = translateKnownUpdate.fun($);
+          return (c, op) => (op).type === 'customUpdate' ? customOperation : translateKnown(c, op);
+        },
+      }).build();
+      const update = <any> transformer.algToSparql(createAstContext(), <any> { type: 'customUpdate' });
+      expect(update.updates[0].operation).toBe(customOperation);
+    });
+  });
+
+  describe('translateAlgUpdateOperation with unknown update type', () => {
+    it('throws on an unrecognised update type within a composite update', ({ expect }) => {
+      const fakeUpdate = <any>{ type: 'UNKNOWN_UPDATE_TYPE_XYZ' };
+      expect(() => toAst(AF.createCompositeUpdate([ fakeUpdate ]))).toThrow(/Unknown Operation type/u);
     });
   });
 

@@ -1,0 +1,16 @@
+SELECT ?var1  ?var2  ?var3  ?var4 
+WHERE {
+  <http://www.bigdata.com/queryHints#Query>  <http://www.bigdata.com/queryHints#optimizer>  "None".
+ SERVICE  <http://linkedgeodata.org/sparql>   {
+    ?var1  <http://linkedgeodata.org/ontology/atm>     True
+.
+    <http://linkedgeodata.org/triplify/node447786236>  <http://geovocab.org/geometry#geometry>  [  <http://www.opengis.net/ont/geosparql#asWKT>  ?var5  ] .
+    ?var1  <http://www.w3.org/1999/02/22-rdf-syntax-ns#type>  <http://linkedgeodata.org/ontology/Amenity> ;
+ <http://www.w3.org/2000/01/rdf-schema#label>  ?var6 ;
+ <http://geovocab.org/geometry#geometry>  [  <http://www.opengis.net/ont/geosparql#asWKT>  ?var4  ] .
+ FILTER (    (  <bif:st_intersects>  ( ?var5 ,  ?var4 , "0.2"^^<http://www.w3.org/2001/XMLSchema#decimal> )  ) 
+) .
+  }
+  BIND (  STRLANG (  ?var6 , "de" )  AS  ?var3 ).
+  ?var2  <http://www.w3.org/2000/01/rdf-schema#label>  ?var3 .
+}

@@ -1,0 +1,31 @@
+PREFIX snvoc: <http://www.ldbc.eu/ldbc_socialnet/1.0/vocabulary/>
+PREFIX sn: <http://www.ldbc.eu/ldbc_socialnet/1.0/data/>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX dbpedia-owl: <http://dbpedia.org/ontology/>
+
+INSERT {
+    sn:post00000004398046511333 rdf:type snvoc:Post ;
+    snvoc:id "00000004398046511333"^^xsd:long ;
+    snvoc:creationDate "2010-06-01T00:00:00.000+00:00"^^xsd:dateTime ;
+    snvoc:locationIP "1.2.3.4" ;
+    snvoc:browserUsed "Firefox" ;
+    snvoc:length "42"^^xsd:int ;
+    snvoc:language "en" ;
+    ?imageOrContent ?data ;
+    snvoc:hasCreator sn:pers00000004398046511333 .
+} WHERE {
+    BIND(IF("" != "", snvoc:imageFile, snvoc:content) AS ?imageOrContent) .
+    BIND(IF("" != "", "", "hello world") AS ?data) .
+};
+
+INSERT DATA {
+    sn:forum00000004398046511333 snvoc:containerOf sn:post00000004398046511333 .
+};
+
+INSERT{
+    sn:post00000004398046511333 snvoc:isLocatedIn ?country .
+} WHERE {
+    ?country rdf:type dbpedia-owl:Country .
+    ?country snvoc:id  "00000004398046511333"^^xsd:int .
+};

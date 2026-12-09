@@ -1,0 +1,7 @@
+CONSTRUCT {
+  ?var1  <http://www.wikidata.org/prop/direct/P170>  ?var2 
+}
+WHERE {
+  BIND (  <http://www.wikidata.org/entity/Q143707>  AS  ?var1 ).
+  ?var1  <http://www.wikidata.org/prop/direct/P50>  ?var2 .
+}

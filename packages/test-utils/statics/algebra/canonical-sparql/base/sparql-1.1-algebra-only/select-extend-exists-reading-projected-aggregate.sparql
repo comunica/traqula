@@ -1,0 +1,7 @@
+SELECT ?x ( COUNT( ?y ) AS ?c ) ( EXISTS {
+  ?x <http://ex.org/q> ?c .
+}
+AS ?e ) WHERE {
+  ?x ?p ?y .
+}
+GROUP BY ?x

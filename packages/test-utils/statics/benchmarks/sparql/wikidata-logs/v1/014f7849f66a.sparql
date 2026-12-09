@@ -1,0 +1,10 @@
+SELECT DISTINCT(  <http://www.w3.org/2001/XMLSchema#string>  ( ?var1 )  AS  ?var2  )(  <http://www.w3.org/2001/XMLSchema#string>  ( ?var3 )  AS  ?var4  )
+WHERE {
+  <http://www.wikidata.org/entity/Q176555>  <http://www.w3.org/2000/01/rdf-schema#label>  ?var1 .
+  <http://www.wikidata.org/entity/Q176555>  <http://www.w3.org/2000/01/rdf-schema#label>  ?var3 .
+ FILTER (  (  LANGMATCHES (  LANG (  ?var1  ) ,  "FR" )  ) 
+) .
+ FILTER (  (  LANGMATCHES (  LANG (  ?var3  ) ,  "EN" )  ) 
+) .
+}
+LIMIT 10

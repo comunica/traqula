@@ -1,0 +1,10 @@
+SELECT ?var1 ( COUNT ( ?var2  ) AS  ?var3  )
+WHERE {
+  ?var1  <http://wikiba.se/ontology#propertyType>  <http://wikiba.se/ontology#Quantity> ;
+ <http://wikiba.se/ontology#claim>  ?var4 ;
+ <http://wikiba.se/ontology#statementValue>  ?var5 .
+  ?var2  ?var4  [  ?var5  [  <http://wikiba.se/ontology#quantityLowerBound>  ?var6 ;
+ <http://wikiba.se/ontology#quantityUpperBound>  ?var7  ]  ] .
+}
+GROUP BY  ?var1 
+ORDER BY  DESC( ?var3 )

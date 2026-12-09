@@ -18,7 +18,6 @@ describe('a SPARQL 1.1 generator', () => {
   function _sinkGenerated(suite: string, test: string, response: string, compact = false): void {
     const dir = getStaticFilePath();
     const fileLoc = path.join(dir, 'ast', compact ? 'sparql-generated-compact' : 'sparql-generated', suite, `${test}.sparql`);
-    // eslint-disable-next-line no-sync
     fs.writeFileSync(fileLoc, response);
   }
 

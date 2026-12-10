@@ -577,6 +577,40 @@ WHERE {
   }
 }`);
     });
+
+    it('keeps a DELETE template apart from a WHERE in graph <>', ({ expect }) => {
+      const update = AF.createDeleteInsert(
+        [ toPattern(DF.defaultGraph()) ],
+        undefined,
+        AF.createBgp([ toPattern(DF.namedNode('')) ]),
+      );
+      expect(generator.generate(F.forcedAutoGenTree(toAst(update)))).toBe(`DELETE {
+  <s> <p> <o> .
+}
+WHERE {
+  GRAPH <> {
+    <s> <p> <o> .
+  }
+}`);
+    });
+  });
+
+  describe('update with an empty WHERE', () => {
+    it('keeps DELETE {} WHERE {} apart from DELETE WHERE', ({ expect }) => {
+      expect(roundTripQuads('DELETE { ?s <http://p> <http://o> } WHERE {}')).toBe(`DELETE {
+  ?s <http://p> <http://o> .
+}
+WHERE {
+}`);
+    });
+
+    it('keeps INSERT {} WHERE {} apart from INSERT DATA', ({ expect }) => {
+      expect(roundTripQuads('INSERT { ?s <http://p> <http://o> } WHERE {}')).toBe(`INSERT {
+  ?s <http://p> <http://o> .
+}
+WHERE {
+}`);
+    });
   });
 
   describe('toAst/expression.ts: translatePureExpression default branch', () => {

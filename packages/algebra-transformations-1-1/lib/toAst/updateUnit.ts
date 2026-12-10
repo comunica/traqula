@@ -265,30 +265,22 @@ export const translateAlgCopy: AstIndir<'translateCopy', UpdateOperationCopy, [A
 type PatternGroup = { graph: RDF.Term; patterns: Algebra.Pattern[] };
 
 /**
- * Groups patterns by graph, keeping graphs apart that share a value but differ in term type, like `?g` and `<g>`.
- * @param patterns - The patterns to group.
- * @returns One group per distinct graph, in order of first appearance.
+ * Splits patterns into runs of consecutive patterns in the same graph, keeping their order.
+ * @param patterns - The patterns to split.
+ * @returns The runs, each with the graph its patterns share.
  */
-function groupPatternsByGraph(patterns: Algebra.Pattern[]): PatternGroup[] {
-  // Keyed by term type, then value, as building a combined string key per pattern is slow for large templates
-  const groupsByTermType: Record<string, Record<string, PatternGroup>> = Object.create(null);
-  const groups: PatternGroup[] = [];
-  let group: PatternGroup | undefined;
+function splitPatternsIntoGraphRuns(patterns: Algebra.Pattern[]): PatternGroup[] {
+  const runs: PatternGroup[] = [];
+  let run: PatternGroup | undefined;
   for (const pattern of patterns) {
-    const graph = pattern.graph;
-    // Consecutive patterns mostly share their graph, so first try the group of the previous pattern
-    if (group?.graph.termType !== graph.termType || group.graph.value !== graph.value) {
-      const groupsByValue = groupsByTermType[graph.termType] ??= Object.create(null);
-      group = groupsByValue[graph.value];
-      if (!group) {
-        group = { graph, patterns: []};
-        groupsByValue[graph.value] = group;
-        groups.push(group);
-      }
+    // Compare term types too: `?g` and `<g>` share their value
+    if (run?.graph.termType !== pattern.graph.termType || run.graph.value !== pattern.graph.value) {
+      run = { graph: pattern.graph, patterns: []};
+      runs.push(run);
     }
-    group.patterns.push(pattern);
+    run.patterns.push(pattern);
   }
-  return groups;
+  return runs;
 }
 
 /**
@@ -300,7 +292,7 @@ export const convertAlgUpdatePatterns: AstIndir<'convertUpdatePatterns', Quads[]
     if (!patterns) {
       return [];
     }
-    return groupPatternsByGraph(patterns).map(({ graph, patterns: graphPatterns }) => {
+    return splitPatternsIntoGraphRuns(patterns).map(({ graph, patterns: graphPatterns }) => {
       const translatedPatterns = graphPatterns.map(graphPattern => SUBRULE(translateAlgPattern, graphPattern));
       const patternBgp = F.patternBgp(translatedPatterns, F.gen());
       if (graph.termType === 'DefaultGraph') {

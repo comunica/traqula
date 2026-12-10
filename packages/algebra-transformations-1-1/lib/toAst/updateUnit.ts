@@ -265,25 +265,32 @@ export const translateAlgCopy: AstIndir<'translateCopy', UpdateOperationCopy, [A
     ),
 };
 
-type PatternGroup = { graph: RDF.Term; patterns: Algebra.Pattern[] };
-
-/**
- * Splits patterns into runs of consecutive patterns in the same graph, keeping their order.
- * @param patterns - The patterns to split.
- * @returns The runs, each with the graph its patterns share.
- */
-function splitPatternsIntoGraphRuns(patterns: Algebra.Pattern[]): PatternGroup[] {
-  const runs: PatternGroup[] = [];
-  let run: PatternGroup | undefined;
-  for (const pattern of patterns) {
-    // Compare term types too: `?g` and `<g>` share their value
-    if (run?.graph.termType !== pattern.graph.termType || run.graph.value !== pattern.graph.value) {
-      run = { graph: pattern.graph, patterns: []};
-      runs.push(run);
-    }
-    run.patterns.push(pattern);
+function keyEncodeTerm(term: RDF.Term): string {
+  function lengthEncode(type: string, value: string): string {
+    return `${type}${value.length}:value`;
   }
-  return runs;
+
+  switch (term.termType) {
+    case 'BlankNode':
+      return lengthEncode('B', term.value);
+    case 'DefaultGraph':
+      return lengthEncode('D', term.value);
+    case 'Literal':
+      return lengthEncode(
+        'L',
+        term.value +
+        (term.language ?
+          lengthEncode('LL', term.language) + lengthEncode('LD', term.direction ?? '') :
+          lengthEncode('DT', keyEncodeTerm(term.datatype))),
+      );
+    case 'NamedNode':
+      return lengthEncode('N', term.value);
+    case 'Quad':
+      return lengthEncode('Q', (<const> [ 'subject', 'predicate', 'object', 'graph' ])
+        .map(pos => keyEncodeTerm(term[pos])).join(''));
+    case 'Variable':
+      return lengthEncode('V', term.value);
+  }
 }
 
 /**
@@ -295,13 +302,15 @@ export const convertAlgUpdatePatterns: AstIndir<'convertUpdatePatterns', Quads[]
     if (!patterns) {
       return [];
     }
-    return splitPatternsIntoGraphRuns(patterns).map(({ graph, patterns: graphPatterns }) => {
-      const translatedPatterns = graphPatterns.map(graphPattern => SUBRULE(translateAlgPattern, graphPattern));
-      const patternBgp = F.patternBgp(translatedPatterns, F.gen());
-      if (graph.termType === 'DefaultGraph') {
-        return patternBgp;
-      }
-      return F.graphQuads(<TermIri | TermVariable> SUBRULE(translateAlgTerm, graph), patternBgp, F.gen());
-    });
+
+    const graphPatternMap: Record<string, Quads[]> = Object.create(null);
+    const decode: Record<string, RDF.Term> = Object.create(null);
+    for (const pattern of patterns) {
+      const list = graphPatternMap[keyEncodeTerm(pattern.graph)] ?? [];
+      decode[keyEncodeTerm(pattern.graph)] = pattern.graph;
+      list.push(SUBRULE(translateAlgPattern, pattern)))
+      graphPatternMap[keyEncodeTerm(pattern.graph)] = list;
+    }
+    return Object.entries()
   },
 };

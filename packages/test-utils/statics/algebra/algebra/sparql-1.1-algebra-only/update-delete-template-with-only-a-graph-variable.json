@@ -1,0 +1,25 @@
+{
+  "type": "deleteinsert",
+  "delete": [
+    {
+      "type": "pattern",
+      "termType": "Quad",
+      "subject": {
+        "termType": "NamedNode",
+        "value": "http://example.org/s"
+      },
+      "predicate": {
+        "termType": "NamedNode",
+        "value": "http://example.org/p"
+      },
+      "object": {
+        "termType": "NamedNode",
+        "value": "http://example.org/o"
+      },
+      "graph": {
+        "termType": "Variable",
+        "value": "g"
+      }
+    }
+  ]
+}

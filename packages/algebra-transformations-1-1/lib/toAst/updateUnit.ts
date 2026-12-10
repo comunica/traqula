@@ -270,7 +270,8 @@ export const convertAlgUpdatePatterns: AstIndir<'convertUpdatePatterns', Quads[]
     if (!patterns) {
       return [];
     }
-    return groupPatternsByGraph(patterns, pattern => pattern.graph).map(({ graph, patterns: graphPatterns }) => {
+    const graphs = patterns.map(pattern => pattern.graph);
+    return groupPatternsByGraph(patterns, graphs).map(({ graph, patterns: graphPatterns }) => {
       const translatedPatterns = graphPatterns.map(graphPattern => SUBRULE(translateAlgPattern, graphPattern));
       const patternBgp = F.patternBgp(translatedPatterns, F.gen());
       if (graph.termType === 'DefaultGraph') {

@@ -60,8 +60,15 @@ describe('sparql algebra 1.1 output', () => {
   });
 
   describe('sparqlAlgebraOnlyTests Canonical SPARQL', () => {
-    // Algebra the parser can not produce: an n-ary OR, and relative graph names
-    const noFixpoint = new Set([ 'filter-n-ary-or', 'object-prototype-graph-names' ]);
+    // Algebra the parser can not produce: an n-ary OR, and relative graph names such as <>; updates need quads
+    const noFixpoint = new Set([
+      'filter-n-ary-or',
+      'object-prototype-graph-names',
+      'update-delete-template-equal-to-where-but-for-empty-iri-graph',
+      'update-delete-template-with-only-a-graph-variable',
+      'update-template-graphs-sharing-a-value',
+      'update-where-in-empty-iri-graph',
+    ]);
     const tests = [ ...sparqlAlgebraOnlyTests('sparql-1.1-algebra-only') ];
     for (const { name, json, canonicalSparql } of tests) {
       it (name, ({ expect }) => {

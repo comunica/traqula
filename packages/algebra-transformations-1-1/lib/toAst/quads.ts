@@ -20,19 +20,32 @@ function graphKey(graph: RDF.Term): string {
 /**
  * Groups patterns by graph, keeping graphs apart that share a value but differ in term type.
  * @param patterns - The patterns to group.
- * @param graphOf - Gives the graph of the pattern at an index.
+ * @param graphs - The graph of each pattern, at the same index.
  * @returns One group per distinct graph, in order of first appearance.
  */
 export function groupPatternsByGraph<GraphTerm extends RDF.Term>(
   patterns: Algebra.Pattern[],
-  graphOf: (pattern: Algebra.Pattern, index: number) => GraphTerm,
+  graphs: GraphTerm[],
 ): { graph: GraphTerm; patterns: Algebra.Pattern[] }[] {
-  const groups: Record<string, { graph: GraphTerm; patterns: Algebra.Pattern[] }> = Object.create(null);
-  for (const [ index, pattern ] of patterns.entries()) {
-    const graph = graphOf(pattern, index);
-    (groups[graphKey(graph)] ??= { graph, patterns: []}).patterns.push(pattern);
+  // Keyed by term type, then value, as building a combined string key per pattern is slow for large templates
+  const groupsByTermType: Record<string, Record<string, { graph: GraphTerm; patterns: Algebra.Pattern[] }>> =
+    Object.create(null);
+  const groups: { graph: GraphTerm; patterns: Algebra.Pattern[] }[] = [];
+  let group: { graph: GraphTerm; patterns: Algebra.Pattern[] } | undefined;
+  for (const [ index, graph ] of graphs.entries()) {
+    // Consecutive patterns mostly share their graph, so first try the group of the previous pattern
+    if (group?.graph.termType !== graph.termType || group.graph.value !== graph.value) {
+      const groupsByValue = groupsByTermType[graph.termType] ??= Object.create(null);
+      group = groupsByValue[graph.value];
+      if (!group) {
+        group = { graph, patterns: []};
+        groupsByValue[graph.value] = group;
+        groups.push(group);
+      }
+    }
+    group.patterns.push(patterns[index]);
   }
-  return Object.values(groups);
+  return groups;
 }
 
 /**
@@ -344,7 +357,7 @@ Algebra.Join | Algebra.Graph | Algebra.Bgp,
 > = {
   name: 'splitBgpToGraphs',
   fun: () => ({ algebraFactory: AF }, op, graphs) => {
-    const children = groupPatternsByGraph(op.patterns, (_, index) => graphs[index]).map(({ graph, patterns }) => {
+    const children = groupPatternsByGraph(op.patterns, graphs).map(({ graph, patterns }) => {
       const bgp = AF.createBgp(patterns);
       return graph.termType === 'DefaultGraph' ? bgp : AF.createGraph(bgp, graph);
     });

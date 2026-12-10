@@ -1,0 +1,8 @@
+DELETE {
+  <http://example.org/s> <http://example.org/p> <http://example.org/o> .
+}
+WHERE {
+  GRAPH <> {
+    ?s <http://example.org/p> <http://example.org/o> .
+  }
+}

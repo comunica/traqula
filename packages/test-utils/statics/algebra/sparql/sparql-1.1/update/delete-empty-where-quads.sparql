@@ -1,0 +1,2 @@
+PREFIX : <http://example.org/>
+DELETE { ?s :p :o } WHERE {}

@@ -17,14 +17,12 @@ import type {
   UpdateOperationCopy,
   UpdateOperationCreate,
   UpdateOperationDeleteData,
-  UpdateOperationDeleteWhere,
   UpdateOperationDrop,
   UpdateOperationInsertData,
   UpdateOperationLoad,
   UpdateOperationModify,
   UpdateOperationMove,
 } from '@traqula/rules-sparql-1-1';
-import equal from 'fast-deep-equal';
 import type * as Algebra from '../algebra.js';
 import { Types } from '../algebra.js';
 import { isVariable, types } from '../toAlgebra/index.js';
@@ -81,7 +79,6 @@ export const translateAlgCompositeUpdate: AstIndir<'translateCompositeUpdate', U
 
 type LikeModify = UpdateOperationModify
   | UpdateOperationDeleteData
-  | UpdateOperationDeleteWhere
   | UpdateOperationInsertData;
 
 export const translateAlgDeleteInsert: AstIndir<'translateDeleteInsert', LikeModify, [Algebra.DeleteInsert]> = {
@@ -158,16 +155,6 @@ AstIndir<'cleanUpUpdateOperationModify', LikeModify, [UpdateOperationModify, Alg
       delete asDelete.insert;
       delete asDelete.where;
       return asDelete;
-    }
-    // DELETE WHERE when the template equals the WHERE patterns term for term.
-    // An empty DELETE template has no delete key, e.g. `DELETE WHERE {}`.
-    if (!op.insert && op.where?.type === types.BGP && equal(op.delete ?? [], op.where.patterns)) {
-      const asCasted = <UpdateOperationDeleteWhere & { where?: unknown; delete?: unknown }> <unknown> copy;
-      asCasted.data = copy.delete;
-      delete asCasted.where;
-      delete asCasted.delete;
-      asCasted.subType = 'deletewhere';
-      return asCasted;
     }
     return update;
   },

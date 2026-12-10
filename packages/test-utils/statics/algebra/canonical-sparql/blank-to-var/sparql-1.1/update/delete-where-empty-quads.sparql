@@ -1,2 +1,4 @@
-DELETE WHERE {
+DELETE {
+}
+WHERE {
 }

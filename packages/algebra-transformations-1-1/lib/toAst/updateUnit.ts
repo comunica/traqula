@@ -27,7 +27,7 @@ import type {
 import equal from 'fast-deep-equal';
 import type * as Algebra from '../algebra.js';
 import { Types } from '../algebra.js';
-import { isVariable, types } from '../toAlgebra/index.js';
+import { types } from '../toAlgebra/index.js';
 import type { AstIndir } from './core.js';
 import type { RdfTermToAst } from './general.js';
 import { translateAlgDatasetClauses, translateAlgPattern, translateAlgTerm } from './general.js';
@@ -78,16 +78,6 @@ export const translateAlgCompositeUpdate: AstIndir<'translateCompositeUpdate', U
       SUBRULE(translateAlgUpdateOperation, update)),
   ),
 };
-
-/**
- * Whether a pattern holds a variable, which the patterns of DATA operations may not.
- * @param patterns - The patterns to check.
- * @returns True when a subject, predicate, object or graph is a variable.
- */
-function hasVariable(patterns: Algebra.Pattern[] = []): boolean {
-  return patterns.some(pattern => isVariable(pattern.subject) || isVariable(pattern.predicate) ||
-    isVariable(pattern.object) || isVariable(pattern.graph));
-}
 
 type LikeModify = UpdateOperationModify
   | UpdateOperationDeleteData
@@ -149,10 +139,7 @@ AstIndir<'cleanUpUpdateOperationModify', LikeModify, [UpdateOperationModify, Alg
   name: 'cleanUpUpdateOperationModify',
   fun: () => (_, update, op) => {
     const copy = { ...update };
-    // Without WHERE, the operation is INSERT DATA or DELETE DATA.
-    // "QuadData [...] must not allow variables" - https://www.w3.org/TR/sparql12-query/#grammar
-    // Only DELETE is checked: a variable in it keeps it a `WHERE {}` modify instead of a mass DELETE WHERE.
-    // Checking INSERT, which only hand-built algebra can break, would slow down large INSERT DATA operations.
+    // Without WHERE, the operation is INSERT DATA or DELETE DATA, as documented on Algebra.DeleteInsert
     if (!op.where && !op.delete) {
       const asInsert = <UpdateOperationInsertData & { delete?: unknown; where?: unknown }> <unknown> copy;
       asInsert.subType = 'insertdata';
@@ -161,7 +148,7 @@ AstIndir<'cleanUpUpdateOperationModify', LikeModify, [UpdateOperationModify, Alg
       delete asInsert.where;
       return asInsert;
     }
-    if (!op.where && !op.insert && !hasVariable(op.delete)) {
+    if (!op.where && !op.insert) {
       const asDelete = <UpdateOperationDeleteData & { insert?: unknown; where?: unknown }> <unknown> copy;
       asDelete.subType = 'deletedata';
       asDelete.data = copy.delete;

@@ -31,7 +31,7 @@ import type { AstIndir } from './core.js';
 import type { RdfTermToAst } from './general.js';
 import { translateAlgDatasetClauses, translateAlgPattern, translateAlgTerm } from './general.js';
 import { algWrapInPatternGroup, translateAlgPatternNew } from './pattern.js';
-import { groupPatternsByGraph, removeAlgQuadsRecursive } from './quads.js';
+import { removeAlgQuadsRecursive } from './quads.js';
 
 export const translateAlgUpdateOperation: AstIndir<'translateUpdateOperation', UpdateOperation, [Algebra.Update]> = {
   name: 'translateUpdateOperation',
@@ -103,7 +103,7 @@ export const translateAlgDeleteInsert: AstIndir<'translateDeleteInsert', LikeMod
 
     // If not an empty where pattern, handle quads
     if (where && (where.type !== types.BGP || where.patterns.length > 0)) {
-      const graphs: (RDF.NamedNode | RDF.DefaultGraph | RDF.Variable)[] = [];
+      const graphs: (RDF.NamedNode | RDF.DefaultGraph)[] = [];
       const result = SUBRULE(
         translateAlgPatternNew,
         <typeof where> SUBRULE(removeAlgQuadsRecursive, where, graphs, false),
@@ -112,7 +112,8 @@ export const translateAlgDeleteInsert: AstIndir<'translateDeleteInsert', LikeMod
       // Graph might not be applied yet since there was no project
       // this can only happen if there was a single graph
       // Ignore if default graph
-      if (graphs.length === 1 && graphs[0].termType !== 'DefaultGraph') {
+      if (graphs.length === 1 &&
+        graphs.at(0)?.value !== '') {
         update.where.patterns = [
           F.patternGraph(<RdfTermToAst<typeof graphs[0]>>
               SUBRULE(translateAlgTerm, graphs[0]), update.where.patterns, F.gen()),
@@ -261,6 +262,35 @@ export const translateAlgCopy: AstIndir<'translateCopy', UpdateOperationCopy, [A
     ),
 };
 
+type PatternGroup = { graph: RDF.Term; patterns: Algebra.Pattern[] };
+
+/**
+ * Groups patterns by graph, keeping graphs apart that share a value but differ in term type, like `?g` and `<g>`.
+ * @param patterns - The patterns to group.
+ * @returns One group per distinct graph, in order of first appearance.
+ */
+function groupPatternsByGraph(patterns: Algebra.Pattern[]): PatternGroup[] {
+  // Keyed by term type, then value, as building a combined string key per pattern is slow for large templates
+  const groupsByTermType: Record<string, Record<string, PatternGroup>> = Object.create(null);
+  const groups: PatternGroup[] = [];
+  let group: PatternGroup | undefined;
+  for (const pattern of patterns) {
+    const graph = pattern.graph;
+    // Consecutive patterns mostly share their graph, so first try the group of the previous pattern
+    if (group?.graph.termType !== graph.termType || group.graph.value !== graph.value) {
+      const groupsByValue = groupsByTermType[graph.termType] ??= Object.create(null);
+      group = groupsByValue[graph.value];
+      if (!group) {
+        group = { graph, patterns: []};
+        groupsByValue[graph.value] = group;
+        groups.push(group);
+      }
+    }
+    group.patterns.push(pattern);
+  }
+  return groups;
+}
+
 /**
  * Similar to removeQuads but more simplified for UPDATES
  */
@@ -270,8 +300,7 @@ export const convertAlgUpdatePatterns: AstIndir<'convertUpdatePatterns', Quads[]
     if (!patterns) {
       return [];
     }
-    const graphs = patterns.map(pattern => pattern.graph);
-    return groupPatternsByGraph(patterns, graphs).map(({ graph, patterns: graphPatterns }) => {
+    return groupPatternsByGraph(patterns).map(({ graph, patterns: graphPatterns }) => {
       const translatedPatterns = graphPatterns.map(graphPattern => SUBRULE(translateAlgPattern, graphPattern));
       const patternBgp = F.patternBgp(translatedPatterns, F.gen());
       if (graph.termType === 'DefaultGraph') {

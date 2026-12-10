@@ -12,11 +12,27 @@ type Graph = RDF.NamedNode | RDF.DefaultGraph | RDF.Variable;
 /**
  * Identifies a graph by its term type and value, as the value alone does not tell `<>` from the default graph,
  * nor the variable `?g` from the relative IRI `<g>`.
- * @param graph - The graph term to identify.
- * @returns A key that is equal for two graphs exactly when the graphs are equal terms.
  */
-export function graphKey(graph: RDF.Term): string {
+function graphKey(graph: RDF.Term): string {
   return `${graph.termType}:${graph.value}`;
+}
+
+/**
+ * Groups patterns by graph, keeping graphs apart that share a value but differ in term type.
+ * @param patterns - The patterns to group.
+ * @param graphOf - Gives the graph of the pattern at an index.
+ * @returns One group per distinct graph, in order of first appearance.
+ */
+export function groupPatternsByGraph<GraphTerm extends RDF.Term>(
+  patterns: Algebra.Pattern[],
+  graphOf: (pattern: Algebra.Pattern, index: number) => GraphTerm,
+): { graph: GraphTerm; patterns: Algebra.Pattern[] }[] {
+  const groups: Record<string, { graph: GraphTerm; patterns: Algebra.Pattern[] }> = Object.create(null);
+  for (const [ index, pattern ] of patterns.entries()) {
+    const graph = graphOf(pattern, index);
+    (groups[graphKey(graph)] ??= { graph, patterns: []}).patterns.push(pattern);
+  }
+  return Object.values(groups);
 }
 
 /**
@@ -328,23 +344,10 @@ Algebra.Join | Algebra.Graph | Algebra.Bgp,
 > = {
   name: 'splitBgpToGraphs',
   fun: () => ({ algebraFactory: AF }, op, graphs) => {
-    const defaultGraph = AF.dataFactory.defaultGraph();
-    // Split patterns per graph
-    const graphPatterns: Record<string, { patterns: Algebra.Pattern[]; graph: RDF.NamedNode }> = Object.create(null);
-    for (const [ index, pattern ] of op.patterns.entries()) {
-      const graph = graphs[index];
-      const key = graphKey(graph);
-      graphPatterns[key] = graphPatterns[key] ?? { patterns: [], graph };
-      graphPatterns[key].patterns.push(pattern);
-    }
-
-    // Create graph objects for every cluster
-    const children: (Algebra.Graph | Algebra.Bgp)[] = [];
-    for (const [ , { patterns, graph }] of Object.entries(graphPatterns)) {
+    const children = groupPatternsByGraph(op.patterns, (_, index) => graphs[index]).map(({ graph, patterns }) => {
       const bgp = AF.createBgp(patterns);
-      // No name means DefaultGraph, otherwise wrap in graph
-      children.push(defaultGraph.equals(graph) ? bgp : AF.createGraph(bgp, graph));
-    }
+      return graph.termType === 'DefaultGraph' ? bgp : AF.createGraph(bgp, graph);
+    });
 
     // Join the graph objects
     let join: Algebra.Join | Algebra.Graph | Algebra.Bgp = children[0];

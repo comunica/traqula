@@ -31,7 +31,7 @@ import type { AstIndir } from './core.js';
 import type { RdfTermToAst } from './general.js';
 import { translateAlgDatasetClauses, translateAlgPattern, translateAlgTerm } from './general.js';
 import { algWrapInPatternGroup, translateAlgPatternNew } from './pattern.js';
-import { graphKey, removeAlgQuadsRecursive } from './quads.js';
+import { groupPatternsByGraph, removeAlgQuadsRecursive } from './quads.js';
 
 export const translateAlgUpdateOperation: AstIndir<'translateUpdateOperation', UpdateOperation, [Algebra.Update]> = {
   name: 'translateUpdateOperation',
@@ -137,7 +137,7 @@ export const translateAlgDeleteInsert: AstIndir<'translateDeleteInsert', LikeMod
 
     // If not an empty where pattern, handle quads
     if (where && (where.type !== types.BGP || where.patterns.length > 0)) {
-      const graphs: (RDF.NamedNode | RDF.DefaultGraph)[] = [];
+      const graphs: (RDF.NamedNode | RDF.DefaultGraph | RDF.Variable)[] = [];
       const result = SUBRULE(
         translateAlgPatternNew,
         <typeof where> SUBRULE(removeAlgQuadsRecursive, where, graphs, false),
@@ -146,8 +146,7 @@ export const translateAlgDeleteInsert: AstIndir<'translateDeleteInsert', LikeMod
       // Graph might not be applied yet since there was no project
       // this can only happen if there was a single graph
       // Ignore if default graph
-      if (graphs.length === 1 &&
-        graphs.at(0)?.value !== '') {
+      if (graphs.length === 1 && graphs[0].termType !== 'DefaultGraph') {
         update.where.patterns = [
           F.patternGraph(<RdfTermToAst<typeof graphs[0]>>
               SUBRULE(translateAlgTerm, graphs[0]), update.where.patterns, F.gen()),
@@ -186,7 +185,8 @@ AstIndir<'cleanUpUpdateOperationModify', LikeModify, [UpdateOperationModify, Alg
       delete asCasted.insert;
       delete asCasted.where;
       if (op.delete!.some(pattern =>
-        isVariable(pattern.subject) || isVariable(pattern.predicate) || isVariable(pattern.object))) {
+        isVariable(pattern.subject) || isVariable(pattern.predicate) || isVariable(pattern.object) ||
+        isVariable(pattern.graph))) {
         asCasted.subType = 'deletewhere';
       } else {
         asCasted.subType = 'deletedata';
@@ -304,15 +304,9 @@ export const convertAlgUpdatePatterns: AstIndir<'convertUpdatePatterns', Quads[]
     if (!patterns) {
       return [];
     }
-    const graphPatterns: Record<string, Algebra.Pattern[]> = Object.create(null);
-    for (const pattern of patterns) {
-      const key = graphKey(pattern.graph);
-      graphPatterns[key] = graphPatterns[key] ?? [];
-      graphPatterns[key].push(pattern);
-    }
-    return Object.values(graphPatterns).map((graphGroup) => {
-      const patternBgp = F.patternBgp(graphGroup.map(x => SUBRULE(translateAlgPattern, x)), F.gen());
-      const graph = graphGroup[0].graph;
+    return groupPatternsByGraph(patterns, pattern => pattern.graph).map(({ graph, patterns: graphPatterns }) => {
+      const translatedPatterns = graphPatterns.map(graphPattern => SUBRULE(translateAlgPattern, graphPattern));
+      const patternBgp = F.patternBgp(translatedPatterns, F.gen());
       if (graph.termType === 'DefaultGraph') {
         return patternBgp;
       }

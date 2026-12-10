@@ -528,13 +528,17 @@ GROUP BY ?s`);
       const result = transformer.convertUpdatePatterns(c, <any>undefined);
       expect(result).toEqual([]);
     });
+  });
 
-    it('keeps graphs apart that share a value but differ in term type', ({ expect }) => {
-      const DF = AF.dataFactory;
+  describe('update graphs sharing a value but differing in term type', () => {
+    const DF = AF.dataFactory;
+    const toPattern = (graph: Parameters<typeof AF.createPattern>[3]): Algebra.Pattern =>
+      AF.createPattern(DF.namedNode('s'), DF.namedNode('p'), DF.namedNode('o'), graph);
+
+    it('keeps template graphs apart', ({ expect }) => {
       const graphs = [ DF.variable!('g'), DF.namedNode('g'), DF.namedNode(''), DF.defaultGraph() ];
-      const update = AF.createDeleteInsert(undefined, graphs.map(graph =>
-        AF.createPattern(DF.namedNode('s'), DF.namedNode('p'), DF.namedNode('o'), graph)));
-      expect(generator.generate(F.forcedAutoGenTree(toAst(update)))).toBe(`INSERT DATA {
+      const update = AF.createDeleteInsert(undefined, graphs.map(toPattern), AF.createBgp([]));
+      expect(generator.generate(F.forcedAutoGenTree(toAst(update)))).toBe(`INSERT {
   GRAPH ?g {
     <s> <p> <o> .
   }
@@ -545,6 +549,32 @@ GROUP BY ?s`);
     <s> <p> <o> .
   }
   <s> <p> <o> .
+}
+WHERE {
+}`);
+    });
+
+    it('reads a template with only a graph variable as DELETE WHERE', ({ expect }) => {
+      const update = AF.createDeleteInsert([ toPattern(DF.variable!('g')) ]);
+      expect(generator.generate(F.forcedAutoGenTree(toAst(update)))).toBe(`DELETE WHERE {
+  GRAPH ?g {
+    <s> <p> <o> .
+  }
+}`);
+    });
+
+    it('keeps the WHERE graph <> apart from the default graph', ({ expect }) => {
+      const where = AF.createBgp([
+        AF.createPattern(DF.variable!('s'), DF.namedNode('p'), DF.namedNode('o'), DF.namedNode('')),
+      ]);
+      const update = AF.createDeleteInsert([ toPattern(DF.defaultGraph()) ], undefined, where);
+      expect(generator.generate(F.forcedAutoGenTree(toAst(update)))).toBe(`DELETE {
+  <s> <p> <o> .
+}
+WHERE {
+  GRAPH <> {
+    ?s <p> <o> .
+  }
 }`);
     });
   });

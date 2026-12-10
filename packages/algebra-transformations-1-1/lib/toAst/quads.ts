@@ -12,8 +12,10 @@ type Graph = RDF.NamedNode | RDF.DefaultGraph | RDF.Variable;
 /**
  * Identifies a graph by its term type and value, as the value alone does not tell `<>` from the default graph,
  * nor the variable `?g` from the relative IRI `<g>`.
+ * @param graph - The graph term to identify.
+ * @returns A key that is equal for two graphs exactly when the graphs are equal terms.
  */
-function graphKey(graph: Graph): string {
+export function graphKey(graph: RDF.Term): string {
   return `${graph.termType}:${graph.value}`;
 }
 

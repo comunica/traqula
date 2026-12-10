@@ -528,6 +528,25 @@ GROUP BY ?s`);
       const result = transformer.convertUpdatePatterns(c, <any>undefined);
       expect(result).toEqual([]);
     });
+
+    it('keeps graphs apart that share a value but differ in term type', ({ expect }) => {
+      const DF = AF.dataFactory;
+      const graphs = [ DF.variable!('g'), DF.namedNode('g'), DF.namedNode(''), DF.defaultGraph() ];
+      const update = AF.createDeleteInsert(undefined, graphs.map(graph =>
+        AF.createPattern(DF.namedNode('s'), DF.namedNode('p'), DF.namedNode('o'), graph)));
+      expect(generator.generate(F.forcedAutoGenTree(toAst(update)))).toBe(`INSERT DATA {
+  GRAPH ?g {
+    <s> <p> <o> .
+  }
+  GRAPH <g> {
+    <s> <p> <o> .
+  }
+  GRAPH <> {
+    <s> <p> <o> .
+  }
+  <s> <p> <o> .
+}`);
+    });
   });
 
   describe('toAst/expression.ts: translatePureExpression default branch', () => {

@@ -31,7 +31,7 @@ import type { AstIndir } from './core.js';
 import type { RdfTermToAst } from './general.js';
 import { translateAlgDatasetClauses, translateAlgPattern, translateAlgTerm } from './general.js';
 import { algWrapInPatternGroup, translateAlgPatternNew } from './pattern.js';
-import { removeAlgQuadsRecursive } from './quads.js';
+import { graphKey, removeAlgQuadsRecursive } from './quads.js';
 
 export const translateAlgUpdateOperation: AstIndir<'translateUpdateOperation', UpdateOperation, [Algebra.Update]> = {
   name: 'translateUpdateOperation',
@@ -304,25 +304,19 @@ export const convertAlgUpdatePatterns: AstIndir<'convertUpdatePatterns', Quads[]
     if (!patterns) {
       return [];
     }
-    const graphs: Record<string, Algebra.Pattern[]> = Object.create(null);
+    const graphPatterns: Record<string, Algebra.Pattern[]> = Object.create(null);
     for (const pattern of patterns) {
-      const graph = pattern.graph.value;
-      if (!graphs[graph]) {
-        graphs[graph] = [];
-      }
-      graphs[graph].push(pattern);
+      const key = graphKey(pattern.graph);
+      graphPatterns[key] = graphPatterns[key] ?? [];
+      graphPatterns[key].push(pattern);
     }
-    return Object.keys(graphs).map((graph) => {
-      const patternBgp = F.patternBgp(graphs[graph].map(x => SUBRULE(translateAlgPattern, x)), F.gen());
-      // If DefaultGraph, de not wrap
-      if (graph === '') {
+    return Object.values(graphPatterns).map((graphGroup) => {
+      const patternBgp = F.patternBgp(graphGroup.map(x => SUBRULE(translateAlgPattern, x)), F.gen());
+      const graph = graphGroup[0].graph;
+      if (graph.termType === 'DefaultGraph') {
         return patternBgp;
       }
-      return F.graphQuads(
-        <TermIri | TermVariable> SUBRULE(translateAlgTerm, graphs[graph][0].graph),
-        patternBgp,
-        F.gen(),
-      );
+      return F.graphQuads(<TermIri | TermVariable> SUBRULE(translateAlgTerm, graph), patternBgp, F.gen());
     });
   },
 };

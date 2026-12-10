@@ -70,8 +70,12 @@ export const toUpdate: AstIndir<'toUpdate', Update, [(UpdateOperation | undefine
 
 export const translateAlgCompositeUpdate: AstIndir<'translateCompositeUpdate', Update, [Algebra.CompositeUpdate]> = {
   name: 'translateCompositeUpdate',
-  fun: ({ SUBRULE }) => (_, op) => SUBRULE(toUpdate, op.updates
-    .map(update => update.type === Types.NOP ? undefined : SUBRULE(translateAlgUpdateOperation, update))),
+  fun: ({ SUBRULE }) => (_, op) => SUBRULE(
+    toUpdate,
+    op.updates.map(update => update.type === Types.NOP ?
+      undefined :
+      SUBRULE(translateAlgUpdateOperation, update)),
+  ),
 };
 
 type LikeModify = UpdateOperationModify
@@ -152,8 +156,7 @@ AstIndir<'cleanUpUpdateOperationModify', LikeModify, [UpdateOperationModify, Alg
       delete asCasted.insert;
       delete asCasted.where;
       if (op.delete!.some(pattern =>
-        isVariable(pattern.subject) || isVariable(pattern.predicate) || isVariable(pattern.object) ||
-        isVariable(pattern.graph))) {
+        (<const> [ 'subject', 'predicate', 'object', 'graph' ]).some(pos => isVariable(pattern[pos])))) {
         asCasted.subType = 'deletewhere';
       } else {
         asCasted.subType = 'deletedata';

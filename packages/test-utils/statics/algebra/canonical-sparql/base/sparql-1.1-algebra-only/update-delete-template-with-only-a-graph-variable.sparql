@@ -1,5 +1,7 @@
-DELETE WHERE {
+DELETE {
   GRAPH ?g {
     <http://example.org/s> <http://example.org/p> <http://example.org/o> .
   }
+}
+WHERE {
 }

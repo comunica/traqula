@@ -9,6 +9,7 @@ import type {
   Quads,
   TermIri,
   TermVariable,
+  TripleNesting,
   Update,
   UpdateOperation,
   UpdateOperationAdd,
@@ -138,8 +139,11 @@ AstIndir<'cleanUpUpdateOperationModify', LikeModify, [UpdateOperationModify, Alg
   name: 'cleanUpUpdateOperationModify',
   fun: () => (_, update, op) => {
     const copy = { ...update };
-    // Check Insert Data
-    if (!op.delete && !op.where) {
+    // Without WHERE, the operation is INSERT DATA or DELETE DATA, unless variables keep it a `WHERE {}` modify.
+    // "QuadData [...] must not allow variables" - https://www.w3.org/TR/sparql12-query/#grammar
+    const hasVariable = (patterns: Algebra.Pattern[] = []): boolean => patterns.some(pattern =>
+      (<const> [ 'subject', 'predicate', 'object', 'graph' ]).some(position => isVariable(pattern[position])));
+    if (!op.where && !op.delete && !hasVariable(op.insert)) {
       const asInsert = <UpdateOperationInsertData & { delete?: unknown; where?: unknown }> <unknown> copy;
       asInsert.subType = 'insertdata';
       asInsert.data = copy.insert;
@@ -147,21 +151,13 @@ AstIndir<'cleanUpUpdateOperationModify', LikeModify, [UpdateOperationModify, Alg
       delete asInsert.where;
       return asInsert;
     }
-    // Check DeleteWhere or DeleteData
-    if (!op.insert && !op.where) {
-      const asCasted =
-        <(UpdateOperationDeleteData | UpdateOperationDeleteWhere) & { insert?: unknown; where?: unknown }>
-          <unknown> copy;
-      asCasted.data = copy.delete;
-      delete asCasted.insert;
-      delete asCasted.where;
-      if (op.delete!.some(pattern =>
-        (<const> [ 'subject', 'predicate', 'object', 'graph' ]).some(pos => isVariable(pattern[pos])))) {
-        asCasted.subType = 'deletewhere';
-      } else {
-        asCasted.subType = 'deletedata';
-      }
-      return asCasted;
+    if (!op.where && !op.insert && !hasVariable(op.delete)) {
+      const asDelete = <UpdateOperationDeleteData & { insert?: unknown; where?: unknown }> <unknown> copy;
+      asDelete.subType = 'deletedata';
+      asDelete.data = copy.delete;
+      delete asDelete.insert;
+      delete asDelete.where;
+      return asDelete;
     }
     // DELETE WHERE when the template equals the WHERE patterns term for term.
     // An empty DELETE template has no delete key, e.g. `DELETE WHERE {}`.
@@ -265,33 +261,7 @@ export const translateAlgCopy: AstIndir<'translateCopy', UpdateOperationCopy, [A
     ),
 };
 
-function keyEncodeTerm(term: RDF.Term): string {
-  function lengthEncode(type: string, value: string): string {
-    return `${type}${value.length}:value`;
-  }
-
-  switch (term.termType) {
-    case 'BlankNode':
-      return lengthEncode('B', term.value);
-    case 'DefaultGraph':
-      return lengthEncode('D', term.value);
-    case 'Literal':
-      return lengthEncode(
-        'L',
-        term.value +
-        (term.language ?
-          lengthEncode('LL', term.language) + lengthEncode('LD', term.direction ?? '') :
-          lengthEncode('DT', keyEncodeTerm(term.datatype))),
-      );
-    case 'NamedNode':
-      return lengthEncode('N', term.value);
-    case 'Quad':
-      return lengthEncode('Q', (<const> [ 'subject', 'predicate', 'object', 'graph' ])
-        .map(pos => keyEncodeTerm(term[pos])).join(''));
-    case 'Variable':
-      return lengthEncode('V', term.value);
-  }
-}
+type GraphPatterns = { graph: RDF.Term; triples: TripleNesting[] };
 
 /**
  * Similar to removeQuads but more simplified for UPDATES
@@ -303,14 +273,24 @@ export const convertAlgUpdatePatterns: AstIndir<'convertUpdatePatterns', Quads[]
       return [];
     }
 
-    const graphPatternMap: Record<string, Quads[]> = Object.create(null);
-    const decode: Record<string, RDF.Term> = Object.create(null);
+    // Keyed by term type, then value, keeping `?g` and `<g>` apart without building a key string per pattern
+    const graphPatternsByTermType: Record<string, Record<string, GraphPatterns>> = Object.create(null);
+    const graphPatterns: GraphPatterns[] = [];
     for (const pattern of patterns) {
-      const list = graphPatternMap[keyEncodeTerm(pattern.graph)] ?? [];
-      decode[keyEncodeTerm(pattern.graph)] = pattern.graph;
-      list.push(SUBRULE(translateAlgPattern, pattern)))
-      graphPatternMap[keyEncodeTerm(pattern.graph)] = list;
+      const graphPatternsByValue = graphPatternsByTermType[pattern.graph.termType] ??= Object.create(null);
+      let graphPatternsOfGraph = graphPatternsByValue[pattern.graph.value];
+      if (!graphPatternsOfGraph) {
+        graphPatternsOfGraph = { graph: pattern.graph, triples: []};
+        graphPatternsByValue[pattern.graph.value] = graphPatternsOfGraph;
+        graphPatterns.push(graphPatternsOfGraph);
+      }
+      graphPatternsOfGraph.triples.push(SUBRULE(translateAlgPattern, pattern));
     }
-    return Object.entries()
+    return graphPatterns.map(({ graph, triples }) => {
+      const patternBgp = F.patternBgp(triples, F.gen());
+      return graph.termType === 'DefaultGraph' ?
+        patternBgp :
+        F.graphQuads(<TermIri | TermVariable> SUBRULE(translateAlgTerm, graph), patternBgp, F.gen());
+    });
   },
 };

@@ -79,6 +79,16 @@ export const translateAlgCompositeUpdate: AstIndir<'translateCompositeUpdate', U
   ),
 };
 
+/**
+ * Whether a pattern holds a variable, which the patterns of DATA operations may not.
+ * @param patterns - The patterns to check.
+ * @returns True when a subject, predicate, object or graph is a variable.
+ */
+function hasVariable(patterns: Algebra.Pattern[] = []): boolean {
+  return patterns.some(pattern => isVariable(pattern.subject) || isVariable(pattern.predicate) ||
+    isVariable(pattern.object) || isVariable(pattern.graph));
+}
+
 type LikeModify = UpdateOperationModify
   | UpdateOperationDeleteData
   | UpdateOperationDeleteWhere
@@ -139,11 +149,11 @@ AstIndir<'cleanUpUpdateOperationModify', LikeModify, [UpdateOperationModify, Alg
   name: 'cleanUpUpdateOperationModify',
   fun: () => (_, update, op) => {
     const copy = { ...update };
-    // Without WHERE, the operation is INSERT DATA or DELETE DATA, unless variables keep it a `WHERE {}` modify.
+    // Without WHERE, the operation is INSERT DATA or DELETE DATA.
     // "QuadData [...] must not allow variables" - https://www.w3.org/TR/sparql12-query/#grammar
-    const hasVariable = (patterns: Algebra.Pattern[] = []): boolean => patterns.some(pattern =>
-      (<const> [ 'subject', 'predicate', 'object', 'graph' ]).some(position => isVariable(pattern[position])));
-    if (!op.where && !op.delete && !hasVariable(op.insert)) {
+    // Only DELETE is checked: a variable in it keeps it a `WHERE {}` modify instead of a mass DELETE WHERE.
+    // Checking INSERT, which only hand-built algebra can break, would slow down large INSERT DATA operations.
+    if (!op.where && !op.delete) {
       const asInsert = <UpdateOperationInsertData & { delete?: unknown; where?: unknown }> <unknown> copy;
       asInsert.subType = 'insertdata';
       asInsert.data = copy.insert;

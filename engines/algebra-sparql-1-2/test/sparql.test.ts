@@ -79,7 +79,6 @@ describe('sparql 1.2 algebra transformer', () => {
       'filter-n-ary-or',
       'object-prototype-graph-names',
       'update-delete-template-with-only-a-graph-variable',
-      'update-insert-template-with-a-variable',
       'update-template-graphs-sharing-a-value',
     ]);
     const tests = [ ...sparqlAlgebraOnlyTests('sparql-1.1-algebra-only') ];

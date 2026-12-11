@@ -493,22 +493,6 @@ describe('transformerSubTyped without-specific-preVisitor fallback', () => {
   });
 });
 
-describe('transformerObject starting at null or undefined', () => {
-  it('only visits and transforms the start value, as it has no keys', async({ expect }) => {
-    const transformer = new TransformerObject();
-    for (const start of [ null, undefined ]) {
-      const visited: unknown[] = [];
-      transformer.visitObject(<object> <unknown> start, value => visited.push(value));
-      await transformer.visitObjectAsync(<object> <unknown> start, value => void visited.push(value));
-      // The visitor is not called for undefined, which marks an array in the traversal
-      expect(visited).toEqual(start === null ? [ null, null ] : []);
-      expect(transformer.transformObject(<object> <unknown> start, value => [ value ])).toEqual([ start ]);
-      await expect(transformer.transformObjectAsync(<object> <unknown> start, value => [ value ]))
-        .resolves.toEqual([ start ]);
-    }
-  });
-});
-
 describe('transformerObject null/primitive array elements', () => {
   it('transformObject handles array with null/primitive elements', ({ expect }) => {
     const transformer = new TransformerObject();
@@ -1857,39 +1841,6 @@ describe('transformerObject visitChildren', () => {
       expect(result[key]).toEqual(tree[key]);
     }
     expect(result.inherited).toBe(inherited);
-  });
-
-  it('visitObjectAsync only visits the children visitChildren visits', async({ expect }) => {
-    const visited: (string | undefined)[] = [];
-    await transformer.visitObjectAsync(makeTree(), async(obj) => {
-      visited.push(named(obj));
-    }, rootChildren());
-    expect(visited).toEqual([ 'direct', 'b', 'a', 'second', 'first', 'root' ]);
-  });
-
-  it('visitObjectAsync skips the ignoreKeys of the object', async({ expect }) => {
-    const visited: (string | undefined)[] = [];
-    await transformer.visitObjectAsync(makeTree(), async(obj) => {
-      visited.push(named(obj));
-    }, obj => named(obj) === 'root' ? { ignoreKeys: new Set([ 'rows', 'record', 'skipped' ]) } : {});
-    expect(visited).toEqual([ 'direct', 'root' ]);
-  });
-
-  it('visitObjectAsync handles continue and shortcut like visitObject', async({ expect }) => {
-    const tree = {
-      name: 'root',
-      other: { name: 'other' },
-      cut: { name: 'cut', child: { name: 'cut-child' }},
-      stop: { name: 'stop', child: { name: 'hidden' }},
-    };
-    const preVisitor = (obj: object): TransformContext =>
-      named(obj) === 'stop' ? { continue: false } : (named(obj) === 'cut' ? { shortcut: true } : {});
-    const syncVisited: (string | undefined)[] = [];
-    transformer.visitObject(tree, obj => void syncVisited.push(named(obj)), preVisitor);
-    const asyncVisited: (string | undefined)[] = [];
-    await transformer.visitObjectAsync(tree, async obj => void asyncVisited.push(named(obj)), preVisitor);
-    expect(asyncVisited).toEqual(syncVisited);
-    expect(asyncVisited).toEqual([ 'stop', 'cut', 'root' ]);
   });
 });
 

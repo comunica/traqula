@@ -163,7 +163,7 @@ export class DynamicGenerator<Context, Names extends string, RuleDefs extends Ge
         return;
       case 'stringReplace':
         this.catchup(loc.start);
-        this.printString(loc.newSource);
+        this.print(loc.newSource);
         this.generatedUntil = loc.end;
         return;
       case 'nodeReplace':
@@ -405,7 +405,7 @@ export class DynamicGenerator<Context, Names extends string, RuleDefs extends Ge
       if (newlineAlternative !== undefined &&
         // If we force, it means we would print \n no matter. - otherwise check whether we have printed the char
         (force || !this.doesEndWith(newlineAlternative))) {
-        this.printString(newlineAlternative);
+        this.print(newlineAlternative);
       }
       return;
     }
@@ -435,7 +435,7 @@ export class DynamicGenerator<Context, Names extends string, RuleDefs extends Ge
 
   private readonly printWords: RuleDefArg['PRINT_WORD'] = (...args) => {
     for (const arg of args) {
-      this.printWordString(arg);
+      this.printWord(arg);
     }
   };
 

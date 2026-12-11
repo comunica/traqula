@@ -286,19 +286,9 @@ export class AstCoreFactory implements AstCoreFactoryArgs {
    * Check whether the provided {@link SourceLocation} expects the generator to autoGenerate.
    */
   public isPrintingLoc(loc: SourceLocation): boolean {
-    if (!this.isSourceLocation(loc)) {
-      return false;
-    }
-    // Check the type once instead of through each isSourceLocation* guard.
-    switch (loc.sourceLocationType) {
-      case 'nodeReplace':
-      case 'autoGenerate':
-        return true;
-      case 'inlinedSource':
-        return this.isPrintingLoc(loc.loc);
-      default:
-        return false;
-    }
+    return this.isSourceLocationNodeReplace(loc) ||
+      this.isSourceLocationNodeAutoGenerate(loc) ||
+      (this.isSourceLocationInlinedSource(loc) && this.isPrintingLoc(loc.loc));
   }
 
   /**

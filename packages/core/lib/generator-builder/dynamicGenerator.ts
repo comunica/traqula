@@ -11,6 +11,7 @@ export interface GeneratorContext {
 
 /**
  * The alternatives PRINT_WORD ensures around each word.
+ * Handled apart from ENSURE_EITHER(' ', '\n') because PRINT_WORD registers it around every word.
  */
 const spaceOrNewline: readonly string[] = [ ' ', '\n' ];
 
@@ -21,8 +22,8 @@ function isSpaceOrNewline(char: string | undefined): boolean {
 /**
  * Join the arguments of a print, without allocating a new string for a single string argument.
  */
-function joinArguments(args: unknown[]): string {
-  return args.length === 1 && typeof args[0] === 'string' ? args[0] : args.join('');
+function joinArguments(args: string[]): string {
+  return args.length === 1 ? args[0] : args.join('');
 }
 
 export class DynamicGenerator<Context, Names extends string, RuleDefs extends GenRuleMap<Names>> {

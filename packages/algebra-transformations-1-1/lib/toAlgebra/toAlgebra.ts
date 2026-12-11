@@ -1,7 +1,7 @@
 import type { PatternGroup, SparqlQuery } from '@traqula/rules-sparql-1-1';
 import type { Algebra } from '../index.js';
 import { translateAggregates } from './aggregate.js';
-import type { AlgebraIndir } from './core.js';
+import type { AlgebraContext, AlgebraIndir } from './core.js';
 import {
   findAllVariables,
   registerContextDefinitions,
@@ -22,8 +22,7 @@ class QueryVariables extends Set<string> {
   static {
     // Every set method reads the elements, so each collects them first, also methods of later ECMAScript versions
     for (const key of Reflect.ownKeys(Set.prototype)) {
-      const setMethod = <((...args: unknown[]) => unknown) | undefined> Object
-        .getOwnPropertyDescriptor(Set.prototype, key)!.value;
+      const setMethod: unknown = Object.getOwnPropertyDescriptor(Set.prototype, key)!.value;
       if (key !== 'constructor' && typeof setMethod === 'function') {
         Object.defineProperty(QueryVariables.prototype, key, {
           value(this: QueryVariables, ...args: unknown[]): unknown {
@@ -37,16 +36,20 @@ class QueryVariables extends Set<string> {
     }
   }
 
-  private pendingCollection: (() => void) | undefined;
+  #pendingCollection: (() => void) | undefined;
 
   /**
    * @param collectVariables adds the variables of the query to this set, called once the set is first read.
    */
   public constructor(collectVariables: () => void) {
     super();
-    this.pendingCollection = collectVariables;
+    this.#pendingCollection = collectVariables;
   }
 
+  /**
+   * Collects the variables before counting them.
+   * @return the number of variables.
+   */
   public override get size(): number {
     this.collect();
     return super.size;
@@ -56,9 +59,9 @@ class QueryVariables extends Set<string> {
    * Collects the variables, unless that already happened.
    */
   private collect(): void {
-    const collectVariables = this.pendingCollection;
+    const collectVariables = this.#pendingCollection;
     if (collectVariables !== undefined) {
-      this.pendingCollection = undefined;
+      this.#pendingCollection = undefined;
       collectVariables();
     }
   }
@@ -67,36 +70,50 @@ class QueryVariables extends Set<string> {
 export const translateQuery:
 AlgebraIndir<'translateQuery', Algebra.Operation, [SparqlQuery, boolean | undefined, boolean | undefined]> = {
   name: 'translateQuery',
-  fun: ({ SUBRULE }) => (c, sparql, quads, blankToVariable) => {
-    const F = c.astFactory;
-    // Find ALL variables here to fill `variables` array - needed to create fresh variables.
-    // They are collected once first used, and they are collected in this set, also when the context holds another one.
-    const variables = new QueryVariables(() => {
-      const current = c.variables;
+  fun: ({ SUBRULE }) => {
+    const findAllVariablesDefault = findAllVariables.fun({ SUBRULE });
+    // The context translateQuery was last called with, which SUBRULE calls the rules of this transformer with
+    let lastTranslatedContext: AlgebraContext | undefined;
+    return (c, sparql, quads, blankToVariable) => {
+      lastTranslatedContext = c;
+      const F = c.astFactory;
+      // The variables a fresh variable must avoid, collected into this set once it is first read,
+      // also when the context holds another set by then.
+      const variables = new QueryVariables(() => {
+        const current = c.variables;
+        c.variables = variables;
+        try {
+          if (lastTranslatedContext === c) {
+            SUBRULE(findAllVariables, sparql);
+          } else {
+            // SUBRULE would collect in the context of another translation, so the default rule collects in this one
+            findAllVariablesDefault(c, sparql);
+          }
+        } finally {
+          c.variables = current;
+        }
+      });
       c.variables = variables;
-      SUBRULE(findAllVariables, sparql);
-      c.variables = current;
-    });
-    c.variables = variables;
-    c.varCount = 0;
-    c.useQuads = quads ?? false;
+      c.varCount = 0;
+      c.useQuads = quads ?? false;
 
-    let result: Algebra.Operation;
+      let result: Algebra.Operation;
 
-    if (F.isQuery(sparql)) {
-      SUBRULE(registerContextDefinitions, sparql.context);
-      // Group and where are identical, having only 1 makes parsing easier, can be undefined in DESCRIBE
-      const group: PatternGroup = sparql.where ?? F.patternGroup([], F.gen());
-      result = SUBRULE(translateGraphPattern, group);
-      // 18.2.4 Converting Groups, Aggregates, HAVING, final VALUES clause and SELECT Expressions
-      result = SUBRULE(translateAggregates, sparql, result);
-    } else {
-      result = SUBRULE(translateUpdate, sparql);
-    }
-    if (blankToVariable) {
-      result = SUBRULE(translateBlankNodesToVariables, result);
-    }
+      if (F.isQuery(sparql)) {
+        SUBRULE(registerContextDefinitions, sparql.context);
+        // Group and where are identical, having only 1 makes parsing easier, can be undefined in DESCRIBE
+        const group: PatternGroup = sparql.where ?? F.patternGroup([], F.gen());
+        result = SUBRULE(translateGraphPattern, group);
+        // 18.2.4 Converting Groups, Aggregates, HAVING, final VALUES clause and SELECT Expressions
+        result = SUBRULE(translateAggregates, sparql, result);
+      } else {
+        result = SUBRULE(translateUpdate, sparql);
+      }
+      if (blankToVariable) {
+        result = SUBRULE(translateBlankNodesToVariables, result);
+      }
 
-    return result;
+      return result;
+    };
   },
 };

@@ -175,7 +175,8 @@ AlgebraIndir<'translateBlankNodesToVariables', Algebra.Operation, [Algebra.Opera
 };
 
 /**
- * Will be used to make sure new variables don't overlap
+ * Adds the variables of the given node to the variables of the context, so fresh variables do not overlap them.
+ * translateQuery calls it for a query only once the variables of that query are first read.
  */
 export const findAllVariables: AlgebraIndir<'findAllVariables', void, [object]> = {
   name: 'findAllVariables',

@@ -1,0 +1,29 @@
+{
+  "type": "deleteinsert",
+  "insert": [
+    {
+      "type": "pattern",
+      "termType": "Quad",
+      "subject": {
+        "termType": "Variable",
+        "value": "s"
+      },
+      "predicate": {
+        "termType": "NamedNode",
+        "value": "http://example.org/p"
+      },
+      "object": {
+        "termType": "NamedNode",
+        "value": "http://example.org/o"
+      },
+      "graph": {
+        "termType": "DefaultGraph",
+        "value": ""
+      }
+    }
+  ],
+  "where": {
+    "type": "bgp",
+    "patterns": []
+  }
+}

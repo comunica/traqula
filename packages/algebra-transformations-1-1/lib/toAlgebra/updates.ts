@@ -108,6 +108,8 @@ Algebra.Update,
         SUBRULE(translateUpdateTriplesBlock, quad, op.graph ? SUBRULE(translateNamed, op.graph) : op.graph)));
       insertTriples.push(...op.insert.flatMap(quad =>
         SUBRULE(translateUpdateTriplesBlock, quad, op.graph ? SUBRULE(translateNamed, op.graph) : op.graph)));
+      // An empty WHERE yields one empty solution, unlike the absent WHERE of DATA operations
+      where = AF.createBgp([]);
       if (op.where.patterns.length > 0) {
         where = SUBRULE(translateGraphPattern, op.where);
         const use: { default: RDF.NamedNode[]; named: RDF.NamedNode[] } = SUBRULE(translateDatasetClause, op.from);

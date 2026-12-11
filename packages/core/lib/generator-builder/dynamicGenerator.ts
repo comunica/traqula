@@ -11,7 +11,7 @@ export interface GeneratorContext {
 
 /**
  * The alternatives PRINT_WORD ensures around each word.
- * Special casing an enureEither('\n', ' ') since this happens constantly
+ * Handled apart from ENSURE_EITHER(' ', '\n') because PRINT_WORD registers it around every word.
  */
 const spaceOrNewline: readonly string[] = [ ' ', '\n' ];
 

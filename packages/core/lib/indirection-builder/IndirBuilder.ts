@@ -244,6 +244,6 @@ export class IndirBuilder<Context, Names extends string, RuleDefs extends Indire
    * @returns An object with a method for each registered indirection name.
    */
   public build(): IndirectObjFromIndirDefs<Context, Names, RuleDefs> {
-    return <IndirectObjFromIndirDefs<Context, Names, RuleDefs>> new DynamicIndirect(this.rules);
+    return <IndirectObjFromIndirDefs<Context, Names, RuleDefs>> <unknown> new DynamicIndirect(this.rules);
   }
 }

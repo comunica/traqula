@@ -1,6 +1,7 @@
 import type { IndirDef, IndirDefArg, IndirectionMap } from './helpers.js';
 
 export class DynamicIndirect<Context, Names extends string, RuleDefs extends IndirectionMap<Names>> {
+  protected __context: Context | undefined = undefined;
   /**
    * The implementation of each rule, created once so that calling a rule does not create it again.
    */
@@ -8,24 +9,33 @@ export class DynamicIndirect<Context, Names extends string, RuleDefs extends Ind
     Object.create(null);
 
   public constructor(rules: RuleDefs) {
-    // This object gets a property per rule, so V8 holds its properties in a slow dictionary.
-    //  Calling a rule happens all the time, so it reads the implementations and the context from this closure instead.
-    const implementations = this.implementations;
-    let currentContext: Context | undefined;
-    const subrule: IndirDefArg['SUBRULE'] = (rule, ...args) => {
-      const implementation = implementations[rule.name];
-      if (!implementation) {
-        throw new Error(`Rule ${rule.name} not found`);
-      }
-      return <any> implementation(<Context> currentContext, ...args);
-    };
-    const helpers: IndirDefArg = { SUBRULE: subrule };
+    const helpers: IndirDefArg = { SUBRULE: this.subrule };
     for (const rule of Object.values(<Record<string, IndirDef<Context>>>rules)) {
-      implementations[rule.name] = rule.fun(helpers);
-      this[<keyof (typeof this)>rule.name] = <any> ((context: Context, ...args: any): any => {
-        currentContext = context;
-        return subrule(rule, ...args);
-      });
+      this.implementations[rule.name] = rule.fun(helpers);
     }
   }
+
+  /**
+   * Call a rule with the given context and arguments.
+   */
+  public callRule(rule: IndirDef<Context>, context: Context, args: unknown[]): unknown {
+    this.setContext(context);
+    return this.subrule(rule, ...args);
+  }
+
+  public setContext(context: Context): void {
+    this.__context = context;
+  }
+
+  protected getSafeContext(): Context {
+    return <Context> this.__context;
+  }
+
+  protected readonly subrule: IndirDefArg['SUBRULE'] = (rule, ...args) => {
+    const implementation = this.implementations[rule.name];
+    if (!implementation) {
+      throw new Error(`Rule ${rule.name} not found`);
+    }
+    return <any> implementation(this.getSafeContext(), ...args);
+  };
 }

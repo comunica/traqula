@@ -1,5 +1,6 @@
 import { describe, it } from 'vitest';
 import { AstCoreFactory } from '../lib/index.js';
+import type { SourceLocation } from '../lib/index.js';
 
 describe('astCoreFactory', () => {
   describe('source location management', () => {
@@ -79,6 +80,11 @@ describe('astCoreFactory', () => {
       expect(factory.isLocalized({ loc: factory.gen() })).toBe(true);
       expect(factory.isLocalized({})).toBe(false);
       expect(factory.isLocalized({ loc: 'not a location' })).toBe(false);
+    });
+
+    it('isPrintingLoc is false for an object that is not a source location', ({ expect }) => {
+      const factory = new AstCoreFactory();
+      expect(factory.isPrintingLoc(<SourceLocation> {})).toBe(false);
     });
 
     it('isOfType checks type property', ({ expect }) => {

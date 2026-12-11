@@ -103,7 +103,6 @@ AlgebraIndir<'translateBlankNodesToVariables', Algebra.Operation, [Algebra.Opera
   fun: ({ SUBRULE }) => ({ algebraFactory: AF, algebraTransformer = defaultAlgebraTransformer }, res) => {
     const variables = SUBRULE(queryVariables);
     const blankToVariableMapping: Record<string, RDF.Variable> = Object.create(null);
-    const variablesRaw: Set<string> = new Set(variables);
 
     function uniqueVar(label: string): RDF.Variable {
       let counter = 0;
@@ -111,6 +110,8 @@ AlgebraIndir<'translateBlankNodesToVariables', Algebra.Operation, [Algebra.Opera
       while (variables.has(labelLoop)) {
         labelLoop = `${label}${counter++}`;
       }
+      // Other blank nodes must avoid this name too
+      variables.add(labelLoop);
       return AF.dataFactory.variable!(labelLoop);
     };
 
@@ -119,7 +120,6 @@ AlgebraIndir<'translateBlankNodesToVariables', Algebra.Operation, [Algebra.Opera
         let variable = blankToVariableMapping[term.value];
         if (!variable) {
           variable = uniqueVar(term.value);
-          variablesRaw.add(variable.value);
           blankToVariableMapping[term.value] = variable;
         }
         return variable;

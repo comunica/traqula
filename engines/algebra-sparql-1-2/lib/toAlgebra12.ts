@@ -31,6 +31,7 @@ import type {
   translatePathPredicate,
   translateQuad,
   translateQuery,
+  translateQueryBody,
   translateSingleUpdate,
   translateTerm,
   translateTripleCollection,
@@ -114,6 +115,7 @@ export const toAlgebra12Builder = IndirBuilder
     [translateUpdateGraphLoad.name]: [A.Load, [T12.UpdateOperationLoad]];
     // ToAlgebra
     [translateQuery.name]: [A.Operation, [T12.SparqlQuery, boolean | undefined, boolean | undefined]];
+    [translateQueryBody.name]: [A.Operation, [T12.Query]];
   }>();
 
 const toAlgebra12Transformer = toAlgebra12Builder.build();

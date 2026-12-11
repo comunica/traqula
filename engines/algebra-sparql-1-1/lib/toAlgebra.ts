@@ -33,6 +33,7 @@ import {
   registerContextDefinitions,
   translateBoundAggregate,
   translateQuery,
+  translateQueryBody,
   createAlgebraContext,
   inScopeVariables,
 } from '@traqula/algebra-transformations-1-1';
@@ -91,6 +92,7 @@ export const toAlgebra11Builder = IndirBuilder
     translateUpdateGraphLoad,
     // ToAlgebra
     translateQuery,
+    translateQueryBody,
   );
 
 const toAlgebra11Transformer = toAlgebra11Builder.build();

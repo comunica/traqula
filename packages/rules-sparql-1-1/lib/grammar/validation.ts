@@ -92,29 +92,16 @@ export const validateUpdate: SparqlGrammarRule<'validateUpdate', void, [Update]>
 };
 
 /**
- * Per parse context, the blank node labels of the group graph patterns {@link validateGroupGraphPattern} checked.
- */
-const checkedPatternLabelsPerParse = new WeakMap<object, WeakMap<Pattern[], Set<string>>>();
-
-/**
  * Validates the patterns of a group graph pattern, see {@link checkBlankNodeBGPScope}.
- * The nested group graph patterns were validated before, so their labels are reused instead of visiting them again.
- * Those labels are found by the patterns array, so it should be the array the AST holds and not change afterward.
+ * Only validates outside the parse mode `inGroupGraphPattern`:
+ * the check of the outermost group graph pattern covers the ones nested in it,
+ * so checking each of them again would take time quadratic in the nesting depth.
  */
 export const validateGroupGraphPattern: SparqlGrammarRule<'validateGroupGraphPattern', void, [Pattern[]]> = {
   name: 'validateGroupGraphPattern',
   impl: ({ ACTION }) => (C, patterns) => {
-    ACTION(() => {
-      if (C.skipValidation) {
-        return;
-      }
-      let checkedPatternLabels = checkedPatternLabelsPerParse.get(C);
-      if (checkedPatternLabels === undefined) {
-        checkedPatternLabels = new WeakMap();
-        checkedPatternLabelsPerParse.set(C, checkedPatternLabels);
-      }
-      checkBlankNodeBGPScope(patterns, C.astTransformer, checkedPatternLabels);
-    });
+    ACTION(() => !C.skipValidation && !C.parseMode.has('inGroupGraphPattern') &&
+      checkBlankNodeBGPScope(patterns, C.astTransformer));
   },
 };
 

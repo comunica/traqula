@@ -1,0 +1,5 @@
+PREFIX : <http://example.org/>
+SELECT * WHERE {
+  ?s :p/:q/:r ?o .
+  ?var0 :p ?var1 .
+}

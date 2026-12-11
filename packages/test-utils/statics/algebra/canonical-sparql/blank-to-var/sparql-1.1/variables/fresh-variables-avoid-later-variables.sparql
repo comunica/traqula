@@ -1,0 +1,6 @@
+SELECT ?o ?s ?var0 ?var1 WHERE {
+  ?s <http://example.org/p> ?var2 .
+  ?var2 <http://example.org/q> ?var3 .
+  ?var3 <http://example.org/r> ?o .
+  ?var0 <http://example.org/p> ?var1 .
+}

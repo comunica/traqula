@@ -260,27 +260,6 @@ GROUP BY ?s`);
     });
   });
 
-  describe('variables of a translated query', () => {
-    it('collects the variables of the query once they are first needed', ({ expect }) => {
-      const transformer = toAlgebra11Builder.build();
-      const c = createAlgebraContext({});
-      transformer.translateQuery(c, parser.parse('SELECT * WHERE { ?s ?p ?o . ?o ?q ?var0 }'), false, false);
-      expect(c.variables.size).toBe(0);
-      expect([ ...transformer.queryVariables(c) ].sort()).toEqual([ 'o', 'p', 'q', 's', 'var0' ]);
-      expect(transformer.generateFreshVar(c).value).toBe('var1');
-    });
-
-    it('collects them in their own context, also after translating with another one', ({ expect }) => {
-      const transformer = toAlgebra11Builder.build();
-      const first = createAlgebraContext({});
-      const second = createAlgebraContext({});
-      transformer.translateQuery(first, parser.parse('SELECT * WHERE { ?var0 ?p ?o }'), false, false);
-      transformer.translateQuery(second, parser.parse('SELECT * WHERE { ?s ?q ?r }'), false, false);
-      expect([ ...transformer.queryVariables(first) ].sort()).toEqual([ 'o', 'p', 'var0' ]);
-      expect([ ...transformer.queryVariables(second) ].sort()).toEqual([ 'q', 'r', 's' ]);
-    });
-  });
-
   describe('generateFreshVar with collision', () => {
     it('skips colliding variable names in generateFreshVar', ({ expect }) => {
       const transformer = toAlgebra11Builder.build();

@@ -22,7 +22,8 @@ AlgebraIndir<'translateQuery', Algebra.Operation, [SparqlQuery, boolean | undefi
   name: 'translateQuery',
   fun: ({ SUBRULE }) => (c, sparql, quads, blankToVariable) => {
     c.variables = new Set();
-    // Most queries never create a fresh variable, so their variables are only collected once one does
+    // Most queries never need a fresh variable or a variable for a blank node,
+    // so their variables are only collected once one does
     c.uncollectedVariables = sparql;
     c.varCount = 0;
     c.useQuads = quads ?? false;

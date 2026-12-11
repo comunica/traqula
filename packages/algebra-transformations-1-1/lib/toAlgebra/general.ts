@@ -101,10 +101,12 @@ export const translateBlankNodesToVariables:
 AlgebraIndir<'translateBlankNodesToVariables', Algebra.Operation, [Algebra.Operation]> = {
   name: 'translateBlankNodesToVariables',
   fun: ({ SUBRULE }) => ({ algebraFactory: AF, algebraTransformer = defaultAlgebraTransformer }, res) => {
-    const variables = SUBRULE(queryVariables);
     const blankToVariableMapping: Record<string, RDF.Variable> = Object.create(null);
+    // Only collected once a blank node needs a name, so operations without blank nodes skip the walk
+    let variables: Set<string> | undefined;
 
     function uniqueVar(label: string): RDF.Variable {
+      variables ??= SUBRULE(queryVariables);
       let counter = 0;
       let labelLoop = label;
       while (variables.has(labelLoop)) {

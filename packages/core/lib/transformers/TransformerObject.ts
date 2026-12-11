@@ -21,6 +21,16 @@ export function mapAwaitable<Value, Result>(
 }
 
 /**
+ * The own enumerable string keys of a value: the keys a for-in loop visits that are not inherited.
+ * A traversal can start at any value, which for null or undefined has no keys.
+ * @param value the value to get the keys of.
+ * @return the keys of the value.
+ */
+function ownKeys(value: unknown): string[] {
+  return value === null || value === undefined ? [] : Object.keys(value);
+}
+
+/**
  * A key of the given object, or any other string.
  * Unlike `keyof Obj | string`, the IDE keeps suggesting the keys of the object.
  */
@@ -370,7 +380,9 @@ export class TransformerObject {
 
     // Returns a promise only when a postMapper suspended - it keeps unwinding itself once that resolves.
     function handleMapper(): PromiseLike<void> | undefined {
-      while (stack.length === handleMapperOnLen.at(-1)) {
+      let top = handleMapperOnLen.length - 1;
+      while (top >= 0 && stack.length === handleMapperOnLen[top]) {
+        top--;
         handleMapperOnLen.pop();
         const copyToMap = mapperCopyStack.pop()!;
         const origToMap = mapperOrigStack.pop()!;
@@ -421,10 +433,8 @@ export class TransformerObject {
           visitChildrenOf(copy, { visitChildren, ignoreKeys, shallowKeys, copiesSteps: copyFlag });
           return;
         }
-        for (const key in copy) {
-          if (!Object.hasOwn(copy, key)) {
-            continue;
-          }
+        const keys = ownKeys(copy);
+        for (const key of keys) {
           const val = (<Record<string, unknown>> copy)[key];
 
           // If shallow copy required, do
@@ -664,10 +674,8 @@ export class TransformerObject {
       }
       // In any other case, push the children, ignoring ignoreKeys and shallowKeys.
       // Creating shallow copies of shallowKeys, even when they are ignored.
-      for (const key in newAsRecord) {
-        if (!Object.hasOwn(newAsRecord, key)) {
-          continue;
-        }
+      const keys = ownKeys(newAsRecord);
+      for (const key of keys) {
         const val = newAsRecord[key];
         if (val !== null && typeof val === 'object') {
           if (shallowKeys?.has(key)) {
@@ -752,12 +760,94 @@ export class TransformerObject {
     await this.runVisitObject(startObject, visitor, preVisitor, true);
   }
 
+  private runVisitObjectWithoutPromises(
+    startObject: object,
+    visitor: (orig: object) => void,
+    preVisitor: (orig: object) => VisitContext,
+  ): void {
+    const defaults = this.defaultContext;
+    const defaultContinues = defaults.continue ?? true;
+    const defaultIgnoreKeys = defaults.ignoreKeys;
+    const defaultVisitChildren = defaults.visitChildren;
+    const defaultShortcut = defaults.shortcut ?? false;
+    const maxStackSize = this.maxStackSize;
+
+    let didShortCut = false;
+    const stack = [ startObject ];
+    const handleVisitorOnLen: number[] = [];
+    const visitorStack: (object | undefined)[] = [];
+    let visitChildrenOf: VisitChildrenOf | undefined;
+
+    while (stack.length > 0 && stack.length < maxStackSize && handleVisitorOnLen.length < maxStackSize) {
+      const curObject = stack.pop()!;
+      if (!didShortCut) {
+        if (Array.isArray(curObject)) {
+          handleVisitorOnLen.push(stack.length);
+          visitorStack.push(undefined);
+          for (let i = curObject.length - 1; i >= 0; i--) {
+            const val = <unknown> curObject[i];
+            if (val !== null && typeof val === 'object') {
+              stack.push(val);
+            }
+          }
+        } else {
+          const context = preVisitor(curObject);
+          didShortCut = context.shortcut ?? defaultShortcut;
+          const continues = context.continue ?? defaultContinues;
+          const ignoreKeys = context.ignoreKeys ?? defaultIgnoreKeys;
+          const visitChildren = context.visitChildren ?? defaultVisitChildren;
+          handleVisitorOnLen.push(stack.length);
+          visitorStack.push(curObject);
+          if (continues && !didShortCut) {
+            if (visitChildren) {
+              visitChildrenOf ??= this.createVisitChildrenOf((val: object): void => {
+                stack.push(val);
+              });
+              visitChildrenOf(curObject, { visitChildren, ignoreKeys, shallowKeys: undefined, copiesSteps: false });
+            } else {
+              const keys = ownKeys(curObject);
+              for (const key of keys) {
+                if (ignoreKeys && ignoreKeys.has(key)) {
+                  continue;
+                }
+                const val = (<Record<string, unknown>> curObject)[key];
+                if (val && typeof val === 'object') {
+                  stack.push(val);
+                }
+              }
+            }
+          }
+        }
+      }
+      let top = handleVisitorOnLen.length - 1;
+      while (top >= 0 && stack.length === handleVisitorOnLen[top]) {
+        handleVisitorOnLen.pop();
+        const toVisit = visitorStack.pop();
+        top--;
+        if (toVisit !== undefined) {
+          visitor(toVisit);
+        }
+      }
+    }
+    if (stack.length >= maxStackSize || handleVisitorOnLen.length >= maxStackSize) {
+      throw new Error('Transform object stack overflowed');
+    }
+  }
+
   protected runVisitObject(
     startObject: object,
     visitor: (orig: object) => Awaitable<void>,
     preVisitor: (orig: object) => Awaitable<VisitContext>,
     allowAsync: boolean,
   ): unknown {
+    if (!allowAsync) {
+      this.runVisitObjectWithoutPromises(
+        startObject,
+        <(orig: object) => void> visitor,
+        <(orig: object) => VisitContext> preVisitor,
+      );
+      return undefined;
+    }
     const defaults = this.defaultContext;
     const defaultContinues = defaults.continue ?? true;
     const defaultIgnoreKeys = defaults.ignoreKeys;
@@ -783,9 +873,11 @@ export class TransformerObject {
 
     // Returns a promise only when a visitor suspended - it keeps unwinding itself once that resolves.
     function handleVisitor(): PromiseLike<void> | undefined {
-      while (stack.length === handleVisitorOnLen.at(-1)) {
+      let top = handleVisitorOnLen.length - 1;
+      while (top >= 0 && stack.length === handleVisitorOnLen[top]) {
         handleVisitorOnLen.pop();
         const toVisit = visitorStack.pop();
+        top--;
         if (toVisit === undefined) {
           continue;
         }
@@ -822,10 +914,8 @@ export class TransformerObject {
           visitChildrenOf(curObject, { visitChildren, ignoreKeys, shallowKeys: undefined, copiesSteps: false });
           return;
         }
-        for (const key in curObject) {
-          if (!Object.hasOwn(curObject, key)) {
-            continue;
-          }
+        const keys = ownKeys(curObject);
+        for (const key of keys) {
           if (ignoreKeys && ignoreKeys.has(key)) {
             continue;
           }

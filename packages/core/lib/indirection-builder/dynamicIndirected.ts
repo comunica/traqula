@@ -8,7 +8,22 @@ export class DynamicIndirect<Context, Names extends string, RuleDefs extends Ind
   protected readonly implementations: Record<string, (context: Context, ...args: any[]) => unknown> =
     Object.create(null);
 
+  /**
+   * Calls a rule with the context of the current call.
+   */
+  protected readonly subrule: IndirDefArg['SUBRULE'];
+
   public constructor(rules: RuleDefs) {
+    // This object gets a property per rule. With that many properties, it holds them in a dictionary,
+    //  which is slow to read from. Calling a subrule happens all the time, so it only reads the context from this.
+    const implementations = this.implementations;
+    this.subrule = (rule, ...args) => {
+      const implementation = implementations[rule.name];
+      if (!implementation) {
+        throw new Error(`Rule ${rule.name} not found`);
+      }
+      return <any> implementation(<Context> this.__context, ...args);
+    };
     const helpers: IndirDefArg = { SUBRULE: this.subrule };
     for (const rule of Object.values(<Record<string, IndirDef<Context>>>rules)) {
       this.implementations[rule.name] = rule.fun(helpers);
@@ -22,16 +37,4 @@ export class DynamicIndirect<Context, Names extends string, RuleDefs extends Ind
   public setContext(context: Context): void {
     this.__context = context;
   }
-
-  protected getSafeContext(): Context {
-    return <Context> this.__context;
-  }
-
-  protected readonly subrule: IndirDefArg['SUBRULE'] = (rule, ...args) => {
-    const implementation = this.implementations[rule.name];
-    if (!implementation) {
-      throw new Error(`Rule ${rule.name} not found`);
-    }
-    return <any> implementation(this.getSafeContext(), ...args);
-  };
 }

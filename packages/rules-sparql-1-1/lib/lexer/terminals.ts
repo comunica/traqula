@@ -1,3 +1,4 @@
+/* eslint-disable require-unicode-regexp */
 import { Lexer } from '@traqula/chevrotain';
 import { LexerBuilder, createToken } from '@traqula/core';
 import {
@@ -111,8 +112,7 @@ export const stringLiteralLong2 = createToken({ name: 'StringLiteralLong2', patt
  * https://www.w3.org/TR/sparql11-query/#rWS
  * Matches a run of white space at once, saving the lexer an iteration per character.
  */
-// eslint-disable-next-line require-unicode-regexp
-export const ws = createToken({ name: 'Ws', pattern: new RegExp(`${wsPattern.source}+`), group: Lexer.SKIPPED });
+export const ws = createToken({ name: 'Ws', pattern: new RegExp(`(?:${wsPattern.source})+`), group: Lexer.SKIPPED });
 export const comment = createToken({ name: 'Comment', pattern: commentPattern, group: Lexer.SKIPPED });
 /**
  * [[161]](https://www.w3.org/TR/sparql11-query/#rNIL)

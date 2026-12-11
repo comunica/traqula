@@ -1,6 +1,7 @@
 import { describe, it } from 'vitest';
 import { sparql11LexerBuilder } from '../lib/lexer/index.js';
 import { pnLocalPattern } from '../lib/lexer/lexerPatterns.js';
+import { withoutCapturingGroups } from '../lib/lexer/withoutCapturingGroups.js';
 
 describe('lexer', () => {
   const lexer = sparql11LexerBuilder.build();
@@ -23,5 +24,20 @@ describe('lexer', () => {
     const invalid = lexer.tokenize('aair:appel\\\\test');
     expect(invalid.errors.length).greaterThanOrEqual(1);
     expect(new RegExp(`^(${pnLocalPattern.source})$`, 'u').test('appel\\\\test')).toBe(false);
+  });
+
+  it('tracks positions over white space runs, counting a \\r\\n as two line breaks', ({ expect }) => {
+    const { tokens } = sparql11LexerBuilder.build({ positionTracking: 'full' }).tokenize('SELECT \t\n  ?x\r\n?y\r?z');
+    expect(tokens.map(token => [ token.image, token.startLine, token.startColumn ])).toEqual([
+      [ 'SELECT', 1, 1 ],
+      [ '?x', 2, 3 ],
+      [ '?y', 4, 1 ],
+      [ '?z', 5, 1 ],
+    ]);
+  });
+
+  it('turns capturing groups into non-capturing groups', ({ expect }) => {
+    expect(withoutCapturingGroups(/(a|\(b\))(?:[()\]]+(c))*(?=d)/iu))
+      .toEqual(/(?:a|\(b\))(?:[()\]]+(?:c))*(?=d)/iu);
   });
 });

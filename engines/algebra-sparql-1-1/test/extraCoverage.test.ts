@@ -260,6 +260,28 @@ GROUP BY ?s`);
     });
   });
 
+  describe('variables of a translated query', () => {
+    it('collects the variables of the query once they are first used', ({ expect }) => {
+      const transformer = toAlgebra11Builder.build();
+      const c = createAlgebraContext({});
+      transformer.translateQuery(c, parser.parse('SELECT * WHERE { ?s ?p ?o . ?o ?q ?var0 }'), false, false);
+      expect([ ...c.variables ]).toEqual([ 'o', 'p', 's', 'var0', 'q' ]);
+      expect(c.variables.size).toBe(5);
+      expect(transformer.generateFreshVar(c).value).toBe('var1');
+    });
+
+    it('collects them in the set of the query, also when used after a subquery replaced it', ({ expect }) => {
+      const transformer = toAlgebra11Builder.build();
+      const c = createAlgebraContext({});
+      transformer.translateQuery(c, parser.parse('SELECT * WHERE { ?s ?p ?o }'), false, false);
+      const outer = c.variables;
+      transformer.translateQuery(c, parser.parse('SELECT * WHERE { ?x ?y ?z }'), false, false);
+      expect(outer.has('s')).toBe(true);
+      expect([ ...outer ]).toEqual([ 'o', 'p', 's' ]);
+      expect([ ...c.variables ]).toEqual([ 'z', 'y', 'x' ]);
+    });
+  });
+
   describe('generateFreshVar with collision', () => {
     it('skips colliding variable names in generateFreshVar', ({ expect }) => {
       const transformer = toAlgebra11Builder.build();

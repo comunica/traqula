@@ -1,3 +1,4 @@
+/* eslint-disable require-unicode-regexp */
 import { Lexer } from '@traqula/chevrotain';
 import { LexerBuilder, createToken } from '@traqula/core';
 import {
@@ -109,8 +110,9 @@ export const stringLiteralLong1 = createToken({ name: 'StringLiteralLong1', patt
 export const stringLiteralLong2 = createToken({ name: 'StringLiteralLong2', pattern: stringLiteralLong2Pattern });
 /**
  * https://www.w3.org/TR/sparql11-query/#rWS
+ * Matches a run of white space at once, saving the lexer an iteration per character.
  */
-export const ws = createToken({ name: 'Ws', pattern: wsPattern, group: Lexer.SKIPPED });
+export const ws = createToken({ name: 'Ws', pattern: new RegExp(`(?:${wsPattern.source})+`), group: Lexer.SKIPPED });
 export const comment = createToken({ name: 'Comment', pattern: commentPattern, group: Lexer.SKIPPED });
 /**
  * Skips a [byte order mark](https://www.unicode.org/faq/utf_bom.html#BOM) at the start of the input.

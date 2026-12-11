@@ -244,6 +244,13 @@ export class IndirBuilder<Context, Names extends string, RuleDefs extends Indire
    * @returns An object with a method for each registered indirection name.
    */
   public build(): IndirectObjFromIndirDefs<Context, Names, RuleDefs> {
-    return <IndirectObjFromIndirDefs<Context, Names, RuleDefs>> new DynamicIndirect(this.rules);
+    const indirect = new DynamicIndirect<Context, Names, RuleDefs>(this.rules);
+    // V8 keeps an object with a property per rule in a slow dictionary.
+    // Every SUBRULE reads the indirect object, so the entry points get an object of their own.
+    const entryPoints: Record<string, (context: Context, ...args: unknown[]) => unknown> = {};
+    for (const rule of Object.values(<Record<string, IndirDef<Context>>> this.rules)) {
+      entryPoints[rule.name] = (context, ...args) => indirect.callRule(rule, context, args);
+    }
+    return <IndirectObjFromIndirDefs<Context, Names, RuleDefs>> <unknown> entryPoints;
   }
 }

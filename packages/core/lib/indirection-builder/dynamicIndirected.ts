@@ -12,11 +12,15 @@ export class DynamicIndirect<Context, Names extends string, RuleDefs extends Ind
     const helpers: IndirDefArg = { SUBRULE: this.subrule };
     for (const rule of Object.values(<Record<string, IndirDef<Context>>>rules)) {
       this.implementations[rule.name] = rule.fun(helpers);
-      this[<keyof (typeof this)>rule.name] = <any> ((context: Context, ...args: any): any => {
-        this.setContext(context);
-        return this.subrule(rule, ...args);
-      });
     }
+  }
+
+  /**
+   * Call a rule with the given context and arguments.
+   */
+  public callRule(rule: IndirDef<Context>, context: Context, args: unknown[]): unknown {
+    this.setContext(context);
+    return this.subrule(rule, ...args);
   }
 
   public setContext(context: Context): void {

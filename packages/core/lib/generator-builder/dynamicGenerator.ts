@@ -69,24 +69,31 @@ export class DynamicGenerator<Context, Names extends string, RuleDefs extends Ge
     // eslint-disable-next-line ts/no-unnecessary-type-assertion
     for (const rule of <GeneratorRule[]> Object.values(rules)) {
       this.implementations[rule.name] = rule.gImpl(helpers);
-      // Define function implementation
-      this[<keyof (typeof this)> rule.name] =
-        <any> ((input: any, context: Context & { origSource: string; offset?: number }, args: any) => {
-          this.stringBuilder.length = 0;
-          this.toEnsure.length = 0;
-          this.origSource = context.origSource;
-          this.generatedUntil = context?.offset ?? 0;
-          this.handledInlineSource = undefined;
-          this.setContext(context);
-
-          this.subrule(rule, input, args);
-
-          this.catchup(this.origSource.length);
-          this.handeEnsured('');
-
-          return this.stringBuilder.join('');
-        });
     }
+  }
+
+  /**
+   * Generate the output of a rule for the given input.
+   */
+  public generate(
+    rule: GeneratorRule,
+    input: any,
+    context: Context & { origSource: string; offset?: number },
+    args: any,
+  ): string {
+    this.stringBuilder.length = 0;
+    this.toEnsure.length = 0;
+    this.origSource = context.origSource;
+    this.generatedUntil = context?.offset ?? 0;
+    this.handledInlineSource = undefined;
+    this.setContext(context);
+
+    this.subrule(rule, input, args);
+
+    this.catchup(this.origSource.length);
+    this.handeEnsured('');
+
+    return this.stringBuilder.join('');
   }
 
   public setContext(context: Context): void {

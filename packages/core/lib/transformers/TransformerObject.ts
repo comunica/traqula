@@ -26,7 +26,7 @@ export function mapAwaitable<Value, Result>(
  * @param value the value to get the keys of.
  * @return the keys of the value.
  */
-function ownKeys(value: unknown): string[] {
+function ownEnumerableKeys(value: unknown): string[] {
   return value === null || value === undefined ? [] : Object.keys(value);
 }
 
@@ -97,6 +97,31 @@ interface VisitChildrenOptions {
  * Calls the {@link VisitChildren} of a node.
  */
 type VisitChildrenOf = (node: object, options: VisitChildrenOptions) => void;
+
+/**
+ * The state of a {@link TransformerObject.visitObject} traversal, kept while a callback suspends it.
+ * Unlike {@link TransformerObject.transformObject} there is no copying, so a parent/key is not tracked - we only visit.
+ */
+interface VisitTraversal {
+  /**
+   * Work stack: objects still to preVisit, seeded with the root.
+   * It is the DFS frontier (all unvisited siblings on all levels), not the depth — this is what maxStackSize bounds.
+   */
+  stack: object[];
+  /**
+   * Per preVisited ancestor, the stack length snapshotted after popping it, before pushing its children.
+   * The frontier returning to this value means its subtree is done, so it can be visited.
+   * Its length is at most the nesting depth, maxStackSize bounds it too, so a cycle overflows instead of growing
+   * without bound.
+   */
+  handleVisitorOnLen: number[];
+  /** Per preVisited ancestor, the object to hand to the visitor, undefined for an array since those are not visited. */
+  visitorStack: (object | undefined)[];
+  /** Whether a preVisitor asked to stop: the traversal then only visits the ancestors it preVisited. */
+  didShortCut: boolean;
+  /** Calls the visitChildren of a node, created on first use, so traversals without visitChildren do not pay for it. */
+  visitChildrenOf: VisitChildrenOf | undefined;
+}
 
 /**
  * The context with every key of a {@link TransformContext} defined, in a fixed order.
@@ -380,9 +405,7 @@ export class TransformerObject {
 
     // Returns a promise only when a postMapper suspended - it keeps unwinding itself once that resolves.
     function handleMapper(): PromiseLike<void> | undefined {
-      let top = handleMapperOnLen.length - 1;
-      while (top >= 0 && stack.length === handleMapperOnLen[top]) {
-        top--;
+      while (stack.length === handleMapperOnLen.at(-1)) {
         handleMapperOnLen.pop();
         const copyToMap = mapperCopyStack.pop()!;
         const origToMap = mapperOrigStack.pop()!;
@@ -433,8 +456,7 @@ export class TransformerObject {
           visitChildrenOf(copy, { visitChildren, ignoreKeys, shallowKeys, copiesSteps: copyFlag });
           return;
         }
-        const keys = ownKeys(copy);
-        for (const key of keys) {
+        for (const key of ownEnumerableKeys(copy)) {
           const val = (<Record<string, unknown>> copy)[key];
 
           // If shallow copy required, do
@@ -674,8 +696,7 @@ export class TransformerObject {
       }
       // In any other case, push the children, ignoring ignoreKeys and shallowKeys.
       // Creating shallow copies of shallowKeys, even when they are ignored.
-      const keys = ownKeys(newAsRecord);
-      for (const key of keys) {
+      for (const key of ownEnumerableKeys(newAsRecord)) {
         const val = newAsRecord[key];
         if (val !== null && typeof val === 'object') {
           if (shallowKeys?.has(key)) {
@@ -760,218 +781,124 @@ export class TransformerObject {
     await this.runVisitObject(startObject, visitor, preVisitor, true);
   }
 
-  private runVisitObjectWithoutPromises(
-    startObject: object,
-    visitor: (orig: object) => void,
-    preVisitor: (orig: object) => VisitContext,
-  ): void {
-    const defaults = this.defaultContext;
-    const defaultContinues = defaults.continue ?? true;
-    const defaultIgnoreKeys = defaults.ignoreKeys;
-    const defaultVisitChildren = defaults.visitChildren;
-    const defaultShortcut = defaults.shortcut ?? false;
-    const maxStackSize = this.maxStackSize;
-
-    let didShortCut = false;
-    const stack = [ startObject ];
-    const handleVisitorOnLen: number[] = [];
-    const visitorStack: (object | undefined)[] = [];
-    let visitChildrenOf: VisitChildrenOf | undefined;
-
-    while (stack.length > 0 && stack.length < maxStackSize && handleVisitorOnLen.length < maxStackSize) {
-      const curObject = stack.pop()!;
-      if (!didShortCut) {
-        if (Array.isArray(curObject)) {
-          handleVisitorOnLen.push(stack.length);
-          visitorStack.push(undefined);
-          for (let i = curObject.length - 1; i >= 0; i--) {
-            const val = <unknown> curObject[i];
-            if (val !== null && typeof val === 'object') {
-              stack.push(val);
-            }
-          }
-        } else {
-          const context = preVisitor(curObject);
-          didShortCut = context.shortcut ?? defaultShortcut;
-          const continues = context.continue ?? defaultContinues;
-          const ignoreKeys = context.ignoreKeys ?? defaultIgnoreKeys;
-          const visitChildren = context.visitChildren ?? defaultVisitChildren;
-          handleVisitorOnLen.push(stack.length);
-          visitorStack.push(curObject);
-          if (continues && !didShortCut) {
-            if (visitChildren) {
-              visitChildrenOf ??= this.createVisitChildrenOf((val: object): void => {
-                stack.push(val);
-              });
-              visitChildrenOf(curObject, { visitChildren, ignoreKeys, shallowKeys: undefined, copiesSteps: false });
-            } else {
-              const keys = ownKeys(curObject);
-              for (const key of keys) {
-                if (ignoreKeys && ignoreKeys.has(key)) {
-                  continue;
-                }
-                const val = (<Record<string, unknown>> curObject)[key];
-                if (val && typeof val === 'object') {
-                  stack.push(val);
-                }
-              }
-            }
-          }
-        }
-      }
-      let top = handleVisitorOnLen.length - 1;
-      while (top >= 0 && stack.length === handleVisitorOnLen[top]) {
-        handleVisitorOnLen.pop();
-        const toVisit = visitorStack.pop();
-        top--;
-        if (toVisit !== undefined) {
-          visitor(toVisit);
-        }
-      }
-    }
-    if (stack.length >= maxStackSize || handleVisitorOnLen.length >= maxStackSize) {
-      throw new Error('Transform object stack overflowed');
-    }
-  }
-
   protected runVisitObject(
     startObject: object,
     visitor: (orig: object) => Awaitable<void>,
     preVisitor: (orig: object) => Awaitable<VisitContext>,
     allowAsync: boolean,
   ): unknown {
-    if (!allowAsync) {
-      this.runVisitObjectWithoutPromises(
-        startObject,
-        <(orig: object) => void> visitor,
-        <(orig: object) => VisitContext> preVisitor,
-      );
-      return undefined;
-    }
-    const defaults = this.defaultContext;
-    const defaultContinues = defaults.continue ?? true;
-    const defaultIgnoreKeys = defaults.ignoreKeys;
-    const defaultVisitChildren = defaults.visitChildren;
-    const defaultShortcut = defaults.shortcut ?? false;
+    return this.continueVisitTraversal({
+      stack: [ startObject ],
+      handleVisitorOnLen: [],
+      visitorStack: [],
+      didShortCut: false,
+      visitChildrenOf: undefined,
+    }, visitor, preVisitor, allowAsync);
+  }
 
-    let didShortCut = false;
-
-    // Work stack: nodes still to preVisit. Single array, length S.
-    // Unlike {@link transformObject} there is no copying, so a parent/key is not tracked - we only visit.
-    // Seeded with the root. S is the DFS frontier (all unvisited siblings on all levels),
-    // not the depth — this is what maxStackSize bounds.
-    const stack = [ startObject ];
-
-    // Visit stack: preVisited, awaiting the actual visitor. Parallel arrays, length M.
-    //   handleVisitorOnLen[i] - stack.length snapshotted after popping node i, before pushing its children.
-    //     The frontier returning to this value means i's subtree is done, so i can be visited.
-    //   visitorStack[i]       - the node to hand to the visitor, undefined for an array since those are not visited
-    // M is the current ancestor chain, so M <= nesting depth and is usually far below S.
-    // maxStackSize bounds M too, capping depth so a cycle overflows instead of growing without bound.
-    const handleVisitorOnLen: number[] = [];
-    const visitorStack: (object | undefined)[] = [];
-
-    // Returns a promise only when a visitor suspended - it keeps unwinding itself once that resolves.
-    function handleVisitor(): PromiseLike<void> | undefined {
-      let top = handleVisitorOnLen.length - 1;
-      while (top >= 0 && stack.length === handleVisitorOnLen[top]) {
+  /**
+   * Visits the objects on the stack of a traversal until it is done, or until a callback returns a promise.
+   * The traversal state lives in one object, so a synchronous visit creates no closures to resume it.
+   * @param traversal the traversal to continue.
+   * @param visitor the visitor of the traversal.
+   * @param preVisitor the preVisitor of the traversal.
+   * @param allowAsync whether a promise returned by a callback suspends the traversal until it resolves.
+   * @return a promise resolving once the suspended traversal is done, or undefined when the traversal is done.
+   */
+  private continueVisitTraversal(
+    traversal: VisitTraversal,
+    visitor: (orig: object) => Awaitable<void>,
+    preVisitor: (orig: object) => Awaitable<VisitContext>,
+    allowAsync: boolean,
+  ): PromiseLike<void> | undefined {
+    const { stack, handleVisitorOnLen, visitorStack } = traversal;
+    const maxStackSize = this.maxStackSize;
+    for (;;) {
+      // Visit the preVisited objects whose subtree is done, deepest first.
+      // This comes first, so a traversal resumed after a visitor suspended it continues here.
+      while (stack.length === handleVisitorOnLen.at(-1)) {
         handleVisitorOnLen.pop();
         const toVisit = visitorStack.pop();
-        top--;
         if (toVisit === undefined) {
           continue;
         }
         const visited = visitor(toVisit);
         if (allowAsync && isPromise(visited)) {
-          return visited.then((): PromiseLike<void> | undefined => handleVisitor());
+          return visited.then(() => this.continueVisitTraversal(traversal, visitor, preVisitor, allowAsync));
         }
       }
-      return undefined;
-    }
-
-    const pushChild = (val: object): void => {
-      stack.push(val);
-    };
-    // A visit copies nothing, also not the shallowKeys
-    // Created on first use, so traversals without visitChildren do not pay for it
-    let visitChildrenOf: VisitChildrenOf | undefined;
-
-    // Everything after the preVisitor call - split out so it can also run from inside a resolved promise.
-    const expand = (curObject: object, context: VisitContext): void => {
-      didShortCut = context.shortcut ?? defaultShortcut;
-      const continues = context.continue ?? defaultContinues;
-      const ignoreKeys = context.ignoreKeys ?? defaultIgnoreKeys;
-      const visitChildren = context.visitChildren ?? defaultVisitChildren;
-
-      // Register that you want to be visited
-      handleVisitorOnLen.push(stack.length);
-      visitorStack.push(curObject);
-
-      // Extend stack if needed. When shortcutted, should still unwind the stack, but no longer add to it.
-      if (continues && !didShortCut) {
-        if (visitChildren) {
-          visitChildrenOf ??= this.createVisitChildrenOf(pushChild);
-          visitChildrenOf(curObject, { visitChildren, ignoreKeys, shallowKeys: undefined, copiesSteps: false });
-          return;
-        }
-        const keys = ownKeys(curObject);
-        for (const key of keys) {
-          if (ignoreKeys && ignoreKeys.has(key)) {
-            continue;
-          }
-          const val = (<Record<string, unknown>> curObject)[key];
-          if (val && typeof val === 'object') {
+      if (stack.length === 0 || stack.length >= maxStackSize || handleVisitorOnLen.length >= maxStackSize) {
+        break;
+      }
+      const curObject = stack.pop()!;
+      if (traversal.didShortCut) {
+        continue;
+      }
+      if (Array.isArray(curObject)) {
+        // Arrays join the ancestor chain, so a cycle of arrays overflows it too.
+        handleVisitorOnLen.push(stack.length);
+        visitorStack.push(undefined);
+        for (let i = curObject.length - 1; i >= 0; i--) {
+          const val = <unknown> curObject[i];
+          if (val !== null && typeof val === 'object') {
             stack.push(val);
           }
         }
+        continue;
       }
-    };
-
-    // The loop is wrapped so it can return at a suspension point and be called again to resume.
-    const wrappedExecutionLoop = (): unknown => {
-      while (stack.length > 0 && stack.length < this.maxStackSize && handleVisitorOnLen.length < this.maxStackSize) {
-        const curObject = stack.pop()!;
-
-        if (!didShortCut) {
-          if (Array.isArray(curObject)) {
-            // Arrays join the ancestor chain, so a cycle of arrays overflows it too.
-            handleVisitorOnLen.push(stack.length);
-            visitorStack.push(undefined);
-            for (let i = curObject.length - 1; i >= 0; i--) {
-              const val = <unknown> curObject[i];
-              if (val !== null && typeof val === 'object') {
-                stack.push(val);
-              }
-            }
-            const pending = handleVisitor();
-            if (pending) {
-              return pending.then(wrappedExecutionLoop);
-            }
-            continue;
-          }
-
-          // Perform pre visit before expanding the stack
-          const context = preVisitor(curObject);
-          if (allowAsync && isPromise(context)) {
-            return context.then((ctx): unknown => {
-              expand(curObject, ctx);
-              const pending = handleVisitor();
-              return pending ? pending.then(wrappedExecutionLoop) : wrappedExecutionLoop();
-            });
-          }
-          expand(curObject, <VisitContext>context);
-        }
-        const pending = handleVisitor();
-        if (pending) {
-          return pending.then(wrappedExecutionLoop);
-        }
+      // Perform pre visit before expanding the stack
+      const context = preVisitor(curObject);
+      if (allowAsync && isPromise(context)) {
+        return context.then((resolvedContext): PromiseLike<void> | undefined => {
+          this.expandPreVisitedObject(traversal, curObject, resolvedContext);
+          return this.continueVisitTraversal(traversal, visitor, preVisitor, allowAsync);
+        });
       }
-      if (stack.length >= this.maxStackSize || handleVisitorOnLen.length >= this.maxStackSize) {
-        throw new Error('Transform object stack overflowed');
-      }
-      return undefined;
-    };
+      this.expandPreVisitedObject(traversal, curObject, <VisitContext>context);
+    }
+    if (stack.length >= maxStackSize || handleVisitorOnLen.length >= maxStackSize) {
+      throw new Error('Transform object stack overflowed');
+    }
+    return undefined;
+  }
 
-    return wrappedExecutionLoop();
+  /**
+   * Registers a preVisited object to be visited once its subtree is done, and pushes the children its context visits.
+   * @param traversal the traversal the object is part of.
+   * @param curObject the preVisited object.
+   * @param context the context its preVisitor returned.
+   */
+  private expandPreVisitedObject(traversal: VisitTraversal, curObject: object, context: VisitContext): void {
+    const defaults = this.defaultContext;
+    const stack = traversal.stack;
+    traversal.didShortCut = context.shortcut ?? defaults.shortcut ?? false;
+
+    // Register that you want to be visited
+    traversal.handleVisitorOnLen.push(stack.length);
+    traversal.visitorStack.push(curObject);
+
+    // Extend stack if needed. When shortcutted, should still unwind the stack, but no longer add to it.
+    if (!(context.continue ?? defaults.continue ?? true) || traversal.didShortCut) {
+      return;
+    }
+    const ignoreKeys = context.ignoreKeys ?? defaults.ignoreKeys;
+    const visitChildren = context.visitChildren ?? defaults.visitChildren;
+    if (visitChildren) {
+      // A visit copies nothing, also not the shallowKeys
+      traversal.visitChildrenOf ??= this.createVisitChildrenOf((child: object): void => {
+        stack.push(child);
+      });
+      traversal.visitChildrenOf(curObject, { visitChildren, ignoreKeys, shallowKeys: undefined, copiesSteps: false });
+      return;
+    }
+    for (const key of ownEnumerableKeys(curObject)) {
+      if (ignoreKeys && ignoreKeys.has(key)) {
+        continue;
+      }
+      const val = (<Record<string, unknown>> curObject)[key];
+      if (val && typeof val === 'object') {
+        stack.push(val);
+      }
+    }
   }
 }

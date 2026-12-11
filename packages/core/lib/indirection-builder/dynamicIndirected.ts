@@ -14,8 +14,8 @@ export class DynamicIndirect<Context, Names extends string, RuleDefs extends Ind
   protected readonly subrule: IndirDefArg['SUBRULE'];
 
   public constructor(rules: RuleDefs) {
-    // This object gets a property per rule. With that many properties, it holds them in a dictionary,
-    //  which is slow to read from. Calling a subrule happens all the time, so it only reads the context from this.
+    // This object gets a property per rule, so V8 holds its properties in a slow dictionary.
+    //  A subrule call, which happens all the time, thus reads the implementations from this closure.
     const implementations = this.implementations;
     this.subrule = (rule, ...args) => {
       const implementation = implementations[rule.name];
@@ -26,7 +26,7 @@ export class DynamicIndirect<Context, Names extends string, RuleDefs extends Ind
     };
     const helpers: IndirDefArg = { SUBRULE: this.subrule };
     for (const rule of Object.values(<Record<string, IndirDef<Context>>>rules)) {
-      this.implementations[rule.name] = rule.fun(helpers);
+      implementations[rule.name] = rule.fun(helpers);
       this[<keyof (typeof this)>rule.name] = <any> ((context: Context, ...args: any): any => {
         this.setContext(context);
         return this.subrule(rule, ...args);

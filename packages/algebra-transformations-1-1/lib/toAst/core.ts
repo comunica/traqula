@@ -171,13 +171,10 @@ Set<string>,
   name: 'collectAggregatesReadByExists',
   fun: ({ SUBRULE }) => ({ algebraTransformer = defaultAlgebraTransformer }, expressions, aggregates) => {
     const existsVariables = new Set<string>();
-    // Most operations have no expressions to search, so they skip setting up a traversal
-    if (!Array.isArray(expressions) || expressions.length > 0) {
-      algebraTransformer.visitNodeSpecific(expressions, {}, { [types.EXPRESSION]: { [eTypes.EXISTENCE]: {
-        preVisitor: () => ({ continue: false }),
-        visitor: existence => SUBRULE(collectAlgVariables, existence, existsVariables),
-      }}});
-    }
+    algebraTransformer.visitNodeSpecific(expressions, {}, { [types.EXPRESSION]: { [eTypes.EXISTENCE]: {
+      preVisitor: () => ({ continue: false }),
+      visitor: existence => SUBRULE(collectAlgVariables, existence, existsVariables),
+    }}});
     return new Set([ ...algAggregateVariables(aggregates) ].filter(variable => existsVariables.has(variable)));
   },
 };

@@ -48,8 +48,9 @@ export class AstCoreFactory implements AstCoreFactoryArgs {
    * @param obj
    */
   public isLocalized(obj: unknown): obj is Localized {
-    return typeof obj === 'object' && obj !== null && 'loc' in obj &&
-      typeof obj.loc === 'object' && obj.loc !== null && 'sourceLocationType' in obj.loc;
+    // Reading a missing loc gives undefined, so no separate 'loc' in obj check is needed.
+    const loc: unknown = typeof obj === 'object' && obj !== null && (<{ loc?: unknown }> obj).loc;
+    return typeof loc === 'object' && loc !== null && 'sourceLocationType' in loc;
   }
 
   /**
@@ -285,9 +286,16 @@ export class AstCoreFactory implements AstCoreFactoryArgs {
    * Check whether the provided {@link SourceLocation} expects the generator to autoGenerate.
    */
   public isPrintingLoc(loc: SourceLocation): boolean {
-    return this.isSourceLocationNodeReplace(loc) ||
-      this.isSourceLocationNodeAutoGenerate(loc) ||
-      (this.isSourceLocationInlinedSource(loc) && this.isPrintingLoc(loc.loc));
+    // Check the type once instead of through each isSourceLocation* guard.
+    switch (this.isSourceLocation(loc) && loc.sourceLocationType) {
+      case 'nodeReplace':
+      case 'autoGenerate':
+        return true;
+      case 'inlinedSource':
+        return this.isPrintingLoc((<SourceLocationInlinedSource> loc).loc);
+      default:
+        return false;
+    }
   }
 
   /**

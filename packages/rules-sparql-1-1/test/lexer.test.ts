@@ -25,13 +25,15 @@ describe('lexer', () => {
     expect(new RegExp(`^(${pnLocalPattern.source})$`, 'u').test('appel\\\\test')).toBe(false);
   });
 
-  it('tracks positions over white space runs, counting a \\r\\n as two line breaks', ({ expect }) => {
-    const { tokens } = sparql11LexerBuilder.build({ positionTracking: 'full' }).tokenize('SELECT \t\n  ?x\r\n?y\r?z');
+  it('tracks positions over white space runs, counting a \\r\\n as one line break', ({ expect }) => {
+    const fullLexer = sparql11LexerBuilder.build({ positionTracking: 'full' });
+    const { tokens } = fullLexer.tokenize('SELECT \t\n  ?x\r\n?y\r?z\n\r?w');
     expect(tokens.map(token => [ token.image, token.startLine, token.startColumn ])).toEqual([
       [ 'SELECT', 1, 1 ],
       [ '?x', 2, 3 ],
-      [ '?y', 4, 1 ],
-      [ '?z', 5, 1 ],
+      [ '?y', 3, 1 ],
+      [ '?z', 4, 1 ],
+      [ '?w', 6, 1 ],
     ]);
   });
 

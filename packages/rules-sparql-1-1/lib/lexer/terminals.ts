@@ -24,6 +24,7 @@ import {
   stringLiteralLong2Pattern,
   var1Pattern,
   var2Pattern,
+  wsPattern,
 } from './lexerPatterns.js';
 
 /**
@@ -107,16 +108,11 @@ export const stringLiteralLong1 = createToken({ name: 'StringLiteralLong1', patt
  */
 export const stringLiteralLong2 = createToken({ name: 'StringLiteralLong2', pattern: stringLiteralLong2Pattern });
 /**
+ * https://www.w3.org/TR/sparql11-query/#rWS
  * Matches a run of white space at once, saving the lexer an iteration per character.
- * A carriage return is matched on its own: the lexer counts a `\r\n` within one match as one line break,
- * while `wsPattern` counts it as two.
  */
 // eslint-disable-next-line require-unicode-regexp
-const wsRunPattern = /[\t\n ]+|\r/;
-/**
- * https://www.w3.org/TR/sparql11-query/#rWS
- */
-export const ws = createToken({ name: 'Ws', pattern: wsRunPattern, group: Lexer.SKIPPED });
+export const ws = createToken({ name: 'Ws', pattern: new RegExp(`${wsPattern.source}+`), group: Lexer.SKIPPED });
 export const comment = createToken({ name: 'Comment', pattern: commentPattern, group: Lexer.SKIPPED });
 /**
  * [[161]](https://www.w3.org/TR/sparql11-query/#rNIL)

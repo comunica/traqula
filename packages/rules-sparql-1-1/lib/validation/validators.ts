@@ -636,7 +636,7 @@ function throwOnBlankNodeLabelReuse(patterns: Pattern[], astTransformer: AstTran
 }
 
 /**
- * The blank node labels of a pattern list without any.
+ * The blank node labels of a pattern list without any. Never extended, since the other label sets are then empty too.
  */
 const noBlankNodeLabels = new Set<string>();
 
@@ -683,15 +683,11 @@ export function checkBlankNodeBGPScope(
 
   // The other sets are added to the largest one, so a label is added at most log2(labels) times
   // to the labels of the pattern lists around it.
-  let mergedLabels: Set<string> | undefined;
+  let mergedLabels = noBlankNodeLabels;
   for (const labels of labelSets) {
-    if (labels.size > (mergedLabels?.size ?? 0)) {
+    if (labels.size > mergedLabels.size) {
       mergedLabels = labels;
     }
-  }
-  if (mergedLabels === undefined) {
-    checkedPatternLabels.set(patterns, noBlankNodeLabels);
-    return;
   }
   let labelReused = false;
   for (const labels of labelSets) {

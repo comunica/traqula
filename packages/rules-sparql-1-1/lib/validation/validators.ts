@@ -571,7 +571,7 @@ function visitBlankNodeScopes(
         visitor: () => {
           scopeStack.pop();
           // Within a list of patterns, seeing this pattern breaks the scope of the list of patterns.
-          // BIND and FILTER do not break the scope since when transforming to algebra, they are collected separately:
+          // FILTER does not break the scope since when transforming to algebra, filters are collected separately:
           // https://www.w3.org/TR/sparql12-query/#sparqlCollectFilters
           scopeStack[scopeStack.length - 1] = {};
         },
@@ -636,11 +636,6 @@ function throwOnBlankNodeLabelReuse(patterns: Pattern[], astTransformer: AstTran
 }
 
 /**
- * The blank node labels of a pattern list without any. Never extended, since the other label sets are then empty too.
- */
-const noBlankNodeLabels = new Set<string>();
-
-/**
  * https://www.w3.org/TR/sparql11-query/#bgpBNodeLabels
  * > A label can be used in only a single basic graph pattern in any query.
  * @param patterns - The patterns of a group graph pattern.
@@ -683,7 +678,7 @@ export function checkBlankNodeBGPScope(
 
   // The other sets are added to the largest one, so a label is added at most log2(labels) times
   // to the labels of the pattern lists around it.
-  let mergedLabels = noBlankNodeLabels;
+  let mergedLabels = labelSets[0] ?? new Set<string>();
   for (const labels of labelSets) {
     if (labels.size > mergedLabels.size) {
       mergedLabels = labels;

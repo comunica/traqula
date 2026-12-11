@@ -384,9 +384,9 @@ describe('checkBlankNodeBGPScope', () => {
   describe('with the labels of checked pattern lists', () => {
     it('moves the labels of a checked nested pattern list to those of the patterns', ({ expect }) => {
       const checkedPatternLabels = new WeakMap<Pattern[], Set<string>>();
-      const innerPatterns = [ F.patternBgp([ bnodeTriple('a') ], noLoc) ];
+      const innerPatterns = [ F.patternBgp([ bnodeTriple('a'), bnodeTriple('b') ], noLoc) ];
       const outerPatterns = [
-        F.patternBgp([ bnodeTriple('b'), bnodeTriple('c') ], noLoc),
+        F.patternBgp([ bnodeTriple('c') ], noLoc),
         F.patternOptional(innerPatterns, noLoc),
       ];
       checkBlankNodeBGPScope(innerPatterns, undefined, checkedPatternLabels);

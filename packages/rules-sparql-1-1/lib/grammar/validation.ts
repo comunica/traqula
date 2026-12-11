@@ -99,6 +99,7 @@ const checkedPatternLabelsPerParse = new WeakMap<object, WeakMap<Pattern[], Set<
 /**
  * Validates the patterns of a group graph pattern, see {@link checkBlankNodeBGPScope}.
  * The nested group graph patterns were validated before, so their labels are reused instead of visiting them again.
+ * Those labels are found by the patterns array, so it should be the array the AST holds and not change afterward.
  */
 export const validateGroupGraphPattern: SparqlGrammarRule<'validateGroupGraphPattern', void, [Pattern[]]> = {
   name: 'validateGroupGraphPattern',

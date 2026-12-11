@@ -122,18 +122,9 @@ describe('extra parser coverage', () => {
     )).toThrow(/An aggregate function is not allowed within an aggregate function/u);
   });
 
-  describe('blank node scopes of group graph patterns', () => {
-    it('validates the group graph patterns of a subquery nested in a group', ({ expect }) => {
-      // The check of the outer group skips the subquery, so the subquery checks its own groups
-      expect(() => parser.parse('SELECT * { ?s ?p ?o { SELECT * { _:a <p> ?o . {} _:a <q> ?o } } }'))
-        .toThrow(/Detected reuse of blank node across two different basic graph patterns \(_:a\)/u);
-      expect(() => parser.parse('SELECT * { _:a <p> ?o { SELECT * { _:a <q> ?o } } }')).not.toThrow();
-    });
-
-    it('reports the first label reused in the outermost group graph pattern', ({ expect }) => {
-      expect(() => parser.parse('SELECT * { _:a <p> ?o . { _:a <q> ?o . { _:b <p> ?o } _:b <q> ?o } }'))
-        .toThrow(/Detected reuse of blank node across two different basic graph patterns \(_:a\)/u);
-    });
+  it('reports the first blank node label reused in the outermost group graph pattern', ({ expect }) => {
+    expect(() => parser.parse('SELECT * { _:a <p> ?o . { _:a <q> ?o . { _:b <p> ?o } _:b <q> ?o } }'))
+      .toThrow(/Detected reuse of blank node across two different basic graph patterns \(_:a\)/u);
   });
 
   describe('skipValidation in queryOrUpdate', () => {

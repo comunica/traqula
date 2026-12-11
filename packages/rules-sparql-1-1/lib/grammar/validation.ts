@@ -93,11 +93,15 @@ export const validateUpdate: SparqlGrammarRule<'validateUpdate', void, [Update]>
 
 /**
  * Validates the patterns of a group graph pattern, see {@link checkBlankNodeBGPScope}.
+ * Only validates outside the parse mode `inGroupGraphPattern`:
+ * the check of the outermost group graph pattern covers the ones nested in it,
+ * so checking each of them again would take time quadratic in the nesting depth.
  */
 export const validateGroupGraphPattern: SparqlGrammarRule<'validateGroupGraphPattern', void, [Pattern[]]> = {
   name: 'validateGroupGraphPattern',
   impl: ({ ACTION }) => (C, patterns) => {
-    ACTION(() => !C.skipValidation && checkBlankNodeBGPScope(patterns, C.astTransformer));
+    ACTION(() => !C.skipValidation && !C.parseMode.has('inGroupGraphPattern') &&
+      checkBlankNodeBGPScope(patterns, C.astTransformer));
   },
 };
 

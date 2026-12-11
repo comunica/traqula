@@ -50,7 +50,9 @@ export interface SparqlContext {
   /**
    * Set of queryModes. Primarily used for note 8, 14.
    */
-  parseMode: Set<'canParseVars' | 'canCreateBlankNodes' | 'inAggregate' | 'canParseAggregate' | string>;
+  parseMode: Set<
+    'canParseVars' | 'canCreateBlankNodes' | 'inAggregate' | 'canParseAggregate' | 'inGroupGraphPattern' | string
+  >;
 }
 
 export interface SparqlGeneratorContext {

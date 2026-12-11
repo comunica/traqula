@@ -8,7 +8,15 @@ import { AlgebraFactory } from '../algebraFactory.js';
 import { algebraTransformer } from '../util.js';
 
 export interface AlgebraContext {
+  /**
+   * The variables fresh variables and blank nodes translated to variables must avoid,
+   * complete only once {@link queryVariables} returned them.
+   */
   variables: Set<string>;
+  /**
+   * The node whose variables {@link queryVariables} still has to add to {@link variables}.
+   */
+  uncollectedVariables?: object;
   varCount: number;
   useQuads: boolean;
   algebraFactory: AlgebraFactory;
@@ -62,6 +70,7 @@ export function createAlgebraContext(config: ContextConfigs): AlgebraContext {
   const dataFactory = config.dataFactory ?? new DataFactory<RDF.BaseQuad>();
   return {
     variables: new Set<string>(),
+    uncollectedVariables: undefined,
     varCount: 0,
     useQuads: false,
     transformer: config.astTransformer ?? defaultAstTransformer,

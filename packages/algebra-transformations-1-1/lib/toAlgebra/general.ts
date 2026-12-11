@@ -100,16 +100,20 @@ AlgebraIndir<'translateDatasetClause', { default: RDF.NamedNode[]; named: RDF.Na
 export const translateBlankNodesToVariables:
 AlgebraIndir<'translateBlankNodesToVariables', Algebra.Operation, [Algebra.Operation]> = {
   name: 'translateBlankNodesToVariables',
-  fun: ({ SUBRULE }) => ({ algebraFactory: AF, algebraTransformer = defaultAlgebraTransformer, variables }, res) => {
+  fun: ({ SUBRULE }) => ({ algebraFactory: AF, algebraTransformer = defaultAlgebraTransformer }, res) => {
     const blankToVariableMapping: Record<string, RDF.Variable> = Object.create(null);
-    const variablesRaw: Set<string> = new Set(variables);
+    // Only collected once a blank node needs a name, so operations without blank nodes skip the walk
+    let variables: Set<string> | undefined;
 
     function uniqueVar(label: string): RDF.Variable {
+      variables ??= SUBRULE(queryVariables);
       let counter = 0;
       let labelLoop = label;
       while (variables.has(labelLoop)) {
         labelLoop = `${label}${counter++}`;
       }
+      // Other blank nodes must avoid this name too
+      variables.add(labelLoop);
       return AF.dataFactory.variable!(labelLoop);
     };
 
@@ -118,7 +122,6 @@ AlgebraIndir<'translateBlankNodesToVariables', Algebra.Operation, [Algebra.Opera
         let variable = blankToVariableMapping[term.value];
         if (!variable) {
           variable = uniqueVar(term.value);
-          variablesRaw.add(variable.value);
           blankToVariableMapping[term.value] = variable;
         }
         return variable;
@@ -187,6 +190,22 @@ export const findAllVariables: AlgebraIndir<'findAllVariables', void, [object]> 
 };
 
 /**
+ * Collects the variables of the query being translated the first time they are needed.
+ * @return the variables fresh variables must avoid.
+ */
+export const queryVariables: AlgebraIndir<'queryVariables', Set<string>, []> = {
+  name: 'queryVariables',
+  fun: ({ SUBRULE }) => (c) => {
+    const node = c.uncollectedVariables;
+    if (node !== undefined) {
+      c.uncollectedVariables = undefined;
+      SUBRULE(findAllVariables, node);
+    }
+    return c.variables;
+  },
+};
+
+/**
  * 18.2.1
  */
 export const inScopeVariables:
@@ -201,12 +220,13 @@ AlgebraIndir<'inScopeVariables', Set<string>, [SparqlQuery | TripleNesting | Tri
 
 export const generateFreshVar: AlgebraIndir<'generateFreshVar', RDF.Variable, []> = {
   name: 'generateFreshVar',
-  fun: () => (c) => {
+  fun: ({ SUBRULE }) => (c) => {
+    const variables = SUBRULE(queryVariables);
     let newVar = `var${c.varCount++}`;
-    while (c.variables.has(newVar)) {
+    while (variables.has(newVar)) {
       newVar = `var${c.varCount++}`;
     }
-    c.variables.add(newVar);
+    variables.add(newVar);
     return c.dataFactory.variable(newVar);
   },
 };

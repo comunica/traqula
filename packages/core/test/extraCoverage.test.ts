@@ -54,6 +54,55 @@ describe('dynamicGenerator ENSURE already-ends-with and willPrint-starts-with', 
   });
 });
 
+describe('dynamicGenerator ENSURE_EITHER already-ends-with and willPrint-starts-with', () => {
+  it('skips ensure when buffer already ends with one of the alternatives', ({ expect }) => {
+    const rule: GeneratorRule<GenerateContext, 'myRule', { val: string }, []> = {
+      name: 'myRule',
+      gImpl: ({ PRINT, ENSURE_EITHER }) => (ast: { val: string }) => {
+        PRINT('a\n');
+        // Already ends with '\n' -> nothing is registered
+        ENSURE_EITHER(' ', '\n');
+        PRINT(ast.val);
+      },
+    };
+    const gen = GeneratorBuilder.create(<const>[ rule ]).build();
+    expect(gen.myRule({ val: 'test' }, { origSource: '' })).toBe('a\ntest');
+  });
+
+  it('skips pushing when willPrint starts with one of the alternatives', ({ expect }) => {
+    const rule: GeneratorRule<GenerateContext, 'myRule', { val: string }, []> = {
+      name: 'myRule',
+      gImpl: ({ PRINT, ENSURE_EITHER }) => (ast: { val: string }) => {
+        PRINT('a');
+        ENSURE_EITHER(' ', '\n');
+        // WillPrint starts with '\n' -> skip pushing space
+        PRINT(`\n${ast.val}`);
+      },
+    };
+    const gen = GeneratorBuilder.create(<const>[ rule ]).build();
+    expect(gen.myRule({ val: 'test' }, { origSource: '' })).toBe('a\ntest');
+  });
+});
+
+describe('dynamicGenerator SUBRULE with multiple arguments', () => {
+  it('passes every extra argument to the called rule', ({ expect }) => {
+    const callee: GeneratorRule<GenerateContext, 'callee', { val: string }, [string, string]> = {
+      name: 'callee',
+      gImpl: ({ PRINT }) => (ast, _context, first, second) => {
+        PRINT(ast.val, first, second);
+      },
+    };
+    const caller: GeneratorRule<GenerateContext, 'caller', { val: string }, []> = {
+      name: 'caller',
+      gImpl: ({ SUBRULE }) => (ast) => {
+        SUBRULE(callee, ast, '1', '2');
+      },
+    };
+    const gen = GeneratorBuilder.create(<const>[ caller, callee ]).build();
+    expect(gen.caller({ val: 'x' }, { origSource: '' })).toBe('x12');
+  });
+});
+
 describe('parserBuilder.ts', () => {
   it('builds error without column indicator when token has no column info', ({ expect }) => {
     const Num = createToken({ name: 'Num', pattern: /\d+/u });

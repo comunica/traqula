@@ -9,6 +9,25 @@ export interface GeneratorContext {
   [traqulaNewlineAlternative]?: string;
 }
 
+/**
+ * An ENSURE that still waits for the next print:
+ * either the string registered through ENSURE,
+ * or the alternatives registered through ENSURE_EITHER (the first one is printed when none is present).
+ */
+type PendingEnsure = string | readonly string[];
+
+/**
+ * The alternatives PRINT_WORD ensures around each word.
+ */
+const spaceOrNewline: readonly string[] = [ ' ', '\n' ];
+
+/**
+ * Join the arguments of a print call, without allocating a new string for the common single string argument.
+ */
+function joinArgs(args: unknown[]): string {
+  return args.length === 1 && typeof args[0] === 'string' ? args[0] : args.join('');
+}
+
 export class DynamicGenerator<Context, Names extends string, RuleDefs extends GenRuleMap<Names>> {
   protected readonly factory = new AstCoreFactory();
   protected __context: Context | undefined = undefined;
@@ -19,7 +38,14 @@ export class DynamicGenerator<Context, Names extends string, RuleDefs extends Ge
    */
   protected handledInlineSource: SourceLocationInlinedSource | undefined;
   protected generatedUntil = 0;
-  protected toEnsure: ((willPrint: string) => void)[] = [];
+  /**
+   * The ENSUREs registered since the last print (the first toEnsureCount entries),
+   * handled in order when something is printed.
+   * Kept as data (instead of closures) so registering an ENSURE does not allocate,
+   * and never truncated (only the count is reset) so its backing store is reused.
+   */
+  protected toEnsure: PendingEnsure[] = [];
+  protected toEnsureCount = 0;
   /**
    * Should not contain empty strings
    * @protected
@@ -53,7 +79,7 @@ export class DynamicGenerator<Context, Names extends string, RuleDefs extends Ge
       this[<keyof (typeof this)> rule.name] =
         <any> ((input: any, context: Context & { origSource: string; offset?: number }, args: any) => {
           this.stringBuilder.length = 0;
-          this.toEnsure.length = 0;
+          this.toEnsureCount = 0;
           this.origSource = context.origSource;
           this.generatedUntil = context?.offset ?? 0;
           this.handledInlineSource = undefined;
@@ -62,7 +88,7 @@ export class DynamicGenerator<Context, Names extends string, RuleDefs extends Ge
           this.subrule(rule, input, args);
 
           this.catchup(this.origSource.length);
-          this.handeEnsured('');
+          this.handleEnsured('');
 
           return this.stringBuilder.join('');
         });
@@ -77,20 +103,60 @@ export class DynamicGenerator<Context, Names extends string, RuleDefs extends Ge
     return <Context & GeneratorContext> this.__context;
   }
 
-  protected readonly subrule: RuleDefArg['SUBRULE'] = (rule, ast, ...args) => {
-    const implementation = this.implementations[rule.name];
-    if (!implementation) {
-      throw new Error(`Rule ${rule.name} not found`);
-    }
+  protected readonly subrule: RuleDefArg['SUBRULE'] = this.createSubrule();
 
-    const context = this.getSafeContext();
-    const generate = (): void => implementation(ast, context, ...args);
-    if (this.factory.isLocalized(ast)) {
-      this.handleLoc(ast, generate);
-    } else {
-      generate();
-    }
-  };
+  /**
+   * Create the SUBRULE helper.
+   * It is a regular function reading `arguments`, so generating a node does not allocate an array of arguments.
+   */
+  private createSubrule(): RuleDefArg['SUBRULE'] {
+    // eslint-disable-next-line ts/no-this-alias
+    const self = this;
+    return <RuleDefArg['SUBRULE']> <unknown> function subrule(rule: GeneratorRule, ast: any): void {
+      const implementation = self.implementations[rule.name];
+      if (!implementation) {
+        throw new Error(`Rule ${rule.name} not found`);
+      }
+
+      const context = self.getSafeContext();
+      let sourceLoc: { end: number } | undefined;
+      if (self.factory.isLocalized(ast)) {
+        // The common source and autoGenerate locations are handled like handleLoc does,
+        // but without creating a closure for each generated node.
+        const loc = ast.loc;
+        const type = loc.sourceLocationType;
+        if (type === 'source') {
+          self.catchup(loc.start);
+          sourceLoc = loc;
+        } else if (type !== 'autoGenerate') {
+          const args: unknown[] = [];
+          for (let index = 2; index < arguments.length; index++) {
+            // eslint-disable-next-line prefer-rest-params
+            args.push(arguments[index]);
+          }
+          self.handleLoc(ast, () => implementation(ast, context, ...args));
+          return;
+        }
+      }
+      const argCount = arguments.length;
+      if (argCount <= 2) {
+        implementation(ast, context);
+      } else if (argCount === 3) {
+        // eslint-disable-next-line prefer-rest-params
+        implementation(ast, context, arguments[2]);
+      } else {
+        const args: unknown[] = [];
+        for (let index = 2; index < argCount; index++) {
+          // eslint-disable-next-line prefer-rest-params
+          args.push(arguments[index]);
+        }
+        implementation(ast, context, ...args);
+      }
+      if (sourceLoc !== undefined) {
+        self.catchup(sourceLoc.end);
+      }
+    };
+  }
 
   protected readonly handleLoc: RuleDefArg['HANDLE_LOC'] = (localized, handle) => {
     const loc = localized.loc;
@@ -150,22 +216,63 @@ export class DynamicGenerator<Context, Names extends string, RuleDefs extends Ge
   protected readonly catchup: RuleDefArg['CATCHUP'] = (until) => {
     const start = this.generatedUntil;
     if (start < until) {
-      this.print(this.origSource.slice(start, until));
+      this.printString(this.origSource.slice(start, until));
     }
     this.generatedUntil = Math.max(this.generatedUntil, until);
   };
 
-  private handeEnsured(toPrint: string): void {
-    for (const callBack of this.toEnsure) {
-      callBack(toPrint);
+  /**
+   * Handle the pending ENSUREs, in the order they were registered, given the string that will be printed next.
+   */
+  private handleEnsured(willPrint: string): void {
+    const count = this.toEnsureCount;
+    if (count === 0) {
+      return;
     }
-    this.toEnsure.length = 0;
+    const pending = this.toEnsure;
+    for (let index = 0; index < count; index++) {
+      const ensured = pending[index];
+      if (ensured === spaceOrNewline) {
+        const first = willPrint.codePointAt(0);
+        // Not ' ' or '\n'
+        if (first !== 32 && first !== 10 && !this.endsWithSpaceOrNewline()) {
+          this.stringBuilder.push(' ');
+        }
+      } else if (typeof ensured === 'string') {
+        if (!willPrint.startsWith(ensured) && !this.doesEndWith(ensured)) {
+          this.stringBuilder.push(ensured);
+        }
+      } else if (!DynamicGenerator.startsWithEither(willPrint, ensured) && !this.endsWithEither(ensured)) {
+        this.stringBuilder.push(ensured[0]);
+      }
+    }
+    this.toEnsureCount = 0;
+  }
+
+  /**
+   * Register an ENSURE that will be handled on the next print.
+   */
+  private registerEnsure(toEnsure: PendingEnsure): void {
+    const count = this.toEnsureCount;
+    // An ENSURE equal to the one registered right before it is always satisfied once that one is handled.
+    if (count === 0 || this.toEnsure[count - 1] !== toEnsure) {
+      this.toEnsure[count] = toEnsure;
+      this.toEnsureCount = count + 1;
+    }
+  }
+
+  /**
+   * Print a single string: handle the pending ENSUREs and append it to the output.
+   */
+  private printString(toPrint: string): void {
+    this.handleEnsured(toPrint);
+    if (toPrint.length > 0) {
+      this.stringBuilder.push(toPrint);
+    }
   }
 
   protected readonly print: RuleDefArg['PRINT'] = (...args) => {
-    const joined = args.join('');
-    this.handeEnsured(joined);
-    this.stringBuilder.push(joined);
+    this.printString(joinArgs(args));
   };
 
   /**
@@ -173,11 +280,11 @@ export class DynamicGenerator<Context, Names extends string, RuleDefs extends Ge
    * Compares against the tail entries of the stringBuilder without concatenating them.
    */
   private doesEndWith(subsStr: string): boolean {
+    const builder = this.stringBuilder;
     let remaining = subsStr.length;
-    for (let index = this.stringBuilder.length - 1; index >= 0 && remaining > 0; index--) {
-      const entry = this.stringBuilder[index];
-      const startIdx = remaining - entry.length;
-      const part = subsStr.slice(startIdx > 0 ? startIdx : 0, remaining);
+    for (let index = builder.length - 1; index >= 0 && remaining > 0; index--) {
+      const entry = builder[index];
+      const part = subsStr.slice(Math.max(remaining - entry.length, 0), remaining);
       if (!entry.endsWith(part)) {
         return false;
       }
@@ -186,15 +293,48 @@ export class DynamicGenerator<Context, Names extends string, RuleDefs extends Ge
     return remaining === 0;
   }
 
+  /**
+   * Whether the generated output ends with one of the given strings.
+   */
+  private endsWithEither(alternatives: readonly string[]): boolean {
+    for (const alternative of alternatives) {
+      if (this.doesEndWith(alternative)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Whether the given string starts with one of the given alternatives.
+   */
+  private static startsWithEither(str: string, alternatives: readonly string[]): boolean {
+    for (const alternative of alternatives) {
+      if (str.startsWith(alternative)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Whether the generated output ends with a space or a newline: same as endsWithEither(spaceOrNewline).
+   */
+  private endsWithSpaceOrNewline(): boolean {
+    const builder = this.stringBuilder;
+    if (builder.length === 0) {
+      return false;
+    }
+    const last = builder.at(-1)!;
+    const code = last.codePointAt(last.length - 1);
+    return code === 32 || code === 10;
+  }
+
   protected readonly ensure: RuleDefArg['ENSURE'] = (...args) => {
     // Check whether already present
-    const toEnsure = args.join('');
+    const toEnsure = joinArgs(args);
     if (!this.doesEndWith(toEnsure)) {
-      this.toEnsure.push((willPrint) => {
-        if (!willPrint.startsWith(toEnsure) && !this.doesEndWith(toEnsure)) {
-          this.stringBuilder.push(toEnsure);
-        }
-      });
+      this.registerEnsure(toEnsure);
     }
   };
 
@@ -203,17 +343,23 @@ export class DynamicGenerator<Context, Names extends string, RuleDefs extends Ge
       this.ensure(...args);
     } else if (args.length > 1 &&
       // Not already matched?
-      !args.some(subStr => this.doesEndWith(subStr))) {
-      this.toEnsure.push((willPrint) => {
-        if (!args.some(subStr => willPrint.startsWith(subStr)) && !args.some(subStr => this.doesEndWith(subStr))) {
-          this.stringBuilder.push(args[0]);
-        }
-      });
+      !this.endsWithEither(args)) {
+      this.registerEnsure(args);
     }
   };
 
-  private static isBlank(char: string | undefined): boolean {
-    return char === ' ' || char === '\t';
+  /**
+   * Same as ENSURE_EITHER(' ', '\n')
+   */
+  private ensureSpaceOrNewline(): void {
+    if (!this.endsWithSpaceOrNewline()) {
+      this.registerEnsure(spaceOrNewline);
+    }
+  }
+
+  private static isBlank(charCode: number | undefined): boolean {
+    // ' ' or '\t'
+    return charCode === 32 || charCode === 9;
   }
 
   /**
@@ -227,36 +373,41 @@ export class DynamicGenerator<Context, Names extends string, RuleDefs extends Ge
     for (; index >= 0; index--) {
       const entry = builder[index];
       end = entry.length;
-      while (end > 0 && DynamicGenerator.isBlank(entry[end - 1])) {
+      while (end > 0 && DynamicGenerator.isBlank(entry.codePointAt(end - 1))) {
         end--;
       }
       if (end > 0) {
         break;
       }
     }
+    if (this.toEnsureCount === 0 && index >= 0 && index === builder.length - 1 && end === builder[index].length) {
+      // Nothing to prune and no ENSURE to handle: printing the last entry again would not change anything.
+      return;
+    }
     const trimmed = index >= 0 ? builder[index].slice(0, end) : '';
-    builder.length = index > 0 ? index : 0;
-    this.print(trimmed);
+    // Pop instead of setting the length: cheaper, and keeps the backing store.
+    const newLength = index > 0 ? index : 0;
+    while (builder.length > newLength) {
+      builder.pop();
+    }
+    // Like a regular print: pending ENSUREs are handled before the trimmed entry is added again.
+    this.printString(trimmed);
   }
 
   /**
-   * Whether the generated output ends with a newline. Empty entries are skipped.
+   * Whether the generated output ends with a newline.
    */
   private endsWithNewline(): boolean {
-    for (let index = this.stringBuilder.length - 1; index >= 0; index--) {
-      const entry = this.stringBuilder[index];
-      if (entry.length > 0) {
-        return entry.endsWith('\n');
-      }
-    }
-    return false;
+    const builder = this.stringBuilder;
+    return builder.length > 0 && builder.at(-1)!.endsWith('\n');
   }
 
   protected readonly newLine: RuleDefArg['NEW_LINE'] = (arg) => {
-    const indentation = this.getSafeContext()[traqulaIndentation] ?? 0;
+    const context = this.getSafeContext();
+    const indentation = context[traqulaIndentation] ?? 0;
     const force = arg?.force ?? false;
     if (indentation < 0) {
-      const newlineAlternative = this.getSafeContext()[traqulaNewlineAlternative];
+      const newlineAlternative = context[traqulaNewlineAlternative];
       if (newlineAlternative !== undefined &&
         // If we force, it means we would print \n no matter. - otherwise check whether we have printed the char
         (force || !this.doesEndWith(newlineAlternative))) {
@@ -265,21 +416,26 @@ export class DynamicGenerator<Context, Names extends string, RuleDefs extends Ge
       return;
     }
     this.pruneEndingBlanks();
-    if (force) {
-      this.print('\n', ' '.repeat(indentation));
-    } else if (this.endsWithNewline()) {
-      // Pointer is on empty newline (trailing blanks were pruned above) -> set correct indentation
-      this.print(' '.repeat(indentation));
-    } else {
+    if (force || !this.endsWithNewline()) {
       // Pointer not on empty newline, print newline.
-      this.print('\n', ' '.repeat(indentation));
+      this.printString(`\n${' '.repeat(indentation)}`);
+    } else {
+      // Pointer is on empty newline (trailing blanks were pruned above) -> set correct indentation
+      this.printString(' '.repeat(indentation));
     }
   };
 
+  /**
+   * Print a single string as a word: ensure a space or newline before and after it.
+   */
+  private printWordString(word: string): void {
+    this.ensureSpaceOrNewline();
+    this.printString(word);
+    this.ensureSpaceOrNewline();
+  }
+
   private readonly printWord: RuleDefArg['PRINT_WORD'] = (...args) => {
-    this.ensureEither(' ', '\n');
-    this.print(...args);
-    this.ensureEither(' ', '\n');
+    this.printWordString(joinArgs(args));
   };
 
   private readonly printWords: RuleDefArg['PRINT_WORD'] = (...args) => {
@@ -290,12 +446,12 @@ export class DynamicGenerator<Context, Names extends string, RuleDefs extends Ge
 
   private readonly printOnEmpty: RuleDefArg['PRINT_ON_EMPTY'] = (...args) => {
     this.newLine();
-    this.print(...args);
+    this.printString(joinArgs(args));
   };
 
   private readonly printOnOwnLine: RuleDefArg['PRINT_ON_OWN_LINE'] = (...args) => {
     this.newLine();
-    this.print(...args);
+    this.printString(joinArgs(args));
     this.newLine();
   };
 }

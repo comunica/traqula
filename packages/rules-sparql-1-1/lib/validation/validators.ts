@@ -13,7 +13,6 @@ import type {
   ExpressionAggregate,
   ExpressionFunctionCall,
   Pattern,
-  PatternBgp,
   QueryDescribe,
   QuerySelect,
   TermVariable,
@@ -539,41 +538,22 @@ export function updateNoReuseBlankNodeLabels(updateQuery: Update, astTransformer
 }
 
 /**
- * https://www.w3.org/TR/sparql11-query/#bgpBNodeLabels
- * > A label can be used in only a single basic graph pattern in any query.
+ * Visits the basic graph patterns of a group graph pattern with the blank node scope they are in, skipping subqueries.
  * @param patterns - The patterns of a group graph pattern.
  * @param astTransformer - The transformer to traverse the patterns with.
+ * @param onBasicGraphPattern - Called with the blank node labels of each basic graph pattern and its scope.
+ * @param skipNestedPatterns - Whether to skip a pattern holding these patterns, which only ends the current scope.
  */
-export function checkBlankNodeBGPScope(patterns: Pattern[], astTransformer: AstTransformer = transformer): void {
-  const labelOwner = new Map<string, object>();
-
+function visitBlankNodeScopes(
+  patterns: Pattern[],
+  astTransformer: AstTransformer,
+  onBasicGraphPattern: (labels: Set<string>, scope: object) => void,
+  skipNestedPatterns?: (nestedPatterns: Pattern[]) => boolean,
+): void {
   // Each entry is a unique object used only as an identity marker for "the current scope"
   const scopeStack: object[] = [{}];
-  const currentScope = (): object => scopeStack.at(-1)!;
-
-  function collectBlankNodeLabels(bgp: PatternBgp): Set<string> {
-    const labels = new Set<string>();
-    astTransformer.visitNodeSpecific(bgp, {}, { term: { blankNode: { visitor: (blankNode) => {
-      labels.add(blankNode.label);
-    } }}});
-    return labels;
-  }
-
-  // Introduces a new blank node scope on entry.
-  // Pops the introduced scope and resets the parent scope on exit.
-  const newBlankNodeScopeHandler = {
-    preVisitor: () => {
-      scopeStack.push({});
-      return {};
-    },
-    visitor: () => {
-      scopeStack.pop();
-      // Within a list of patterns, seeing this pattern breaks the scope of the list of patterns.
-      // BIND and FILTER do not break the scope since when transforming to algebra, they are collected separately:
-      // https://www.w3.org/TR/sparql12-query/#sparqlCollectFilters
-      scopeStack[scopeStack.length - 1] = {};
-    },
-  };
+  // The blank node labels of the basic graph pattern being visited
+  let basicGraphPatternLabels: Set<string> | undefined;
 
   astTransformer.visitNodeSpecific(
     patterns,
@@ -581,29 +561,37 @@ export function checkBlankNodeBGPScope(patterns: Pattern[], astTransformer: AstT
       query: {
         preVisitor: () => ({ continue: false }),
       },
-      pattern: newBlankNodeScopeHandler,
+      // Introduces a new blank node scope on entry.
+      // Pops the introduced scope and resets the parent scope on exit.
+      pattern: {
+        preVisitor: (pattern) => {
+          scopeStack.push({});
+          return 'patterns' in pattern && skipNestedPatterns?.(pattern.patterns) ? { continue: false } : {};
+        },
+        visitor: () => {
+          scopeStack.pop();
+          // Within a list of patterns, seeing this pattern breaks the scope of the list of patterns.
+          // BIND and FILTER do not break the scope since when transforming to algebra, they are collected separately:
+          // https://www.w3.org/TR/sparql12-query/#sparqlCollectFilters
+          scopeStack[scopeStack.length - 1] = {};
+        },
+      },
     },
     {
       pattern: {
+        // A basic graph pattern holds no patterns, so its blank nodes are collected while visiting it.
         bgp: {
-          preVisitor: (bgp) => {
-            const scope = currentScope();
-            for (const label of collectBlankNodeLabels(bgp)) {
-              const owner = labelOwner.get(label);
-              if (owner !== undefined && owner !== scope) {
-                throw new Error(
-                  `Detected reuse of blank node across two different basic graph patterns (_:${
-                    label.replace(/^[eg]_/u, '')})`,
-                );
-              }
-              labelOwner.set(label, scope);
-            }
-            return { continue: false };
+          preVisitor: () => {
+            basicGraphPatternLabels = new Set();
+            return {};
           },
-          visitor: () => {},
+          visitor: () => {
+            onBasicGraphPattern(basicGraphPatternLabels!, scopeStack.at(-1)!);
+            basicGraphPatternLabels = undefined;
+          },
         },
         // FILTER (not) EXISTS introduces a new scope.
-        // Unlike newBlankScopeHandler, we only pop on exit, we don't reset the parent scope;
+        // Unlike the other patterns, we only pop on exit, we don't reset the parent scope;
         // labels can still be reused after a FILTER or (not) EXISTS.
         filter: {
           preVisitor: () => {
@@ -615,6 +603,108 @@ export function checkBlankNodeBGPScope(patterns: Pattern[], astTransformer: AstT
           },
         },
       },
+      term: {
+        blankNode: {
+          visitor: (blankNode) => {
+            basicGraphPatternLabels?.add(blankNode.label);
+          },
+        },
+      },
     },
   );
+}
+
+/**
+ * Throws for the first blank node label, in visiting order, used in two basic graph patterns of different scopes.
+ * @param patterns - The patterns of a group graph pattern.
+ * @param astTransformer - The transformer to traverse the patterns with.
+ */
+function throwOnBlankNodeLabelReuse(patterns: Pattern[], astTransformer: AstTransformer): void {
+  const labelOwner = new Map<string, object>();
+  visitBlankNodeScopes(patterns, astTransformer, (labels, scope) => {
+    for (const label of labels) {
+      const owner = labelOwner.get(label);
+      if (owner !== undefined && owner !== scope) {
+        throw new Error(
+          `Detected reuse of blank node across two different basic graph patterns (_:${
+            label.replace(/^[eg]_/u, '')})`,
+        );
+      }
+      labelOwner.set(label, scope);
+    }
+  });
+}
+
+/**
+ * The blank node labels of a pattern list without any.
+ */
+const noBlankNodeLabels = new Set<string>();
+
+/**
+ * https://www.w3.org/TR/sparql11-query/#bgpBNodeLabels
+ * > A label can be used in only a single basic graph pattern in any query.
+ * @param patterns - The patterns of a group graph pattern.
+ * @param astTransformer - The transformer to traverse the patterns with.
+ * @param checkedPatternLabels - The blank node labels of the pattern lists checked before with this map, to which
+ *   those of the patterns are added. A nested pattern list in it is not visited again, but its labels are moved.
+ */
+export function checkBlankNodeBGPScope(
+  patterns: Pattern[],
+  astTransformer: AstTransformer = transformer,
+  checkedPatternLabels?: WeakMap<Pattern[], Set<string>>,
+): void {
+  if (checkedPatternLabels === undefined) {
+    throwOnBlankNodeLabelReuse(patterns, astTransformer);
+    return;
+  }
+  // Nested pattern lists were checked, so a label can only be reused across these sets:
+  // those of the nested pattern lists, and of the basic graph patterns of each scope.
+  const labelSets: Set<string>[] = [];
+  const scopeLabels = new Map<object, Set<string>>();
+  visitBlankNodeScopes(patterns, astTransformer, (labels, scope) => {
+    const labelsOfScope = scopeLabels.get(scope);
+    if (labelsOfScope === undefined) {
+      scopeLabels.set(scope, labels);
+      labelSets.push(labels);
+    } else {
+      for (const label of labels) {
+        labelsOfScope.add(label);
+      }
+    }
+  }, (nestedPatterns) => {
+    const nestedLabels = checkedPatternLabels.get(nestedPatterns);
+    if (nestedLabels === undefined) {
+      return false;
+    }
+    checkedPatternLabels.delete(nestedPatterns);
+    labelSets.push(nestedLabels);
+    return true;
+  });
+
+  // The other sets are added to the largest one, so a label is added at most log2(labels) times
+  // to the labels of the pattern lists around it.
+  let mergedLabels: Set<string> | undefined;
+  for (const labels of labelSets) {
+    if (labels.size > (mergedLabels?.size ?? 0)) {
+      mergedLabels = labels;
+    }
+  }
+  if (mergedLabels === undefined) {
+    checkedPatternLabels.set(patterns, noBlankNodeLabels);
+    return;
+  }
+  let labelReused = false;
+  for (const labels of labelSets) {
+    if (labels !== mergedLabels) {
+      for (const label of labels) {
+        labelReused ||= mergedLabels.has(label);
+        mergedLabels.add(label);
+      }
+    }
+  }
+  if (labelReused) {
+    // Visits all patterns, to throw for the label reused first
+    throwOnBlankNodeLabelReuse(patterns, astTransformer);
+  }
+  checkedPatternLabels.set(patterns, mergedLabels);
 }

@@ -92,12 +92,28 @@ export const validateUpdate: SparqlGrammarRule<'validateUpdate', void, [Update]>
 };
 
 /**
+ * Per parse context, the blank node labels of the group graph patterns {@link validateGroupGraphPattern} checked.
+ */
+const checkedPatternLabelsPerParse = new WeakMap<object, WeakMap<Pattern[], Set<string>>>();
+
+/**
  * Validates the patterns of a group graph pattern, see {@link checkBlankNodeBGPScope}.
+ * The nested group graph patterns were validated before, so their labels are reused instead of visiting them again.
  */
 export const validateGroupGraphPattern: SparqlGrammarRule<'validateGroupGraphPattern', void, [Pattern[]]> = {
   name: 'validateGroupGraphPattern',
   impl: ({ ACTION }) => (C, patterns) => {
-    ACTION(() => !C.skipValidation && checkBlankNodeBGPScope(patterns, C.astTransformer));
+    ACTION(() => {
+      if (C.skipValidation) {
+        return;
+      }
+      let checkedPatternLabels = checkedPatternLabelsPerParse.get(C);
+      if (checkedPatternLabels === undefined) {
+        checkedPatternLabels = new WeakMap();
+        checkedPatternLabelsPerParse.set(C, checkedPatternLabels);
+      }
+      checkBlankNodeBGPScope(patterns, C.astTransformer, checkedPatternLabels);
+    });
   },
 };
 

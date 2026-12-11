@@ -380,6 +380,59 @@ describe('checkBlankNodeBGPScope', () => {
     const bgp2 = F.patternBgp([ bnodeTriple('a') ], noLoc);
     expect(() => checkBlankNodeBGPScope([ bgp1, <Pattern> existsFilter, bgp2 ])).not.toThrow();
   });
+
+  describe('with the labels of checked pattern lists', () => {
+    it('moves the labels of a checked nested pattern list to those of the patterns', ({ expect }) => {
+      const checkedPatternLabels = new WeakMap<Pattern[], Set<string>>();
+      const innerPatterns = [ F.patternBgp([ bnodeTriple('a') ], noLoc) ];
+      const outerPatterns = [
+        F.patternBgp([ bnodeTriple('b'), bnodeTriple('c') ], noLoc),
+        F.patternOptional(innerPatterns, noLoc),
+      ];
+      checkBlankNodeBGPScope(innerPatterns, undefined, checkedPatternLabels);
+      checkBlankNodeBGPScope(outerPatterns, undefined, checkedPatternLabels);
+      expect(checkedPatternLabels.has(innerPatterns)).toBe(false);
+      expect(checkedPatternLabels.get(outerPatterns)).toEqual(new Set([ 'e_a', 'e_b', 'e_c' ]));
+    });
+
+    it('keeps no labels for patterns without blank node labels', ({ expect }) => {
+      const checkedPatternLabels = new WeakMap<Pattern[], Set<string>>();
+      const patterns = [ F.patternFilter(F.termLiteral(noLoc, 'true'), noLoc) ];
+      checkBlankNodeBGPScope(patterns, undefined, checkedPatternLabels);
+      expect(checkedPatternLabels.get(patterns)).toEqual(new Set());
+    });
+
+    it('allows a blank node reused across triples split by a FILTER', ({ expect }) => {
+      const checkedPatternLabels = new WeakMap<Pattern[], Set<string>>();
+      const filter = F.patternFilter(F.termLiteral(noLoc, 'true'), noLoc);
+      const patterns = [
+        F.patternBgp([ bnodeTriple('a') ], noLoc),
+        filter,
+        F.patternBgp([ bnodeTriple('a'), bnodeTriple('b') ], noLoc),
+      ];
+      checkBlankNodeBGPScope(patterns, undefined, checkedPatternLabels);
+      expect(checkedPatternLabels.get(patterns)).toEqual(new Set([ 'e_a', 'e_b' ]));
+    });
+
+    it('throws for the label reused first, like without checked pattern lists', ({ expect }) => {
+      const checkedPatternLabels = new WeakMap<Pattern[], Set<string>>();
+      const firstPatterns = [ F.patternBgp([ bnodeTriple('a'), bnodeTriple('b') ], noLoc) ];
+      const secondPatterns = [ F.patternBgp([ bnodeTriple('b'), bnodeTriple('a') ], noLoc) ];
+      // Not checked before, so visited
+      const unionPatterns = [ F.patternGroup([ F.patternBgp([ bnodeTriple('c') ], noLoc) ], noLoc) ];
+      const outerPatterns = [
+        F.patternGroup(firstPatterns, noLoc),
+        F.patternUnion(<any> unionPatterns, noLoc),
+        F.patternGroup(secondPatterns, noLoc),
+      ];
+      checkBlankNodeBGPScope(firstPatterns, undefined, checkedPatternLabels);
+      checkBlankNodeBGPScope(secondPatterns, undefined, checkedPatternLabels);
+      expect(() => checkBlankNodeBGPScope(outerPatterns, undefined, checkedPatternLabels))
+        .toThrow(/Detected reuse of blank node across two different basic graph patterns \(_:b\)/u);
+      expect(() => checkBlankNodeBGPScope(outerPatterns))
+        .toThrow(/Detected reuse of blank node across two different basic graph patterns \(_:b\)/u);
+    });
+  });
 });
 
 describe('findPatternBoundedVars', () => {

@@ -12,7 +12,7 @@ const escapeOrCharacterClassOrCapturingGroupOpeningPattern = new RegExp(
 
 /**
  * Creates a regular expression that matches the same strings, but does not record captures, making it faster.
- * @param regex - The regular expression to convert, without backreferences.
+ * @param regex - The regular expression to convert, without backreferences or the `v` flag.
  * @return The regular expression with each capturing group turned into a non-capturing group.
  */
 export function withoutCapturingGroups(regex: RegExp): RegExp {

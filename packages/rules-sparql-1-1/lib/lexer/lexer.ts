@@ -39,18 +39,18 @@ export const copy = createToken({ name: 'Copy', pattern: /copy/i, label: 'COPY' 
 export const modifyWith = createToken({ name: 'ModifyWith', pattern: /with/i, label: 'WITH' });
 export const deleteDataClause = createToken({
   name: 'DeleteDataClause',
-  pattern: new RegExp(`delete(${atLeastOneBlankPattern.source})data`, 'i'),
+  pattern: new RegExp(`delete(?:${atLeastOneBlankPattern.source})data`, 'i'),
   label: 'DELETE DATA',
 });
 export const deleteWhereClause = createToken({
   name: 'DeleteWhereClause',
-  pattern: new RegExp(`delete(${atLeastOneBlankPattern.source})where`, 'i'),
+  pattern: new RegExp(`delete(?:${atLeastOneBlankPattern.source})where`, 'i'),
   label: 'DELETE WHERE',
 });
 export const deleteClause = createToken({ name: 'DeleteClause', pattern: /delete/i, label: 'DELETE' });
 export const insertDataClause = createToken({
   name: 'InsertDataClause',
-  pattern: new RegExp(`insert(${atLeastOneBlankPattern.source})data`, 'i'),
+  pattern: new RegExp(`insert(?:${atLeastOneBlankPattern.source})data`, 'i'),
   label: 'INSERT DATA',
 });
 export const insertClause = createToken({ name: 'InsertClause', pattern: /insert/i, label: 'insert' });

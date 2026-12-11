@@ -1,7 +1,6 @@
 import { describe, it } from 'vitest';
-import { sparql11LexerBuilder } from '../lib/lexer/index.js';
+import { patterns, sparql11LexerBuilder } from '../lib/lexer/index.js';
 import { pnLocalPattern } from '../lib/lexer/lexerPatterns.js';
-import { withoutCapturingGroups } from '../lib/lexer/withoutCapturingGroups.js';
 
 describe('lexer', () => {
   const lexer = sparql11LexerBuilder.build();
@@ -36,8 +35,10 @@ describe('lexer', () => {
     ]);
   });
 
-  it('turns capturing groups into non-capturing groups', ({ expect }) => {
-    expect(withoutCapturingGroups(/(a|\(b\))(?:[()\]]+(c))*(?=d)/iu))
-      .toEqual(/(?:a|\(b\))(?:[()\]]+(?:c))*(?=d)/iu);
+  it('has patterns without capturing groups', ({ expect }) => {
+    for (const pattern of Object.values(patterns)) {
+      // A match of an empty alternative still lists every capturing group of the pattern.
+      expect(new RegExp(`${pattern.source}|`, pattern.flags).exec('')).toHaveLength(1);
+    }
   });
 });

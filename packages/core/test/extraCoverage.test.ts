@@ -38,6 +38,21 @@ describe('dynamicGenerator ENSURE already-ends-with and willPrint-starts-with', 
     expect(result).toBe(' test');
   });
 
+  it('skips ensure when the output ends with the desired string spread over several prints', ({ expect }) => {
+    const rule: GeneratorRule<GenerateContext, 'myRule', { val: string }, []> = {
+      name: 'myRule',
+      gImpl: ({ PRINT, ENSURE }) => (ast: { val: string }) => {
+        PRINT('a');
+        PRINT('b');
+        // Already ends with 'ab', over two prints -> nothing is registered
+        ENSURE('ab');
+        PRINT(ast.val);
+      },
+    };
+    const gen = GeneratorBuilder.create(<const>[ rule ]).build();
+    expect(gen.myRule({ val: 'test' }, { origSource: '' })).toBe('abtest');
+  });
+
   it('skips pushing when willPrint starts with ensured string (line 174 false branch)', ({ expect }) => {
     const rule: GeneratorRule<GenerateContext, 'myRule', { val: string }, []> = {
       name: 'myRule',

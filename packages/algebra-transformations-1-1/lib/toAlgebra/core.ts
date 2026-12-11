@@ -8,7 +8,14 @@ import { AlgebraFactory } from '../algebraFactory.js';
 import { algebraTransformer } from '../util.js';
 
 export interface AlgebraContext {
+  /**
+   * The variables fresh variables must avoid, complete only once {@link queryVariables} returned them.
+   */
   variables: Set<string>;
+  /**
+   * The node whose variables {@link queryVariables} still has to add to {@link variables}.
+   */
+  uncollectedVariables?: object;
   varCount: number;
   useQuads: boolean;
   algebraFactory: AlgebraFactory;

@@ -100,7 +100,8 @@ AlgebraIndir<'translateDatasetClause', { default: RDF.NamedNode[]; named: RDF.Na
 export const translateBlankNodesToVariables:
 AlgebraIndir<'translateBlankNodesToVariables', Algebra.Operation, [Algebra.Operation]> = {
   name: 'translateBlankNodesToVariables',
-  fun: ({ SUBRULE }) => ({ algebraFactory: AF, algebraTransformer = defaultAlgebraTransformer, variables }, res) => {
+  fun: ({ SUBRULE }) => ({ algebraFactory: AF, algebraTransformer = defaultAlgebraTransformer }, res) => {
+    const variables = SUBRULE(queryVariables);
     const blankToVariableMapping: Record<string, RDF.Variable> = Object.create(null);
     const variablesRaw: Set<string> = new Set(variables);
 
@@ -175,8 +176,7 @@ AlgebraIndir<'translateBlankNodesToVariables', Algebra.Operation, [Algebra.Opera
 };
 
 /**
- * Adds the variables of the given node to the variables of the context, so fresh variables do not overlap them.
- * translateQuery calls it for a query only once the variables of that query are first read.
+ * Will be used to make sure new variables don't overlap
  */
 export const findAllVariables: AlgebraIndir<'findAllVariables', void, [object]> = {
   name: 'findAllVariables',
@@ -184,6 +184,22 @@ export const findAllVariables: AlgebraIndir<'findAllVariables', void, [object]> 
     transformer.visitNodeSpecific(thingy, {}, { term: { variable: { visitor: (_var) => {
       variables.add(_var.value);
     } }}});
+  },
+};
+
+/**
+ * Collects the variables of the query being translated the first time they are needed.
+ * @return the variables fresh variables must avoid.
+ */
+export const queryVariables: AlgebraIndir<'queryVariables', Set<string>, []> = {
+  name: 'queryVariables',
+  fun: ({ SUBRULE }) => (c) => {
+    const node = c.uncollectedVariables;
+    if (node !== undefined) {
+      c.uncollectedVariables = undefined;
+      SUBRULE(findAllVariables, node);
+    }
+    return c.variables;
   },
 };
 
@@ -202,12 +218,13 @@ AlgebraIndir<'inScopeVariables', Set<string>, [SparqlQuery | TripleNesting | Tri
 
 export const generateFreshVar: AlgebraIndir<'generateFreshVar', RDF.Variable, []> = {
   name: 'generateFreshVar',
-  fun: () => (c) => {
+  fun: ({ SUBRULE }) => (c) => {
+    const variables = SUBRULE(queryVariables);
     let newVar = `var${c.varCount++}`;
-    while (c.variables.has(newVar)) {
+    while (variables.has(newVar)) {
       newVar = `var${c.varCount++}`;
     }
-    c.variables.add(newVar);
+    variables.add(newVar);
     return c.dataFactory.variable(newVar);
   },
 };

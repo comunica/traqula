@@ -7,6 +7,7 @@ import type {
   ContextConfigs,
   findAllVariables,
   generateFreshVar,
+  queryVariables,
   mapAggregate,
   recurseGraph,
   registerContextDefinitions,
@@ -81,6 +82,7 @@ export const toAlgebra12Builder = IndirBuilder
       [T12.SparqlQuery | T12.TripleNesting | T12.TripleCollection | T12.Path | T12.Term],
     ];
     [generateFreshVar.name]: [RDF.Variable, []];
+    [queryVariables.name]: [Set<string>, []];
     // Path
     [translatePath.name]: [(A.Path | A.Pattern)[], [FlattenedTriple & { predicate: T12.PathPure }]];
     [translatePathPredicate.name]: [A.PropertyPathSymbol, [RDF.NamedNode | T12.Path]];

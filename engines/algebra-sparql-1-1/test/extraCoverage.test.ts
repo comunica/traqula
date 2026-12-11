@@ -261,33 +261,23 @@ GROUP BY ?s`);
   });
 
   describe('variables of a translated query', () => {
-    it('collects the variables of the query once they are first read', ({ expect }) => {
+    it('collects the variables of the query once they are first needed', ({ expect }) => {
       const transformer = toAlgebra11Builder.build();
       const c = createAlgebraContext({});
       transformer.translateQuery(c, parser.parse('SELECT * WHERE { ?s ?p ?o . ?o ?q ?var0 }'), false, false);
-      expect(c.variables.size).toBe(5);
-      expect([ ...c.variables ].sort()).toEqual([ 'o', 'p', 'q', 's', 'var0' ]);
+      expect(c.variables.size).toBe(0);
+      expect([ ...transformer.queryVariables(c) ].sort()).toEqual([ 'o', 'p', 'q', 's', 'var0' ]);
       expect(transformer.generateFreshVar(c).value).toBe('var1');
     });
 
-    it('collects them in the set of the query, also when read after another query replaced it', ({ expect }) => {
-      const transformer = toAlgebra11Builder.build();
-      const c = createAlgebraContext({});
-      transformer.translateQuery(c, parser.parse('SELECT * WHERE { ?s ?p ?o }'), false, false);
-      const first = c.variables;
-      transformer.translateQuery(c, parser.parse('SELECT * WHERE { ?x ?y ?z }'), false, false);
-      expect([ ...first ].sort()).toEqual([ 'o', 'p', 's' ]);
-      expect([ ...c.variables ].sort()).toEqual([ 'x', 'y', 'z' ]);
-    });
-
-    it('collects them in their own context, also when read after translating with another one', ({ expect }) => {
+    it('collects them in their own context, also after translating with another one', ({ expect }) => {
       const transformer = toAlgebra11Builder.build();
       const first = createAlgebraContext({});
       const second = createAlgebraContext({});
       transformer.translateQuery(first, parser.parse('SELECT * WHERE { ?var0 ?p ?o }'), false, false);
       transformer.translateQuery(second, parser.parse('SELECT * WHERE { ?s ?q ?r }'), false, false);
-      expect([ ...first.variables ].sort()).toEqual([ 'o', 'p', 'var0' ]);
-      expect([ ...second.variables ].sort()).toEqual([ 'q', 'r', 's' ]);
+      expect([ ...transformer.queryVariables(first) ].sort()).toEqual([ 'o', 'p', 'var0' ]);
+      expect([ ...transformer.queryVariables(second) ].sort()).toEqual([ 'q', 'r', 's' ]);
     });
   });
 

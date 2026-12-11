@@ -7,6 +7,7 @@ import {
   translateBlankNodesToVariables,
   findAllVariables,
   generateFreshVar,
+  queryVariables,
   translatePath,
   translatePathPredicate,
   simplifyPath,
@@ -62,6 +63,7 @@ export const toAlgebra11Builder = IndirBuilder
     findAllVariables,
     inScopeVariables,
     generateFreshVar,
+    queryVariables,
     // Path
     translatePath,
     translatePathPredicate,

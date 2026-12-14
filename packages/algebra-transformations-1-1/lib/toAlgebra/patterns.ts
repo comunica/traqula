@@ -14,7 +14,7 @@ import { types } from './core.js';
 import type { AstToRdfTerm } from './general.js';
 import { translateInlineData, translateNamed, translateTerm } from './general.js';
 import { translatePath } from './path.js';
-import { translateQuery } from './toAlgebra.js';
+import { translateQueryBody } from './toAlgebra.js';
 import { recurseGraph, translateBasicGraphPattern, translateQuad } from './tripleAndQuad.js';
 
 /**
@@ -108,7 +108,7 @@ export const translateGraphPattern: AlgebraIndir<'translateGraphPattern', Algebr
 
     // 18.2.2.6: Translate Graph Patterns - SubSelect
     if (F.isQuerySelect(pattern)) {
-      return SUBRULE(translateQuery, pattern, useQuads, false);
+      return SUBRULE(translateQueryBody, pattern);
     }
 
     // 18.2.2.6: Translate Graph Patterns - GroupGraphPattern

@@ -14,12 +14,19 @@ import type { AstIndir } from './core.js';
 import type { RdfTermToAst } from './general.js';
 import { translateAlgTerm } from './general.js';
 
+/**
+ * Throws when an alternative or sequence path has no inputs, since SPARQL has no syntax for it.
+ * @param path - the path to check.
+ */
+function assertAlgPathHasInputs(path: Algebra.Alt | Algebra.Seq): void {
+  if (path.input.length === 0) {
+    throw new Error(`Cannot translate an empty ${path.type} path to SPARQL`);
+  }
+}
+
 export const translateAlgPathComponent: AstIndir<'translatePathComponent', Path, [Algebra.PropertyPathSymbol]> = {
   name: 'translatePathComponent',
   fun: ({ SUBRULE }) => (_, path) => {
-    if ((path.type === types.ALT || path.type === types.SEQ) && path.input.length === 0) {
-      throw new Error(`Cannot translate an empty ${path.type} path to SPARQL`);
-    }
     switch (path.type) {
       case types.ALT: return SUBRULE(translateAlgAlt, path);
       case types.INV: return SUBRULE(translateAlgInv, path);
@@ -38,6 +45,7 @@ export const translateAlgPathComponent: AstIndir<'translatePathComponent', Path,
 export const translateAlgAlt: AstIndir<'translateAlt', Path, [Algebra.Alt]> = {
   name: 'translateAlt',
   fun: ({ SUBRULE }) => ({ astFactory: F }, path) => {
+    assertAlgPathHasInputs(path);
     const mapped = path.input.map(x => SUBRULE(translateAlgPathComponent, x));
     if (mapped.every(entry => F.isPathOfType(entry, [ '!' ]))) {
       return F.path(
@@ -105,12 +113,14 @@ export const translateAlgOneOrMorePath: AstIndir<'translateOneOrMorePath', PathM
 
 export const translateAlgSeq: AstIndir<'translateSeq', PropertyPathChain, [Algebra.Seq]> = {
   name: 'translateSeq',
-  fun: ({ SUBRULE }) => ({ astFactory: F }, path) =>
-    F.path(
+  fun: ({ SUBRULE }) => ({ astFactory: F }, path) => {
+    assertAlgPathHasInputs(path);
+    return F.path(
       '/',
       path.input.map(x => SUBRULE(translateAlgPathComponent, x)),
       F.gen(),
-    ),
+    );
+  },
 };
 
 export const translateAlgZeroOrMorePath: AstIndir<'translateZeroOrMorePath', PathModified, [Algebra.ZeroOrMorePath]> = {

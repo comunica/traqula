@@ -51,8 +51,13 @@ export const algToSparql: AstIndir<'algToSparql', SparqlQuery, [Algebra.Operatio
     try {
       return SUBRULE(toUpdate, [ SUBRULE(translateAlgUpdateOperation, <Algebra.Update> op) ]);
     } catch (updateTranslationError) {
-      // Report why the query translation failed, since the operation is no update either
-      throw queryTranslationError ?? updateTranslationError;
+      if (queryTranslationError === undefined) {
+        throw updateTranslationError;
+      }
+      throw new AggregateError(
+        [ queryTranslationError, updateTranslationError ],
+        `Cannot translate a ${op.type} operation as a query or an update`,
+      );
     }
   },
 };

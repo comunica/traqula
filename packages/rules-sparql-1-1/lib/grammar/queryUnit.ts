@@ -139,10 +139,13 @@ export const selectQuery: SparqlRule<'selectQuery', Omit<QuerySelect, HandledByB
 export const subSelect: SparqlGrammarRule<'subSelect', SubSelect> = <const> {
   name: 'subSelect',
   impl: ({ ACTION, SUBRULE }) => (C) => {
+    // The blank node check of the group around a subquery skips it, so the groups of the subquery validate themselves.
+    const wasInGroupGraphPattern = ACTION(() => C.parseMode.delete('inGroupGraphPattern'));
     const selectVal = SUBRULE(selectClause);
     const where = SUBRULE(whereClause);
     const modifiers = SUBRULE(solutionModifier);
     const values = SUBRULE(valuesClause);
+    ACTION(() => wasInGroupGraphPattern && C.parseMode.add('inGroupGraphPattern'));
 
     const result = ACTION(() => C.astFactory.querySelect({
       where: where.val,

@@ -60,6 +60,9 @@ export const groupGraphPattern: SparqlRule<'groupGraphPattern', PatternGroup> = 
     const open = CONSUME(l.symbols.LCurly);
     // A nested pattern (e.g. in EXISTS) does not belong to the clause around it, so it cannot contain aggregates.
     const clearedModes = ACTION(() => aggregateParseModes.filter(mode => C.parseMode.delete(mode)));
+    // Only the outermost group graph pattern validates, see validateGroupGraphPattern.
+    const isOutermost = ACTION(() => !C.parseMode.has('inGroupGraphPattern'));
+    ACTION(() => C.parseMode.add('inGroupGraphPattern'));
     const patterns = OR<Pattern[]>([
       { ALT: () => [ SUBRULE(subSelect) ]},
       { ALT: () => SUBRULE(groupGraphPatternSub) },
@@ -68,6 +71,9 @@ export const groupGraphPattern: SparqlRule<'groupGraphPattern', PatternGroup> = 
     ACTION(() => {
       for (const mode of clearedModes) {
         C.parseMode.add(mode);
+      }
+      if (isOutermost) {
+        C.parseMode.delete('inGroupGraphPattern');
       }
     });
 

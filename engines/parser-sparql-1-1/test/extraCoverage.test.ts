@@ -122,6 +122,11 @@ describe('extra parser coverage', () => {
     )).toThrow(/An aggregate function is not allowed within an aggregate function/u);
   });
 
+  it('reports the first blank node label reused in the outermost group graph pattern', ({ expect }) => {
+    expect(() => parser.parse('SELECT * { _:a <p> ?o . { _:a <q> ?o . { _:b <p> ?o } _:b <q> ?o } }'))
+      .toThrow(/Detected reuse of blank node across two different basic graph patterns \(_:a\)/u);
+  });
+
   describe('skipValidation in queryOrUpdate', () => {
     it('skips blank node re-use validation when skipValidation is true', ({ expect }) => {
       const result = parser.parse(

@@ -115,7 +115,7 @@ AlgebraIndir<'translateBlankNodesToVariables', Algebra.Operation, [Algebra.Opera
       // Other blank nodes must avoid this name too
       variables.add(labelLoop);
       return AF.dataFactory.variable!(labelLoop);
-    };
+    }
 
     function blankToVariable(term: RDF.Term): RDF.Term {
       if (term.termType === 'BlankNode') {

@@ -17,6 +17,9 @@ import { translateAlgTerm } from './general.js';
 export const translateAlgPathComponent: AstIndir<'translatePathComponent', Path, [Algebra.PropertyPathSymbol]> = {
   name: 'translatePathComponent',
   fun: ({ SUBRULE }) => (_, path) => {
+    if ((path.type === types.ALT || path.type === types.SEQ) && path.input.length === 0) {
+      throw new Error(`Cannot translate an empty ${path.type} path to SPARQL`);
+    }
     switch (path.type) {
       case types.ALT: return SUBRULE(translateAlgAlt, path);
       case types.INV: return SUBRULE(translateAlgInv, path);

@@ -52,6 +52,61 @@ describe('algebra-sparql-1-1 extra coverage', () => {
     });
   });
 
+  describe('multi operations without inputs', () => {
+    const DF = AF.dataFactory;
+    const subject = DF.variable!('s');
+    const object = DF.variable!('o');
+    const triplePattern = AF.createPattern(subject, DF.namedNode('http://p'), object);
+
+    function generateFromAlgebra(operation: Algebra.Operation): string {
+      return generator.generate(F.forcedAutoGenTree(toAst(operation)));
+    }
+
+    it('translates a CONSTRUCT over a union without inputs to an empty VALUES', ({ expect }) => {
+      const constructOperation = AF.createConstruct(AF.createUnion([]), [ triplePattern ]);
+      expect(generateFromAlgebra(constructOperation)).toBe(`CONSTRUCT {
+  ?s <http://p> ?o .
+}
+WHERE {
+  VALUES( ){
+  }
+}`);
+    });
+
+    it('translates a union without inputs inside a join to an empty VALUES that parses back to it', ({ expect }) => {
+      const projectOperation = AF.createProject(
+        AF.createJoin([ AF.createBgp([ triplePattern ]), AF.createUnion([]) ], false),
+        [ subject ],
+      );
+      const query = generateFromAlgebra(projectOperation);
+      expect(query).toBe(`SELECT ?s WHERE {
+  ?s <http://p> ?o .
+  VALUES( ){
+  }
+}`);
+      expect(toAlgebra(parser.parse(query))).toMatchObject({
+        input: { input: [{ type: Types.BGP }, { type: Types.VALUES, variables: [], bindings: []}]},
+      });
+    });
+
+    it.for(<[string, Algebra.PropertyPathSymbol][]> [
+      [ 'alt', AF.createAlt([]) ],
+      [ 'seq', AF.createSeq([]) ],
+    ])('throws on a %s path without inputs', ([ pathType, path ], { expect }) => {
+      const projectOperation = AF.createProject(AF.createPath(subject, path, object), [ subject ]);
+      expect(() => toAst(projectOperation)).toThrow(`Cannot translate an empty ${pathType} path to SPARQL`);
+    });
+
+    it('throws on a path without inputs in the WHERE of an update', ({ expect }) => {
+      const updateOperation = AF.createDeleteInsert(
+        [ AF.createPattern(subject, DF.namedNode('http://p'), object) ],
+        undefined,
+        AF.createPath(subject, AF.createAlt([]), object),
+      );
+      expect(() => toAst(updateOperation)).toThrow('Cannot translate an empty alt path to SPARQL');
+    });
+  });
+
   describe('group BY with BIND extension', () => {
     it('extend outside GROUP', ({ expect }) => {
       const y = AF.dataFactory.variable!('y');

@@ -38,14 +38,21 @@ export const algToSparql: AstIndir<'algToSparql', SparqlQuery, [Algebra.Operatio
     if (op.type === types.NOP) {
       return SUBRULE(toUpdate, []);
     }
+    let queryTranslationError: unknown;
     if (!Object.hasOwn(updateTypes, op.type)) {
       try {
         const result = SUBRULE(translateAlgModifiedQuery, op);
         return <Query> result.patterns[0];
-      } catch {
+      } catch (error) {
         // Not a query, but possibly an update that a patch of translateAlgUpdateOperation supports
+        queryTranslationError = error;
       }
     }
-    return SUBRULE(toUpdate, [ SUBRULE(translateAlgUpdateOperation, <Algebra.Update> op) ]);
+    try {
+      return SUBRULE(toUpdate, [ SUBRULE(translateAlgUpdateOperation, <Algebra.Update> op) ]);
+    } catch (updateTranslationError) {
+      // Report why the query translation failed, since the operation is no update either
+      throw queryTranslationError ?? updateTranslationError;
+    }
   },
 };

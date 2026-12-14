@@ -15,11 +15,13 @@ import type { RdfTermToAst } from './general.js';
 import { translateAlgTerm } from './general.js';
 
 /**
- * Throws when an alternative or sequence path has no inputs, since SPARQL has no syntax for it.
+ * Throws when an alternative, sequence, or negated property set path has no inputs,
+ * since SPARQL has no syntax for it.
  * @param path - the path to check.
  */
-function assertAlgPathHasInputs(path: Algebra.Alt | Algebra.Seq): void {
-  if (path.input.length === 0) {
+function assertAlgPathHasInputs(path: Algebra.Alt | Algebra.Seq | Algebra.Nps): void {
+  const inputs = path.type === types.NPS ? path.iris : path.input;
+  if (inputs.length === 0) {
     throw new Error(`Cannot translate an empty ${path.type} path to SPARQL`);
   }
 }
@@ -66,6 +68,7 @@ export const translateAlgInv: AstIndir<'translateInv', Path, [Algebra.Inv]> = {
   name: 'translateInv',
   fun: ({ SUBRULE }) => ({ astFactory: F }, path) => {
     if (path.path.type === types.NPS) {
+      assertAlgPathHasInputs(path.path);
       const inv: Path[] = path.path.iris.map((iri: RDF.NamedNode) => F.path(
         '^',
         [ <RdfTermToAst<typeof iri>>SUBRULE(translateAlgTerm, iri) ],
@@ -96,6 +99,7 @@ export const translateAlgLink: AstIndir<'translateLink', TermIri, [Algebra.Link]
 export const translateAlgNps: AstIndir<'translateNps', Path, [Algebra.Nps]> = {
   name: 'translateNps',
   fun: ({ SUBRULE }) => ({ astFactory: F }, path) => {
+    assertAlgPathHasInputs(path);
     if (path.iris.length === 1) {
       return F.path('!', [ <RdfTermToAst<typeof path.iris[0]>> SUBRULE(translateAlgTerm, path.iris[0]) ], F.gen());
     }

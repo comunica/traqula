@@ -46,6 +46,8 @@ export const algToSparql: AstIndir<'algToSparql', SparqlQuery, [Algebra.Operatio
       } catch (error) {
         // Not a query, but possibly an update that a patch of translateAlgUpdateOperation supports
         queryTranslationError = error;
+        // The failed query translation can leave state behind that the update translation should not see
+        SUBRULE(resetContext);
       }
     }
     try {
@@ -54,10 +56,9 @@ export const algToSparql: AstIndir<'algToSparql', SparqlQuery, [Algebra.Operatio
       if (queryTranslationError === undefined) {
         throw updateTranslationError;
       }
-      throw new AggregateError(
-        [ queryTranslationError, updateTranslationError ],
-        `Cannot translate a ${op.type} operation as a query or an update`,
-      );
+      const errors = [ queryTranslationError, updateTranslationError ];
+      const reasons = errors.map(error => (<Error> error).message).join('; ');
+      throw new AggregateError(errors, `Cannot translate a ${op.type} operation as a query or an update: ${reasons}`);
     }
   },
 };

@@ -90,6 +90,14 @@ WHERE {
       }));
     });
 
+    it.for([ AF.createNps([]), AF.createInv(AF.createNps([])) ])(
+      'throws on a $type path over a negated property set without inputs',
+      (path, { expect }) => {
+        const projectOperation = AF.createProject(AF.createPath(subject, path, object), [ subject ]);
+        expect(() => toAst(projectOperation)).toThrow('Cannot translate an empty nps path to SPARQL');
+      },
+    );
+
     it('throws on a path without inputs in the WHERE of an update', ({ expect }) => {
       const updateOperation = AF.createDeleteInsert(
         [ triplePattern ],

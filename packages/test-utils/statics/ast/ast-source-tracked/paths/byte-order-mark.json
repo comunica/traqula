@@ -1,0 +1,42 @@
+{
+  "type": "path",
+  "loc": {
+    "sourceLocationType": "inlinedSource",
+    "newSource": "\ufeffex:p/ex:q\n",
+    "start": 0,
+    "end": 9007199254740991,
+    "loc": {
+      "sourceLocationType": "source",
+      "start": 1,
+      "end": 10
+    },
+    "startOnNew": 1,
+    "endOnNew": 10
+  },
+  "items": [
+    {
+      "type": "term",
+      "subType": "namedNode",
+      "value": "p",
+      "loc": {
+        "sourceLocationType": "source",
+        "start": 1,
+        "end": 5
+      },
+      "prefix": "ex"
+    },
+    {
+      "type": "term",
+      "subType": "namedNode",
+      "value": "q",
+      "loc": {
+        "sourceLocationType": "source",
+        "start": 6,
+        "end": 10
+      },
+      "prefix": "ex"
+    }
+  ],
+  "subType": "/",
+  "prefixes": {}
+}

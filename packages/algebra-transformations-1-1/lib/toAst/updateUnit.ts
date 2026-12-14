@@ -9,6 +9,7 @@ import type {
   Quads,
   TermIri,
   TermVariable,
+  TripleNesting,
   Update,
   UpdateOperation,
   UpdateOperationAdd,
@@ -23,10 +24,10 @@ import type {
   UpdateOperationModify,
   UpdateOperationMove,
 } from '@traqula/rules-sparql-1-1';
-import { isomorphic } from 'rdf-isomorphic';
+import equal from 'fast-deep-equal';
 import type * as Algebra from '../algebra.js';
 import { Types } from '../algebra.js';
-import { isVariable, types } from '../toAlgebra/index.js';
+import { types } from '../toAlgebra/index.js';
 import type { AstIndir } from './core.js';
 import type { RdfTermToAst } from './general.js';
 import { translateAlgDatasetClauses, translateAlgPattern, translateAlgTerm } from './general.js';
@@ -70,42 +71,12 @@ export const toUpdate: AstIndir<'toUpdate', Update, [(UpdateOperation | undefine
 
 export const translateAlgCompositeUpdate: AstIndir<'translateCompositeUpdate', Update, [Algebra.CompositeUpdate]> = {
   name: 'translateCompositeUpdate',
-  fun: ({ SUBRULE }) => ({ astFactory: F, transformer }, op) => {
-    const operations = op.updates
-      .map(update => update.type === Types.NOP ? undefined : SUBRULE(translateAlgUpdateOperation, update));
-    // INSERT DATA and INSERT {} WHERE {} share one algebra, which toAst prints as INSERT DATA.
-    // INSERT DATA may however not reuse the blank node labels of another INSERT DATA in the same request,
-    // while the equivalent INSERT {} WHERE {} may - so fall back to that form when labels collide.
-    // "The same blank node identifier cannot be used in: [...] two INSERT DATA operations within a single SPARQL update
-    // request", yet it "can occur in different QuadPattern clauses" - https://www.w3.org/TR/sparql12-query/#grammarBNodes
-    // Both forms insert fresh blank nodes: with the single empty solution of `WHERE {}`, OpDeleteInsert reduces to
-    // OpInsertData - https://www.w3.org/TR/sparql12-update/#def_insertdataoperation
-    // and https://www.w3.org/TR/sparql12-update/#def_deleteinsertoperation
-    const insertDataLabels = new Set<string>();
-    const updateOperations = operations.map((operation) => {
-      if (!operation || !F.isUpdateOperationInsertData(operation)) {
-        return operation;
-      }
-      const labels = new Set<string>();
-      transformer.visitNodeSpecific(operation, {}, { term: { blankNode: { visitor: (blankNode) => {
-        labels.add(blankNode.label);
-      } }}});
-      if ([ ...labels ].some(label => insertDataLabels.has(label))) {
-        return F.updateOperationModify(
-          operation.loc,
-          operation.data,
-          [],
-          F.patternGroup([], F.gen()),
-          F.datasetClauses([], F.gen()),
-        );
-      }
-      for (const label of labels) {
-        insertDataLabels.add(label);
-      }
-      return operation;
-    });
-    return SUBRULE(toUpdate, updateOperations);
-  },
+  fun: ({ SUBRULE }) => (_, op) => SUBRULE(
+    toUpdate,
+    op.updates.map(update => update.type === Types.NOP ?
+      undefined :
+      SUBRULE(translateAlgUpdateOperation, update)),
+  ),
 };
 
 type LikeModify = UpdateOperationModify
@@ -168,8 +139,8 @@ AstIndir<'cleanUpUpdateOperationModify', LikeModify, [UpdateOperationModify, Alg
   name: 'cleanUpUpdateOperationModify',
   fun: () => (_, update, op) => {
     const copy = { ...update };
-    // Check Insert Data
-    if (!op.delete && !op.where) {
+    // Without WHERE, the operation is INSERT DATA or DELETE DATA, as documented on Algebra.DeleteInsert
+    if (!op.where && !op.delete) {
       const asInsert = <UpdateOperationInsertData & { delete?: unknown; where?: unknown }> <unknown> copy;
       asInsert.subType = 'insertdata';
       asInsert.data = copy.insert;
@@ -177,25 +148,17 @@ AstIndir<'cleanUpUpdateOperationModify', LikeModify, [UpdateOperationModify, Alg
       delete asInsert.where;
       return asInsert;
     }
-    // Check DeleteWhere or DeleteData
-    if (!op.insert && !op.where) {
-      const asCasted =
-        <(UpdateOperationDeleteData | UpdateOperationDeleteWhere) & { insert?: unknown; where?: unknown }>
-          <unknown> copy;
-      asCasted.data = copy.delete;
-      delete asCasted.insert;
-      delete asCasted.where;
-      if (op.delete!.some(pattern =>
-        isVariable(pattern.subject) || isVariable(pattern.predicate) || isVariable(pattern.object))) {
-        asCasted.subType = 'deletewhere';
-      } else {
-        asCasted.subType = 'deletedata';
-      }
-      return asCasted;
+    if (!op.where && !op.insert) {
+      const asDelete = <UpdateOperationDeleteData & { insert?: unknown; where?: unknown }> <unknown> copy;
+      asDelete.subType = 'deletedata';
+      asDelete.data = copy.delete;
+      delete asDelete.insert;
+      delete asDelete.where;
+      return asDelete;
     }
-    // Check if deleteWhere when modify but isomorphic.
+    // DELETE WHERE when the template equals the WHERE patterns term for term.
     // An empty DELETE template has no delete key, e.g. `DELETE WHERE {}`.
-    if (!op.insert && op.where && op.where.type === 'bgp' && isomorphic(op.delete ?? [], op.where.patterns)) {
+    if (!op.insert && op.where?.type === types.BGP && equal(op.delete ?? [], op.where.patterns)) {
       const asCasted = <UpdateOperationDeleteWhere & { where?: unknown; delete?: unknown }> <unknown> copy;
       asCasted.data = copy.delete;
       delete asCasted.where;
@@ -295,6 +258,8 @@ export const translateAlgCopy: AstIndir<'translateCopy', UpdateOperationCopy, [A
     ),
 };
 
+type GraphPatterns = { graph: RDF.Term; triples: TripleNesting[] };
+
 /**
  * Similar to removeQuads but more simplified for UPDATES
  */
@@ -304,25 +269,25 @@ export const convertAlgUpdatePatterns: AstIndir<'convertUpdatePatterns', Quads[]
     if (!patterns) {
       return [];
     }
-    const graphs: Record<string, Algebra.Pattern[]> = Object.create(null);
+
+    // Keyed by term type, then value, keeping `?g` and `<g>` apart without building a key string per pattern
+    const graphPatternsByTermType: Record<string, Record<string, GraphPatterns>> = Object.create(null);
+    const graphPatterns: GraphPatterns[] = [];
     for (const pattern of patterns) {
-      const graph = pattern.graph.value;
-      if (!graphs[graph]) {
-        graphs[graph] = [];
+      const graphPatternsByValue = graphPatternsByTermType[pattern.graph.termType] ??= Object.create(null);
+      let graphPatternsOfGraph = graphPatternsByValue[pattern.graph.value];
+      if (!graphPatternsOfGraph) {
+        graphPatternsOfGraph = { graph: pattern.graph, triples: []};
+        graphPatternsByValue[pattern.graph.value] = graphPatternsOfGraph;
+        graphPatterns.push(graphPatternsOfGraph);
       }
-      graphs[graph].push(pattern);
+      graphPatternsOfGraph.triples.push(SUBRULE(translateAlgPattern, pattern));
     }
-    return Object.keys(graphs).map((graph) => {
-      const patternBgp = F.patternBgp(graphs[graph].map(x => SUBRULE(translateAlgPattern, x)), F.gen());
-      // If DefaultGraph, de not wrap
-      if (graph === '') {
-        return patternBgp;
-      }
-      return F.graphQuads(
-        <TermIri | TermVariable> SUBRULE(translateAlgTerm, graphs[graph][0].graph),
-        patternBgp,
-        F.gen(),
-      );
+    return graphPatterns.map(({ graph, triples }) => {
+      const patternBgp = F.patternBgp(triples, F.gen());
+      return graph.termType === 'DefaultGraph' ?
+        patternBgp :
+        F.graphQuads(<TermIri | TermVariable> SUBRULE(translateAlgTerm, graph), patternBgp, F.gen());
     });
   },
 };

@@ -7,6 +7,7 @@ import type {
   ContextConfigs,
   findAllVariables,
   generateFreshVar,
+  queryVariables,
   mapAggregate,
   recurseGraph,
   registerContextDefinitions,
@@ -30,6 +31,7 @@ import type {
   translatePathPredicate,
   translateQuad,
   translateQuery,
+  translateQueryBody,
   translateSingleUpdate,
   translateTerm,
   translateTripleCollection,
@@ -81,6 +83,7 @@ export const toAlgebra12Builder = IndirBuilder
       [T12.SparqlQuery | T12.TripleNesting | T12.TripleCollection | T12.Path | T12.Term],
     ];
     [generateFreshVar.name]: [RDF.Variable, []];
+    [queryVariables.name]: [Set<string>, []];
     // Path
     [translatePath.name]: [(A.Path | A.Pattern)[], [FlattenedTriple & { predicate: T12.PathPure }]];
     [translatePathPredicate.name]: [A.PropertyPathSymbol, [RDF.NamedNode | T12.Path]];
@@ -112,6 +115,7 @@ export const toAlgebra12Builder = IndirBuilder
     [translateUpdateGraphLoad.name]: [A.Load, [T12.UpdateOperationLoad]];
     // ToAlgebra
     [translateQuery.name]: [A.Operation, [T12.SparqlQuery, boolean | undefined, boolean | undefined]];
+    [translateQueryBody.name]: [A.Operation, [T12.Query]];
   }>();
 
 const toAlgebra12Transformer = toAlgebra12Builder.build();

@@ -481,6 +481,9 @@ export interface DeleteInsert extends BaseOperation {
   //  Now toAlgebra translates both to undefined, so `DELETE {}` and `INSERT {}` share one algebra.
   delete?: Pattern[];
   insert?: Pattern[];
+  /**
+   * Absent only for DATA operations; an empty `WHERE {}` is an empty BGP, yielding one empty solution.
+   */
   where?: Operation;
 }
 

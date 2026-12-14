@@ -48,8 +48,9 @@ export class AstCoreFactory implements AstCoreFactoryArgs {
    * @param obj
    */
   public isLocalized(obj: unknown): obj is Localized {
-    return typeof obj === 'object' && obj !== null && 'loc' in obj &&
-      typeof obj.loc === 'object' && obj.loc !== null && 'sourceLocationType' in obj.loc;
+    // Reading a missing loc gives undefined, so no separate 'loc' in obj check is needed.
+    const loc: unknown = typeof obj === 'object' && obj !== null && (<{ loc?: unknown }> obj).loc;
+    return typeof loc === 'object' && loc !== null && 'sourceLocationType' in loc;
   }
 
   /**

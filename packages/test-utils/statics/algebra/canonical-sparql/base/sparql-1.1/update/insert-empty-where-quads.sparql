@@ -1,0 +1,5 @@
+INSERT {
+  ?s <http://example.org/p> <http://example.org/o> .
+}
+WHERE {
+}

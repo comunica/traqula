@@ -24,7 +24,11 @@
             "value": "http://example.org/g1"
           }
         }
-      ]
+      ],
+      "where": {
+        "type": "bgp",
+        "patterns": []
+      }
     },
     {
       "type": "deleteinsert",
@@ -49,7 +53,11 @@
             "value": "http://example.org/g2"
           }
         }
-      ]
+      ],
+      "where": {
+        "type": "bgp",
+        "patterns": []
+      }
     },
     {
       "type": "deleteinsert",
@@ -74,7 +82,11 @@
             "value": ""
           }
         }
-      ]
+      ],
+      "where": {
+        "type": "bgp",
+        "patterns": []
+      }
     }
   ]
 }

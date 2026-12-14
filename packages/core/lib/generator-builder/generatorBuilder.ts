@@ -262,6 +262,14 @@ export class GeneratorBuilder<Context, Names extends string, RuleDefs extends Ge
    * @returns An object with a method for each registered rule name.
    */
   public build(): GeneratorFromRules<Context, Names, RuleDefs> {
-    return <GeneratorFromRules<Context, Names, RuleDefs>> new DynamicGenerator(this.rules);
+    const generator = new DynamicGenerator<Context, Names, RuleDefs>(this.rules);
+    // V8 keeps an object with a property per rule in a slow dictionary.
+    // Every print reads the generator, so the entry points get an object of their own.
+    const entryPoints: Record<string, (input: any, context: any, args: any) => string> = {};
+    // eslint-disable-next-line ts/no-unnecessary-type-assertion
+    for (const rule of <GeneratorRule[]> Object.values(this.rules)) {
+      entryPoints[rule.name] = (input, context, args) => generator.generate(rule, input, context, args);
+    }
+    return <GeneratorFromRules<Context, Names, RuleDefs>> <unknown> entryPoints;
   }
 }

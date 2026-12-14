@@ -21,14 +21,12 @@ describe('dynamicGenerator newLine with existing newline in buffer', () => {
   });
 });
 
-describe('dynamicGenerator ENSURE already-ends-with and willPrint-starts-with', () => {
-  it('skips ensure when buffer already ends with the desired string', ({ expect }) => {
+describe('dynamicGenerator ENSURE', () => {
+  it('adds nothing when the output already ends with the string', ({ expect }) => {
     const rule: GeneratorRule<GenerateContext, 'myRule', { val: string }, []> = {
       name: 'myRule',
       gImpl: ({ PRINT, ENSURE }) => (ast: { val: string }) => {
-        // Buffer ends with ' '
         PRINT(' ');
-        // Already ends with ' ' -> if block is SKIPPED
         ENSURE(' ');
         PRINT(ast.val);
       },
@@ -38,19 +36,78 @@ describe('dynamicGenerator ENSURE already-ends-with and willPrint-starts-with', 
     expect(result).toBe(' test');
   });
 
-  it('skips pushing when willPrint starts with ensured string (line 174 false branch)', ({ expect }) => {
+  it('adds nothing when the output already ends with the string over several prints', ({ expect }) => {
     const rule: GeneratorRule<GenerateContext, 'myRule', { val: string }, []> = {
       name: 'myRule',
       gImpl: ({ PRINT, ENSURE }) => (ast: { val: string }) => {
-        // Register to ensure a space before next PRINT
+        PRINT('a');
+        PRINT('b');
+        ENSURE('ab');
+        PRINT(ast.val);
+      },
+    };
+    const gen = GeneratorBuilder.create(<const>[ rule ]).build();
+    expect(gen.myRule({ val: 'test' }, { origSource: '' })).toBe('abtest');
+  });
+
+  it('adds nothing when the next print starts with the string', ({ expect }) => {
+    const rule: GeneratorRule<GenerateContext, 'myRule', { val: string }, []> = {
+      name: 'myRule',
+      gImpl: ({ PRINT, ENSURE }) => (ast: { val: string }) => {
         ENSURE(' ');
-        // WillPrint starts with ' ' -> skip pushing space
         PRINT(` ${ast.val}`);
       },
     };
     const gen = GeneratorBuilder.create(<const>[ rule ]).build();
     const result = gen.myRule({ val: 'test' }, { origSource: '' });
     expect(result).toBe(' test');
+  });
+});
+
+describe('dynamicGenerator ENSURE_EITHER', () => {
+  it('adds nothing when the output already ends with one of the alternatives', ({ expect }) => {
+    const rule: GeneratorRule<GenerateContext, 'myRule', { val: string }, []> = {
+      name: 'myRule',
+      gImpl: ({ PRINT, ENSURE_EITHER }) => (ast: { val: string }) => {
+        PRINT('a\n');
+        ENSURE_EITHER(' ', '\n');
+        PRINT(ast.val);
+      },
+    };
+    const gen = GeneratorBuilder.create(<const>[ rule ]).build();
+    expect(gen.myRule({ val: 'test' }, { origSource: '' })).toBe('a\ntest');
+  });
+
+  it('adds nothing when the next print starts with one of the alternatives', ({ expect }) => {
+    const rule: GeneratorRule<GenerateContext, 'myRule', { val: string }, []> = {
+      name: 'myRule',
+      gImpl: ({ PRINT, ENSURE_EITHER }) => (ast: { val: string }) => {
+        PRINT('a');
+        ENSURE_EITHER(' ', '\n');
+        PRINT(`\n${ast.val}`);
+      },
+    };
+    const gen = GeneratorBuilder.create(<const>[ rule ]).build();
+    expect(gen.myRule({ val: 'test' }, { origSource: '' })).toBe('a\ntest');
+  });
+});
+
+describe('dynamicGenerator SUBRULE with multiple arguments', () => {
+  it('passes every extra argument to the called rule', ({ expect }) => {
+    const callee: GeneratorRule<GenerateContext, 'callee', { val: string }, [string, string]> = {
+      name: 'callee',
+      gImpl: ({ PRINT }) => (ast, _context, first, second) => {
+        PRINT(ast.val, first, second);
+      },
+    };
+    const caller: GeneratorRule<GenerateContext, 'caller', { val: string }, []> = {
+      name: 'caller',
+      gImpl: ({ SUBRULE }) => (ast) => {
+        SUBRULE(callee, ast, '1', '2');
+      },
+    };
+    const gen = GeneratorBuilder.create(<const>[ caller, callee ]).build();
+    expect(gen.caller({ val: 'x' }, { origSource: '' })).toBe('x12');
   });
 });
 

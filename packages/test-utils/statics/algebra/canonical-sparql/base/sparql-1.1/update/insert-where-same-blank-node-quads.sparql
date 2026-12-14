@@ -1,7 +1,9 @@
-INSERT DATA {
+INSERT {
   GRAPH <http://example.org/g1> {
     _:e_b <http://example.org/p> <http://example.org/o> .
   }
+}
+WHERE {
 }
 ;
 INSERT {
@@ -12,6 +14,8 @@ INSERT {
 WHERE {
 }
 ;
-INSERT DATA {
+INSERT {
   _:e_c <http://example.org/p> <http://example.org/o> .
+}
+WHERE {
 }

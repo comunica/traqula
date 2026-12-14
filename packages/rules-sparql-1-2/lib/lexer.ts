@@ -57,7 +57,7 @@ const iriCharSource = /[^\u0000-\u0020"<>\\^`{|}]/.source;
  */
 export const iriRef = createToken({
   name: 'IriRef',
-  pattern: new RegExp(`<((${iriCharSource})|(${ucharSource}))*>`),
+  pattern: new RegExp(`<(?:${iriCharSource}|${ucharSource})*>`),
 });
 
 /**
@@ -66,7 +66,7 @@ export const iriRef = createToken({
  */
 export const stringLiteral1 = createToken({
   name: 'StringLiteral1',
-  pattern: new RegExp(`'(([^\\u0027\\u005C\\u000A\u000D])|(${echarSource})|(${ucharSource}))*'`),
+  pattern: new RegExp(`'(?:[^\\u0027\\u005C\\u000A\u000D]|${echarSource}|${ucharSource})*'`),
 });
 
 /**
@@ -75,7 +75,7 @@ export const stringLiteral1 = createToken({
  */
 export const stringLiteral2 = createToken({
   name: 'StringLiteral2',
-  pattern: new RegExp(`"(([^\\u0022\\u005C\\u000A\\u000D])|(${echarSource})|(${ucharSource}))*"`),
+  pattern: new RegExp(`"(?:[^\\u0022\\u005C\\u000A\\u000D]|${echarSource}|${ucharSource})*"`),
 });
 
 /**
@@ -84,7 +84,7 @@ export const stringLiteral2 = createToken({
  */
 export const stringLiteralLong1 = createToken({
   name: 'StringLiteralLong1',
-  pattern: new RegExp(`'''(('|(''))?([^'\\\\]|(${echarSource})|(${ucharSource})))*'''`),
+  pattern: new RegExp(`'''(?:(?:'|'')?(?:[^'\\\\]|${echarSource}|${ucharSource}))*'''`),
 });
 
 /**
@@ -93,7 +93,7 @@ export const stringLiteralLong1 = createToken({
  */
 export const stringLiteralLong2 = createToken({
   name: 'StringLiteralLong2',
-  pattern: new RegExp(`"""(("|(""))?([^"\\\\]|(${echarSource})|(${ucharSource})))*"""`),
+  pattern: new RegExp(`"""(?:(?:"|"")?(?:[^"\\\\]|${echarSource}|${ucharSource}))*"""`),
 });
 
 export const sparql12LexerBuilder = LexerBuilder

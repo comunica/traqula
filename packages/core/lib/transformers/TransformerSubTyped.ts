@@ -26,11 +26,13 @@ function findCallback(
   if (!isNode(value)) {
     return undefined;
   }
-  const specificEntry = value.subType ? nodeSpecificCallBacks[value.type]?.[value.subType] : undefined;
+  // Read once, as a traversal finds a callback for every node it visits
+  const { type, subType } = <Partial<SubTyped> & Typed> value;
+  const specificEntry = subType ? nodeSpecificCallBacks[type]?.[subType] : undefined;
   if (callbackName === undefined) {
-    return specificEntry ?? nodeCallBacks[value.type];
+    return specificEntry ?? nodeCallBacks[type];
   }
-  return specificEntry?.[callbackName] ?? nodeCallBacks[value.type]?.[callbackName];
+  return specificEntry?.[callbackName] ?? nodeCallBacks[type]?.[callbackName];
 }
 
 /**

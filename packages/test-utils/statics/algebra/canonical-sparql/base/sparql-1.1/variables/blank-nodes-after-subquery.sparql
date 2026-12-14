@@ -1,0 +1,8 @@
+SELECT ?e_a ?q ?s WHERE {
+  {
+    SELECT ?s WHERE {
+      ?s ?p ?o .
+    }
+  }
+  _:e_a ?q ?e_a .
+}

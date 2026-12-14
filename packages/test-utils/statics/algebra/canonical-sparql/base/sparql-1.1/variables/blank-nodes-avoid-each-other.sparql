@@ -1,0 +1,4 @@
+SELECT ?e_a ?o WHERE {
+  _:e_a <http://example.org/p> ?e_a .
+  _:e_a0 <http://example.org/q> ?o .
+}

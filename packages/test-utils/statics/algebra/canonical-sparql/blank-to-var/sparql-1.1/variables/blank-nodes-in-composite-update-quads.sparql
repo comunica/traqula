@@ -1,0 +1,15 @@
+DELETE {
+  ?s <http://example.org/p> ?o .
+}
+WHERE {
+  ?e_b <http://example.org/q> ?s .
+  ?s <http://example.org/p> ?o .
+}
+;
+INSERT {
+  ?s <http://example.org/r> ?o .
+}
+WHERE {
+  ?e_b0 <http://example.org/q> ?s .
+  ?s <http://example.org/p> ?o .
+}

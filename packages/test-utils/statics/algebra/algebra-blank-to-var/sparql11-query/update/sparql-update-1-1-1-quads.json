@@ -25,5 +25,9 @@
         "value": ""
       }
     }
-  ]
+  ],
+  "where": {
+    "type": "bgp",
+    "patterns": []
+  }
 }

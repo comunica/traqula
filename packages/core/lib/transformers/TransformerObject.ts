@@ -421,10 +421,7 @@ export class TransformerObject {
           visitChildrenOf(copy, { visitChildren, ignoreKeys, shallowKeys, copiesSteps: copyFlag });
           return;
         }
-        for (const key in copy) {
-          if (!Object.hasOwn(copy, key)) {
-            continue;
-          }
+        for (const key of Object.keys(copy)) {
           const val = (<Record<string, unknown>> copy)[key];
 
           // If shallow copy required, do
@@ -664,10 +661,7 @@ export class TransformerObject {
       }
       // In any other case, push the children, ignoring ignoreKeys and shallowKeys.
       // Creating shallow copies of shallowKeys, even when they are ignored.
-      for (const key in newAsRecord) {
-        if (!Object.hasOwn(newAsRecord, key)) {
-          continue;
-        }
+      for (const key of Object.keys(newAsRecord)) {
         const val = newAsRecord[key];
         if (val !== null && typeof val === 'object') {
           if (shallowKeys?.has(key)) {
@@ -822,10 +816,7 @@ export class TransformerObject {
           visitChildrenOf(curObject, { visitChildren, ignoreKeys, shallowKeys: undefined, copiesSteps: false });
           return;
         }
-        for (const key in curObject) {
-          if (!Object.hasOwn(curObject, key)) {
-            continue;
-          }
+        for (const key of Object.keys(curObject)) {
           if (ignoreKeys && ignoreKeys.has(key)) {
             continue;
           }

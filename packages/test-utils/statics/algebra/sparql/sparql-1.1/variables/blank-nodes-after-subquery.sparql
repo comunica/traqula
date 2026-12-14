@@ -1,0 +1,4 @@
+SELECT * WHERE {
+  { SELECT ?s WHERE { ?s ?p ?o } }
+  _:a ?q ?e_a .
+}

@@ -500,18 +500,6 @@ GROUP BY ?s`);
     });
   });
 
-  describe('delete WHERE round-trip', () => {
-    it('converts delete-only algebra to deletewhere when patterns contain variables', ({ expect }) => {
-      const s = AF.dataFactory.variable!('s');
-      const p = AF.dataFactory.namedNode('http://p');
-      const o = AF.dataFactory.namedNode('http://o');
-      const deletePattern = AF.createPattern(s, p, o, AF.dataFactory.defaultGraph());
-      const deleteInsert = AF.createDeleteInsert([ deletePattern ]);
-      const result = toAst(<Algebra.Operation>deleteInsert);
-      expect(result).toMatchObject({ updates: [{ operation: { subType: 'deletewhere' }}]});
-    });
-  });
-
   describe('translateAlgCompositeUpdate with NOP', () => {
     it('covers the NOP true branch in composite update map', ({ expect }) => {
       const nop = AF.createNop();

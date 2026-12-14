@@ -106,6 +106,7 @@ AlgebraIndir<'translateBlankNodesToVariables', Algebra.Operation, [Algebra.Opera
     let variables: Set<string> | undefined;
 
     function uniqueVar(label: string): RDF.Variable {
+      // The set of the context itself: variables === c.variables
       variables ??= SUBRULE(queryVariables);
       let counter = 0;
       let labelLoop = label;

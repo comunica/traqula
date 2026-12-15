@@ -8,6 +8,7 @@
     { "path": "packages/core" },
     { "path": "packages/core-ast" },
     { "path": "packages/generator-rules-sparql-1-1" },
+    { "path": "packages/generator-rules-sparql-1-2" },
     { "path": "packages/rules-sparql-1-1" },
     { "path": "packages/rules-sparql-1-1-adjust" },
     { "path": "packages/rules-sparql-1-2" },

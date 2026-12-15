@@ -1,5 +1,6 @@
 import type { GeneratorRule, traqulaIndentation, traqulaNewlineAlternative } from '@traqula/core-ast';
 import type { AstFactory } from './astFactory.js';
+import type { Expression } from './Sparql11types.js';
 import type { AstTransformer } from './utils.js';
 
 export interface SparqlContext {
@@ -78,3 +79,16 @@ export type SparqlGeneratorRule<
    */
   ParamType extends any[] = [],
 > = GeneratorRule<SparqlGeneratorContext, NameType, ReturnType, ParamType>;
+
+/**
+ * The keys of a query that the query rule handles, instead of the rules for the specific query types.
+ */
+export type HandledByBase = 'type' | 'context' | 'values';
+
+/**
+ * The value of an [[71]](https://www.w3.org/TR/sparql11-query/#rArgList) argument list.
+ */
+export interface IArgList {
+  args: Expression[];
+  distinct: boolean;
+}

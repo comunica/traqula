@@ -1,6 +1,6 @@
+import { AstFactory, completeGeneratorContext } from '@traqula/ast-sparql-1-1';
 import { traqulaIndentation } from '@traqula/core-ast';
 import { Parser } from '@traqula/parser-sparql-1-1';
-import { AstFactory, completeGeneratorContext } from '@traqula/ast-sparql-1-1';
 import { beforeEach, describe, it } from 'vitest';
 import { Generator, sparql11GeneratorBuilder } from '../lib/index.js';
 

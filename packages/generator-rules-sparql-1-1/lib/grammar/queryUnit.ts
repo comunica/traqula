@@ -1,4 +1,5 @@
 import type {
+  HandledByBase,
   Query,
   QueryAsk,
   QueryConstruct,
@@ -16,7 +17,7 @@ import { solutionModifier } from './solutionModifier.js';
 import { triplesBlock } from './tripleBlock.js';
 import { inlineData, whereClause } from './whereClause.js';
 
-export type HandledByBase = 'type' | 'context' | 'values';
+export type { HandledByBase } from '@traqula/ast-sparql-1-1';
 
 /**
  * [[2]](https://www.w3.org/TR/sparql11-query/#rQuery)

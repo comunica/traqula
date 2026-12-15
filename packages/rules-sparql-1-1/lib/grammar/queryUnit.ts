@@ -1,4 +1,5 @@
 import type {
+  HandledByBase,
   PatternBgp,
   PatternBind,
   PatternValues,
@@ -32,7 +33,7 @@ export const queryUnit: SparqlGrammarRule<'queryUnit', Query> = <const> {
   impl: ({ SUBRULE }) => () => SUBRULE(query),
 };
 
-export type HandledByBase = gen.HandledByBase;
+export type { HandledByBase } from '@traqula/ast-sparql-1-1';
 
 /**
  * [[2]](https://www.w3.org/TR/sparql11-query/#rQuery)

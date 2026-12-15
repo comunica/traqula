@@ -1,4 +1,4 @@
-import { AstFactory, completeGeneratorContext } from '@traqula/rules-sparql-1-2';
+import { AstFactory, completeGeneratorContext } from '@traqula/ast-sparql-1-2';
 import { beforeEach, describe, it } from 'vitest';
 import { Generator, sparql12GeneratorBuilder } from '../lib/index.js';
 

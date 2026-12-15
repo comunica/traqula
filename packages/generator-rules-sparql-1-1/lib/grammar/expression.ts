@@ -1,4 +1,5 @@
 import type {
+  IArgList,
   Expression,
   ExpressionFunctionCall,
   TermIri,
@@ -35,15 +36,10 @@ export const argList: SparqlGeneratorRule<'argList', Wrap<IArgList>> = <const> {
   },
 };
 
-/**
- * [[71]](https://www.w3.org/TR/sparql11-query/#rArgList)
- */
-export interface IArgList {
-  args: Expression[];
-  distinct: boolean;
-}
-
 const binaryInfixOperators = new Set([ '||', '&&', '=', '!=', '<', '>', '<=', '>=', '+', '-', '*', '/' ]);
+
+export type { IArgList } from '@traqula/ast-sparql-1-1';
+
 /**
  * The prefix operators of an expression operation, mapped to the symbol they are generated as.
  */

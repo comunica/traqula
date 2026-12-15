@@ -1,8 +1,8 @@
-import type { SourceLocationStringReplace } from '@traqula/core';
-import { traqulaIndentation, GeneratorBuilder } from '@traqula/core';
+import type * as T11 from '@traqula/ast-sparql-1-2';
+import { AstFactory, AstTransformer, completeGeneratorContext } from '@traqula/ast-sparql-1-2';
+import type { SourceLocationStringReplace } from '@traqula/core-ast';
+import { traqulaIndentation, GeneratorBuilder } from '@traqula/core-ast';
 import { Parser } from '@traqula/parser-sparql-1-2';
-import type * as T11 from '@traqula/rules-sparql-1-2';
-import { AstFactory, AstTransformer, completeGeneratorContext } from '@traqula/rules-sparql-1-2';
 import { beforeEach, describe, it } from 'vitest';
 import { Generator, sparql12GeneratorBuilder } from '../lib/index.js';
 

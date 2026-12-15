@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { traqulaIndentation } from '@traqula/core-ast';
 import type * as T11 from '@traqula/ast-sparql-1-1';
 import { AstFactory } from '@traqula/ast-sparql-1-1';
+import { traqulaIndentation } from '@traqula/core-ast';
 import { positiveTest, getStaticFilePath } from '@traqula/test-utils';
 import { describe, it } from 'vitest';
 import { Generator } from '../lib/index.js';

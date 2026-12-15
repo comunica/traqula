@@ -7,12 +7,15 @@
     "outDir": "dist/esm"
   },
   "references": [
-    { "path": "../../packages/core" },
-    { "path": "../../packages/rules-sparql-1-1" },
-    { "path": "../../packages/rules-sparql-1-2" },
-    { "path": "../../packages/test-utils" },
+    { "path": "../generator-sparql-1-1" },
     { "path": "../parser-sparql-1-1" },
-    { "path": "../generator-sparql-1-1" }
+    { "path": "../../packages/ast-sparql-1-1" },
+    { "path": "../../packages/ast-sparql-1-2" },
+    { "path": "../../packages/core-ast" },
+    { "path": "../../packages/generator-rules-sparql-1-1" },
+    { "path": "../../packages/generator-rules-sparql-1-2" },
+    { "path": "../../packages/rules-sparql-1-2" },
+    { "path": "../../packages/test-utils" }
   ],
   "include": ["lib/**/*.ts", "test/**/*.ts"],
   "exclude": ["dist/**"]

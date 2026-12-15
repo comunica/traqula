@@ -1,4 +1,5 @@
 import type {
+  IArgList,
   Expression,
   ExpressionFunctionCall,
   ExpressionOperation,
@@ -26,7 +27,7 @@ import { validateFunctionCall } from './validation.js';
 /**
  * [[71]](https://www.w3.org/TR/sparql11-query/#rArgList)
  */
-export type IArgList = gen.IArgList;
+export type { IArgList } from '@traqula/ast-sparql-1-1';
 export const argList: SparqlRule<'argList', Wrap<IArgList>> = <const> {
   name: 'argList',
   impl: ({ ACTION, CONSUME, SUBRULE1, OPTION, OR, AT_LEAST_ONE_SEP }) => C =>

@@ -18,6 +18,10 @@ export interface AlgebraContext {
    */
   uncollectedVariables?: object;
   varCount: number;
+  /**
+   * @deprecated See {@link ContextConfigs.quads}.
+   */
+  // TODO(major): remove
   useQuads: boolean;
   algebraFactory: AlgebraFactory;
   transformer: AstTransformer;
@@ -56,6 +60,15 @@ export const defaultAstTransformer = new AstTransformer();
 
 export interface ContextConfigs extends TransformerConfigs {
   dataFactory?: RDF.DataFactory<RDF.BaseQuad> & { variable: Function };
+  /**
+   * Whether to push every GRAPH into the patterns it contains, making them quad patterns,
+   * instead of keeping it as a `graph` operation. Default false.
+   * @deprecated Pushing every GRAPH into the patterns it contains changes the meaning of some queries,
+   * e.g. with MINUS, EXISTS, or a FILTER on the graph variable.
+   * Translate without quads, and push `graph` operations down only where that keeps the meaning,
+   * as the graph pushdown optimizer of Comunica does (`@comunica/actor-optimize-query-operation-graph-pushdown`).
+   */
+  // TODO(major): remove
   quads?: boolean;
   prefixes?: Record<string, string>;
   baseIRI?: string;

@@ -142,11 +142,21 @@ Conversions between the two are implied by the operations used.
 
 #### Quads
 
+**Deprecated:** the `quads` option will be removed in the next major version.
+Pushing every `graph` operation into the patterns it contains changes the meaning of some queries,
+e.g. with `MINUS`, `EXISTS`, or a `FILTER` on the graph variable.
+Translate without quads, and push `graph` operations down only where that keeps the meaning,
+as the graph pushdown optimizer of Comunica does (`@comunica/actor-optimize-query-operation-graph-pushdown`).
+
 The `translate` function has an optional second parameter
 indicating whether patterns should be translated to triple or quad patterns.
 In the case of quads the `graph` operation will be removed
 and embedded into the patterns it contained.
 The default value for this parameter is `false`.
+For update queries, even in the case of `quads: false`, the DELETE and INSERT templates are always converted to quads.
+The WHERE clause, including that of the `DELETE WHERE` shortcut, follows the `quads` option.
+With `quads: false`, `WITH <g>` (without `USING`) is translated by wrapping the WHERE clause in a `graph` operation for `<g>`,
+following the [formal mapping of SPARQL Update](https://www.w3.org/TR/sparql12-update/#mappingRequestsToOperations).
 ```
 PREFIX : <http://www.example.org/>
 
@@ -288,5 +298,5 @@ and the project operation always gets used (even in the case of `SELECT *`).
 ## A note on tests
 
 Every test consists of a sparql file and a corresponding json file containing the algebra result.
-Tests ending with `(quads)` in their name are tested/generated with `quads: true` in the options.
+Tests ending with `-quads` in their name are tested/generated with `quads: true` in the options.
 Tests ending with `-named-aggregators` in their name are tested/generated with a `namedAggregatorCallback` that only accepts `http://example.org/median`.

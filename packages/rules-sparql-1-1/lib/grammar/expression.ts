@@ -6,12 +6,12 @@ import type {
   TermLiteral,
 } from '@traqula/ast-sparql-1-1';
 import type { ImplArgs, RuleDefReturn, Wrap } from '@traqula/core';
+import { gram as gen } from '@traqula/generator-rules-sparql-1-1';
 import * as l from '../lexer/index.js';
 import type { SparqlGrammarRule, SparqlRule } from '../sparql11HelperTypes.js';
-import { aggregate, builtInCall } from './builtIn.js';
+import { builtInCall } from './builtIn.js';
 import {
   var_,
-  varOrTerm,
 } from './general.js';
 import {
   booleanLiteral,
@@ -22,15 +22,11 @@ import {
   rdfLiteral,
 } from './literals.js';
 import { validateFunctionCall } from './validation.js';
-import { groupGraphPattern } from './whereClause.js';
 
 /**
  * [[71]](https://www.w3.org/TR/sparql11-query/#rArgList)
  */
-export interface IArgList {
-  args: Expression[];
-  distinct: boolean;
-}
+export type IArgList = gen.IArgList;
 export const argList: SparqlRule<'argList', Wrap<IArgList>> = <const> {
   name: 'argList',
   impl: ({ ACTION, CONSUME, SUBRULE1, OPTION, OR, AT_LEAST_ONE_SEP }) => C =>
@@ -60,23 +56,7 @@ export const argList: SparqlRule<'argList', Wrap<IArgList>> = <const> {
           C.astFactory.wrap({ args, distinct }, C.astFactory.sourceLocation(open, close)));
       } },
     ]),
-  gImpl: ({ SUBRULE, PRINT_WORD }) => (ast, { astFactory: F }) => {
-    F.printFilter(ast, () => {
-      PRINT_WORD('(');
-      if (ast.val.distinct) {
-        PRINT_WORD('DISTINCT');
-      }
-    });
-    const [ head, ...tail ] = ast.val.args;
-    if (head) {
-      SUBRULE(expression, head);
-    }
-    for (const expr of tail) {
-      F.printFilter(ast, () => PRINT_WORD(','));
-      SUBRULE(expression, expr);
-    }
-    F.printFilter(ast, () => PRINT_WORD(')'));
-  },
+  gImpl: gen.argList.gImpl,
 };
 
 /**
@@ -104,15 +84,10 @@ export const expressionList: SparqlGrammarRule<'expressionList', Wrap<Expression
   ]),
 };
 
-const binaryInfixOperators = new Set([ '||', '&&', '=', '!=', '<', '>', '<=', '>=', '+', '-', '*', '/' ]);
 /**
  * The prefix operators of an expression operation, mapped to the symbol they are generated as.
  */
-export const prefixOperators: ReadonlyMap<string, string> = new Map([
-  [ '!', '!' ],
-  [ 'uplus', '+' ],
-  [ 'uminus', '-' ],
-]);
+export const prefixOperators = gen.prefixOperators;
 
 /**
  * [[110]](https://www.w3.org/TR/sparql11-query/#rExpression)
@@ -120,60 +95,7 @@ export const prefixOperators: ReadonlyMap<string, string> = new Map([
 export const expression: SparqlRule<'expression', Expression> = <const> {
   name: 'expression',
   impl: ({ SUBRULE }) => () => SUBRULE(conditionalOrExpression),
-  gImpl: ({ SUBRULE, PRINT_WORD }) => (ast, { astFactory: F }) => {
-    if (F.isTerm(ast)) {
-      SUBRULE(varOrTerm, ast);
-    } else if (F.isExpressionPatternOperation(ast)) {
-      const patterns = ast.args;
-      F.printFilter(ast, () => PRINT_WORD(ast.operator === 'exists' ? 'EXISTS' : 'NOT EXISTS'));
-      SUBRULE(groupGraphPattern, patterns);
-    } else if (F.isExpressionFunctionCall(ast)) {
-      SUBRULE(iriOrFunction, ast);
-    } else if (F.isExpressionAggregate(ast)) {
-      SUBRULE(aggregate, ast);
-    } else if (ast.operator === 'in' || ast.operator === 'notin') {
-      // Always bracketed: HAVING and GROUP BY generation relies on this
-      const [ left, ...right ] = ast.args;
-      F.printFilter(ast, () => PRINT_WORD('('));
-      SUBRULE(expression, left);
-      F.printFilter(ast, () => PRINT_WORD(ast.operator === 'in' ? 'IN' : 'NOT IN'));
-      SUBRULE(argList, F.wrap({ args: right, distinct: false }, ast.loc));
-      F.printFilter(ast, () => PRINT_WORD(')'));
-    } else if (binaryInfixOperators.has(ast.operator)) {
-      // Always bracketed. More than two operands are chained, which parses left-deep: ( ?a || ?b || ?c )
-      const [ firstOperand, ...otherOperands ] = ast.args;
-      F.printFilter(ast, () => PRINT_WORD('('));
-      SUBRULE(expression, firstOperand);
-      for (const operand of otherOperands) {
-        F.printFilter(ast, () => PRINT_WORD(ast.operator));
-        SUBRULE(expression, operand);
-      }
-      F.printFilter(ast, () => PRINT_WORD(')'));
-    } else if (prefixOperators.has(ast.operator)) {
-      const [ expr ] = <[Expression]>ast.args;
-      F.printFilter(ast, () => PRINT_WORD(prefixOperators.get(ast.operator)!));
-      // A prefix operator only accepts a primary expression: `- ( - ?x )`, not `- - ?x`
-      const addBrackets = F.isExpressionOperator(expr) && prefixOperators.has(expr.operator);
-      if (addBrackets) {
-        F.printFilter(ast, () => PRINT_WORD('('));
-      }
-      SUBRULE(expression, expr);
-      if (addBrackets) {
-        F.printFilter(ast, () => PRINT_WORD(')'));
-      }
-    } else {
-      F.printFilter(ast, () => PRINT_WORD(ast.operator.toUpperCase(), '('));
-      const [ head, ...tail ] = ast.args;
-      if (head) {
-        SUBRULE(expression, head);
-      }
-      for (const arg of tail) {
-        F.printFilter(ast, () => PRINT_WORD(','));
-        SUBRULE(expression, arg);
-      }
-      F.printFilter(ast, () => PRINT_WORD(')'));
-    }
-  },
+  gImpl: gen.expression.gImpl,
 };
 
 type LeftDeepBuildArgs = (left: Expression) => ExpressionOperation;
@@ -474,12 +396,5 @@ export const iriOrFunction: SparqlRule<'iriOrFunction', TermIri | ExpressionFunc
     });
     return functionCall ?? iriVal;
   },
-  gImpl: ({ SUBRULE }) => (ast, { astFactory: F }) => {
-    if (F.isTermNamed(ast)) {
-      SUBRULE(iri, ast);
-    } else {
-      SUBRULE(iri, ast.function);
-      SUBRULE(argList, F.wrap({ args: ast.args, distinct: ast.distinct }, ast.loc));
-    }
-  },
+  gImpl: gen.iriOrFunction.gImpl,
 };

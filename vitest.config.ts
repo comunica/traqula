@@ -45,6 +45,7 @@ const workspaceAliases: Record<string, string> = {
   '@traqula/chevrotain': path.resolve(root, 'packages/chevrotain/lib/index.ts'),
   '@traqula/core-ast': path.resolve(root, 'packages/core-ast/lib/index.ts'),
   '@traqula/core': path.resolve(root, 'packages/core/lib/index.ts'),
+  '@traqula/generator-rules-sparql-1-1': path.resolve(root, 'packages/generator-rules-sparql-1-1/lib/index.ts'),
   '@traqula/rules-sparql-1-1-adjust': path.resolve(root, 'packages/rules-sparql-1-1-adjust/lib/index.ts'),
   '@traqula/rules-sparql-1-1': path.resolve(root, 'packages/rules-sparql-1-1/lib/index.ts'),
   '@traqula/rules-sparql-1-2': path.resolve(root, 'packages/rules-sparql-1-2/lib/index.ts'),

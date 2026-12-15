@@ -20,13 +20,14 @@ import type {
 } from '@traqula/ast-sparql-1-1';
 import type { IToken, TokenType } from '@traqula/chevrotain';
 import type { Localized, RuleDefReturn, Wrap } from '@traqula/core';
-import { traqulaIndentation, unCapitalize } from '@traqula/core';
+import { unCapitalize } from '@traqula/core';
+import { gram as gen } from '@traqula/generator-rules-sparql-1-1';
 import * as l from '../lexer/index.js';
 import type { SparqlGrammarRule, SparqlRule } from '../sparql11HelperTypes.js';
 import { usingClauseStar } from './dataSetClause.js';
-import { prologue, varOrIri, varOrTerm } from './general.js';
+import { prologue, varOrIri } from './general.js';
 import { iri } from './literals.js';
-import { triplesBlock, triplesTemplate } from './tripleBlock.js';
+import { triplesTemplate } from './tripleBlock.js';
 import { validateUpdate } from './validation.js';
 import { groupGraphPattern } from './whereClause.js';
 
@@ -75,25 +76,7 @@ export const update: SparqlRule<'update', Update> = <const> {
     SUBRULE(validateUpdate, result);
     return result;
   },
-  gImpl: ({ SUBRULE, PRINT, NEW_LINE }) => (ast, { astFactory: F }) => {
-    const [ head, ...tail ] = ast.updates;
-    if (head) {
-      SUBRULE(prologue, head.context);
-      if (head.operation) {
-        SUBRULE(update1, head.operation);
-      }
-    }
-    for (const update of tail) {
-      F.printFilter(ast, () => {
-        PRINT(';');
-        NEW_LINE();
-      });
-      SUBRULE(prologue, update.context);
-      if (update.operation) {
-        SUBRULE(update1, update.operation);
-      }
-    }
-  },
+  gImpl: gen.update.gImpl,
 };
 
 /**
@@ -114,43 +97,7 @@ export const update1: SparqlRule<'update1', UpdateOperation> = <const> {
     { ALT: () => SUBRULE(deleteWhere) },
     { ALT: () => SUBRULE(modify) },
   ]),
-  gImpl: ({ SUBRULE }) => (ast) => {
-    switch (ast.subType) {
-      case ('load'):
-        SUBRULE(load, ast);
-        break;
-      case ('clear'):
-        SUBRULE(clear, ast);
-        break;
-      case ('drop'):
-        SUBRULE(drop, ast);
-        break;
-      case ('add'):
-        SUBRULE(add, ast);
-        break;
-      case ('move'):
-        SUBRULE(move, ast);
-        break;
-      case ('copy'):
-        SUBRULE(copy, ast);
-        break;
-      case ('create'):
-        SUBRULE(create, ast);
-        break;
-      case ('insertdata'):
-        SUBRULE(insertData, ast);
-        break;
-      case ('deletedata'):
-        SUBRULE(deleteData, ast);
-        break;
-      case ('deletewhere'):
-        SUBRULE(deleteWhere, ast);
-        break;
-      case ('modify'):
-        SUBRULE(modify, ast);
-        break;
-    }
-  },
+  gImpl: gen.update1.gImpl,
 };
 
 /**
@@ -173,19 +120,7 @@ export const load: SparqlRule<'load', UpdateOperationLoad> = <const> {
       destination,
     ));
   },
-  gImpl: ({ SUBRULE, PRINT_WORD, PRINT_ON_EMPTY }) => (ast, { astFactory: F }) => {
-    F.printFilter(ast, () => {
-      PRINT_ON_EMPTY('LOAD ');
-      if (ast.silent) {
-        PRINT_WORD('SILENT');
-      }
-    });
-    SUBRULE(iri, ast.source);
-    if (ast.destination) {
-      F.printFilter(ast, () => PRINT_WORD('INTO'));
-      SUBRULE(graphRefAll, ast.destination);
-    }
-  },
+  gImpl: gen.load.gImpl,
 };
 
 function clearOrDrop<T extends 'Clear' | 'Drop'>(operation: TokenType & { name: T }):
@@ -203,15 +138,7 @@ SparqlRule<Uncapitalize<T>, UpdateOperationClear | UpdateOperationDrop> {
         C.astFactory.sourceLocation(opToken, destination),
       ));
     },
-    gImpl: ({ SUBRULE, PRINT_WORD, PRINT_ON_EMPTY }) => (ast, { astFactory: F }) => {
-      F.printFilter(ast, () => {
-        PRINT_ON_EMPTY(operation.name.toUpperCase(), ' ');
-        if (ast.silent) {
-          PRINT_WORD('SILENT');
-        }
-      });
-      SUBRULE(graphRefAll, ast.destination);
-    },
+    gImpl: gen.clearOrDrop(operation.name).gImpl,
   };
 }
 
@@ -241,15 +168,7 @@ export const create: SparqlRule<'create', UpdateOperationCreate> = <const> {
       C.astFactory.sourceLocation(createToken, destination),
     ));
   },
-  gImpl: ({ SUBRULE, PRINT_WORD, PRINT_ON_EMPTY }) => (ast, { astFactory: F }) => {
-    F.printFilter(ast, () => {
-      PRINT_ON_EMPTY('CREATE ');
-      if (ast.silent) {
-        PRINT_WORD('SILENT');
-      }
-    });
-    SUBRULE(graphRefAll, ast.destination);
-  },
+  gImpl: gen.create.gImpl,
 };
 
 function copyMoveAddOperation<T extends 'Copy' | 'Move' | 'Add'>(operation: TokenType & { name: T }):
@@ -271,17 +190,7 @@ SparqlRule<Uncapitalize<T>, UpdateOperationAdd | UpdateOperationMove | UpdateOpe
         C.astFactory.sourceLocation(op, destination),
       ));
     },
-    gImpl: ({ SUBRULE, PRINT_WORD, PRINT_ON_EMPTY }) => (ast, { astFactory: F }) => {
-      F.printFilter(ast, () => {
-        PRINT_ON_EMPTY(operation.name.toUpperCase(), ' ');
-        if (ast.silent) {
-          PRINT_WORD('SILENT');
-        }
-      });
-      SUBRULE(graphRefAll, ast.source);
-      F.printFilter(ast, () => PRINT_WORD('TO'));
-      SUBRULE(graphRefAll, ast.destination);
-    },
+    gImpl: gen.copyMoveAddOperation(operation.name).gImpl,
   };
 }
 
@@ -353,26 +262,7 @@ function insertDeleteDelWhere<T extends string>(
       return ACTION(() =>
         C.astFactory.updateOperationInsDelDataWhere(subType, data.val, C.astFactory.sourceLocation(insDelToken, data)));
     },
-    gImpl: ({ SUBRULE, PRINT_WORD, PRINT_ON_EMPTY, PRINT_ON_OWN_LINE, NEW_LINE }) => (ast, C) => {
-      const { astFactory: F, indentInc } = C;
-      F.printFilter(ast, () => {
-        if (subType === 'insertdata') {
-          PRINT_ON_EMPTY('INSERT DATA ');
-        } else if (subType === 'deletedata') {
-          PRINT_ON_EMPTY('DELETE DATA ');
-        } else {
-          PRINT_ON_EMPTY('DELETE WHERE ');
-        }
-        C[traqulaIndentation] += indentInc;
-        PRINT_WORD('{');
-        NEW_LINE();
-      });
-      SUBRULE(quads, F.wrap(ast.data, ast.loc));
-      F.printFilter(ast, () => {
-        C[traqulaIndentation] -= indentInc;
-        PRINT_ON_OWN_LINE('}');
-      });
-    },
+    gImpl: gen.insertDeleteDelWhere(name, subType).gImpl,
   };
 }
 
@@ -429,43 +319,7 @@ export const modify: SparqlRule<'modify', UpdateOperationModify> = <const> {
       graph?.graph,
     ));
   },
-  gImpl: ({ SUBRULE, PRINT_WORDS, PRINT_ON_EMPTY, NEW_LINE }) => (ast, C) => {
-    const { astFactory: F, indentInc } = C;
-    if (ast.graph) {
-      F.printFilter(ast, () => PRINT_WORDS('WITH'));
-      SUBRULE(iri, ast.graph);
-    }
-    // Modify needs at least one template: print an empty DELETE template when both are empty.
-    if (ast.delete.length > 0 || ast.insert.length === 0) {
-      F.printFilter(ast, () => {
-        C[traqulaIndentation] += indentInc;
-        PRINT_WORDS('DELETE', '{');
-        NEW_LINE();
-      });
-      SUBRULE(quads, F.wrap(ast.delete, ast.loc));
-      F.printFilter(ast, () => {
-        C[traqulaIndentation] -= indentInc;
-        PRINT_ON_EMPTY('}');
-        NEW_LINE();
-      });
-    }
-    if (ast.insert.length > 0) {
-      F.printFilter(ast, () => {
-        C[traqulaIndentation] += indentInc;
-        PRINT_WORDS('INSERT', '{');
-        NEW_LINE();
-      });
-      SUBRULE(quads, F.wrap(ast.insert, ast.loc));
-      F.printFilter(ast, () => {
-        C[traqulaIndentation] -= indentInc;
-        PRINT_ON_EMPTY('} ');
-        NEW_LINE();
-      });
-    }
-    SUBRULE(usingClauseStar, ast.from);
-    F.printFilter(ast, () => PRINT_WORDS('WHERE'));
-    SUBRULE(groupGraphPattern, ast.where);
-  },
+  gImpl: gen.modify.gImpl,
 };
 
 /**
@@ -525,10 +379,7 @@ export const graphRef: SparqlRule<'graphRef', GraphRefSpecific> = <const> {
     const val = SUBRULE(iri);
     return ACTION(() => C.astFactory.graphRefSpecific(val, C.astFactory.sourceLocation(graph, val)));
   },
-  gImpl: ({ SUBRULE, PRINT_WORD }) => (ast, { astFactory: F }) => {
-    F.printFilter(ast, () => PRINT_WORD('GRAPH'));
-    SUBRULE(iri, ast.graph);
-  },
+  gImpl: gen.graphRef.gImpl,
 };
 
 /**
@@ -551,17 +402,7 @@ export const graphRefAll: SparqlRule<'graphRefAll', GraphRef> = <const> {
       return ACTION(() => C.astFactory.graphRefAll(C.astFactory.sourceLocation(graphAll)));
     } },
   ]),
-  gImpl: ({ SUBRULE, PRINT_WORD }) => (ast, { astFactory: F }) => {
-    if (F.isGraphRefSpecific(ast)) {
-      SUBRULE(graphRef, ast);
-    } else if (F.isGraphRefDefault(ast)) {
-      F.printFilter(ast, () => PRINT_WORD('DEFAULT'));
-    } else if (F.isGraphRefNamed(ast)) {
-      F.printFilter(ast, () => PRINT_WORD('NAMED'));
-    } else {
-      F.printFilter(ast, () => PRINT_WORD('ALL'));
-    }
-  },
+  gImpl: gen.graphRefAll.gImpl,
 };
 
 /**
@@ -597,15 +438,7 @@ export const quads: SparqlRule<'quads', Wrap<Quads[]>> = <const> {
 
     return ACTION(() => C.astFactory.wrap(quads, C.astFactory.sourceLocation(quads.at(0), last)));
   },
-  gImpl: ({ SUBRULE }) => (ast, { astFactory: F }) => {
-    for (const quad of ast.val) {
-      if (F.isPattern(quad)) {
-        SUBRULE(triplesBlock, quad);
-      } else {
-        SUBRULE(quadsNotTriples, quad);
-      }
-    }
-  },
+  gImpl: gen.quads.gImpl,
 };
 
 /**
@@ -626,19 +459,5 @@ export const quadsNotTriples: SparqlRule<'quadsNotTriples', GraphQuads> = <const
       C.astFactory.sourceLocation(graph, close),
     ));
   },
-  gImpl: ({ SUBRULE, PRINT_WORD, NEW_LINE, PRINT_ON_OWN_LINE }) => (ast, C) => {
-    const { astFactory: F, indentInc } = C;
-    F.printFilter(ast, () => PRINT_WORD('GRAPH'));
-    SUBRULE(varOrTerm, ast.graph);
-    F.printFilter(ast, () => {
-      C[traqulaIndentation] += indentInc;
-      PRINT_WORD('{');
-      NEW_LINE();
-    });
-    SUBRULE(triplesBlock, ast.triples);
-    F.printFilter(ast, () => {
-      C[traqulaIndentation] -= indentInc;
-      PRINT_ON_OWN_LINE('}');
-    });
-  },
+  gImpl: gen.quadsNotTriples.gImpl,
 };

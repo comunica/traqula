@@ -12,6 +12,7 @@ import type { ImplArgs } from '@traqula/core';
 import {
   unCapitalize,
 } from '@traqula/core';
+import { gram as gen } from '@traqula/generator-rules-sparql-1-1';
 import {
   funcExprOrNil1,
   baseAggregateFunc,
@@ -28,7 +29,7 @@ import {
 import * as l from '../lexer/index.js';
 import type { SparqlGrammarRule, SparqlRule } from '../sparql11HelperTypes.js';
 import { expression } from './expression.js';
-import { string, stringEscapedLexical } from './literals.js';
+import { string } from './literals.js';
 
 export const builtInStr = funcExpr1(l.builtIn.str);
 export const builtInLang = funcExpr1(l.builtIn.lang);
@@ -280,22 +281,5 @@ export const aggregate: SparqlRule<'aggregate', ExpressionAggregate> = <const>{
 
     return result;
   },
-  gImpl: ({ SUBRULE, PRINT_WORD }) => (ast, { astFactory: F }) => {
-    F.printFilter(ast, () => {
-      PRINT_WORD(ast.aggregation.toUpperCase(), '(');
-      if (ast.distinct) {
-        PRINT_WORD('DISTINCT');
-      }
-    });
-    const arg = ast.expression[0];
-    if (F.isWildcard(arg)) {
-      F.printFilter(ast, () => PRINT_WORD('*'));
-    } else {
-      SUBRULE(expression, arg);
-    }
-    if (F.isExpressionAggregateSeparator(ast)) {
-      F.printFilter(ast, () => PRINT_WORD(';', 'SEPARATOR', '=', stringEscapedLexical(ast.separator)));
-    }
-    F.printFilter(ast, () => PRINT_WORD(')'));
-  },
+  gImpl: gen.aggregate.gImpl,
 };

@@ -9,23 +9,14 @@ import type {
 } from '@traqula/ast-sparql-1-1';
 import { CommonIRIs } from '@traqula/ast-sparql-1-1';
 import type { IToken } from '@traqula/chevrotain';
+import { gram as gen } from '@traqula/generator-rules-sparql-1-1';
 import * as l from '../lexer/index.js';
 import type { SparqlGrammarRule, SparqlRule } from '../sparql11HelperTypes.js';
 
-const escapeMap: Record<string, string> = {
-  '\t': '\\t',
-  '\n': '\\n',
-  '\r': '\\r',
-  '\b': '\\b',
-  '\f': '\\f',
-  '"': '\\"',
-  '\\': '\\\\',
-};
-
-export function stringEscapedLexical(str: string): string {
-  const lexical = str.replaceAll(/["\\\t\n\r\b\f]/gu, char => escapeMap[char]);
-  return `"${lexical}"`;
-}
+/**
+ * Escape a string so it can be generated as a SPARQL string literal surrounded by double quotes.
+ */
+export const stringEscapedLexical = gen.stringEscapedLexical;
 
 /**
  * [[120]](https://www.w3.org/TR/sparql11-query/#rRDFLiteral)
@@ -54,29 +45,7 @@ export const rdfLiteral: SparqlRule<'rdfLiteral', TermLiteral> = <const> {
       } },
     ])) ?? value;
   },
-  gImpl: ({ SUBRULE, PRINT, PRINT_WORD }) => (ast, { astFactory }) => {
-    if (!ast.langOrIri || typeof ast.langOrIri === 'string') {
-      // String or langdir string - no sub loc.
-      astFactory.printFilter(ast, () => {
-        PRINT_WORD('');
-        PRINT(stringEscapedLexical(ast.value));
-      });
-      if (typeof ast.langOrIri === 'string') {
-        astFactory.printFilter(ast, () => PRINT('@', ast.langOrIri));
-      }
-    } else if (astFactory.isSourceLocationNoMaterialize(ast.langOrIri.loc)) {
-      // You have a typed literal. -- If type is not materialized, print raw
-      astFactory.printFilter(ast, () => {
-        PRINT_WORD(ast.value);
-      });
-    } else {
-      astFactory.printFilter(ast, () => {
-        PRINT_WORD('');
-        PRINT(stringEscapedLexical(ast.value), '^^');
-      });
-      SUBRULE(iri, ast.langOrIri);
-    }
-  },
+  gImpl: gen.rdfLiteral.gImpl,
 };
 
 /**
@@ -231,8 +200,7 @@ export const iri: SparqlRule<'iri', TermIri> = <const> {
     { ALT: () => SUBRULE(iriFull) },
     { ALT: () => SUBRULE(prefixedName) },
   ]),
-  gImpl: ({ SUBRULE }) => (ast, { astFactory: F }) =>
-    F.isTermNamedPrefixed(ast) ? SUBRULE(prefixedName, ast) : SUBRULE(iriFull, ast),
+  gImpl: gen.iri.gImpl,
 };
 
 export const iriFull: SparqlRule<'iriFull', TermIriFull> = <const> {
@@ -241,9 +209,7 @@ export const iriFull: SparqlRule<'iriFull', TermIriFull> = <const> {
     const iriToken = CONSUME(l.terminals.iriRef);
     return ACTION(() => C.astFactory.termNamed(C.astFactory.sourceLocation(iriToken), iriToken.image.slice(1, -1)));
   },
-  gImpl: ({ PRINT }) => (ast, { astFactory: F }) => {
-    F.printFilter(ast, () => PRINT('<', ast.value, '>'));
-  },
+  gImpl: gen.iriFull.gImpl,
 };
 
 /**
@@ -284,9 +250,7 @@ export const prefixedName: SparqlRule<'prefixedName', TermIriPrefixed> = <const>
     },
     }]);
   },
-  gImpl: ({ PRINT }) => (ast, { astFactory: F }) => {
-    F.printFilter(ast, () => PRINT(ast.prefix, ':', ast.value));
-  },
+  gImpl: gen.prefixedName.gImpl,
 };
 
 export const canCreateBlankNodes = Symbol('canCreateBlankNodes');
@@ -316,9 +280,7 @@ export const blankNode: SparqlRule<'blankNode', TermBlank> = <const> {
     });
     return result;
   },
-  gImpl: ({ PRINT }) => (ast, { astFactory }) => {
-    astFactory.printFilter(ast, () => PRINT('_:', ast.label.replace(/^e_/u, '')));
-  },
+  gImpl: gen.blankNode.gImpl,
 };
 
 export const verbA: SparqlGrammarRule<'VerbA', TermIriFull> = <const> {

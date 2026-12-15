@@ -10,10 +10,11 @@ import type {
 } from '@traqula/ast-sparql-1-1';
 import type { IToken } from '@traqula/chevrotain';
 import type { Wrap } from '@traqula/core';
+import { gram as gen } from '@traqula/generator-rules-sparql-1-1';
 import * as l from '../lexer/index.js';
 import type { SparqlGrammarRule, SparqlRule } from '../sparql11HelperTypes.js';
 import { builtInCall } from './builtIn.js';
-import { brackettedExpression, expression, prefixOperators } from './expression.js';
+import { brackettedExpression, expression } from './expression.js';
 import { var_ } from './general.js';
 import { constraint, functionCall } from './whereClause.js';
 
@@ -34,20 +35,7 @@ export const solutionModifier: SparqlRule<'solutionModifier', SolutionModifiers>
       ...(order && { order }),
     }));
   },
-  gImpl: ({ SUBRULE }) => (ast) => {
-    if (ast.group) {
-      SUBRULE(groupClause, ast.group);
-    }
-    if (ast.having) {
-      SUBRULE(havingClause, ast.having);
-    }
-    if (ast.order) {
-      SUBRULE(orderClause, ast.order);
-    }
-    if (ast.limitOffset) {
-      SUBRULE(limitOffsetClauses, ast.limitOffset);
-    }
-  },
+  gImpl: gen.solutionModifier.gImpl,
 };
 
 // HAVING and GROUP BY conditions must be a call or bracketed (GROUP BY also allows a variable).
@@ -73,33 +61,7 @@ export const groupClause: SparqlRule<'groupClause', SolutionModifierGroup> = <co
       loc: C.astFactory.sourceLocation(start, groupings.at(-1)),
     }));
   },
-  gImpl: ({ PRINT_WORDS, SUBRULE, PRINT_ON_EMPTY }) => (ast, { astFactory: F }) => {
-    F.printFilter(ast, () => {
-      PRINT_ON_EMPTY('GROUP BY ');
-    });
-    for (const grouping of ast.groupings) {
-      // Separate the conditions, otherwise `GROUP BY ?a ex:f(?b)` would be generated as `GROUP BY ?aex:f(?b)`
-      F.printFilter(ast, () => PRINT_WORDS(''));
-      if (F.isExpression(grouping)) {
-        // `GROUP BY (!?a)`, not `GROUP BY ! ?a`
-        const addBrackets = (F.isTerm(grouping) && !F.isTermVariable(grouping)) ||
-          (F.isExpressionOperator(grouping) && prefixOperators.has(grouping.operator));
-        if (addBrackets) {
-          F.printFilter(grouping, () => PRINT_WORDS('('));
-        }
-        SUBRULE(expression, grouping);
-        if (addBrackets) {
-          F.printFilter(grouping, () => PRINT_WORDS(')'));
-        }
-      } else {
-        F.printFilter(ast, () => PRINT_WORDS('('));
-        SUBRULE(expression, grouping.value);
-        F.printFilter(ast, () => PRINT_WORDS('AS'));
-        SUBRULE(var_, grouping.variable);
-        F.printFilter(ast, () => PRINT_WORDS(')'));
-      }
-    }
-  },
+  gImpl: gen.groupClause.gImpl,
 };
 
 /**
@@ -156,23 +118,7 @@ export const havingClause: SparqlRule<'havingClause', SolutionModifierHaving> = 
     return ACTION(() =>
       C.astFactory.solutionModifierHaving(expressions, C.astFactory.sourceLocation(having, expressions.at(-1))));
   },
-  gImpl: ({ PRINT_ON_EMPTY, PRINT_WORD, SUBRULE }) => (ast, { astFactory: F }) => {
-    F.printFilter(ast, () => {
-      PRINT_ON_EMPTY('HAVING ');
-    });
-    for (const having of ast.having) {
-      // `HAVING (!BOUND(?o))`, not `HAVING ! BOUND( ?o )`
-      const addBrackets = F.isTerm(having) ||
-        (F.isExpressionOperator(having) && prefixOperators.has(having.operator));
-      if (addBrackets) {
-        F.printFilter(having, () => PRINT_WORD('('));
-      }
-      SUBRULE(expression, having);
-      if (addBrackets) {
-        F.printFilter(having, () => PRINT_WORD(')'));
-      }
-    }
-  },
+  gImpl: gen.havingClause.gImpl,
 };
 
 /**
@@ -203,21 +149,7 @@ export const orderClause: SparqlRule<'orderClause', SolutionModifierOrder> = <co
     return ACTION(() =>
       C.astFactory.solutionModifierOrder(orderings, C.astFactory.sourceLocation(order, orderings.at(-1))));
   },
-  gImpl: ({ PRINT_WORDS, PRINT_ON_EMPTY, SUBRULE }) => (ast, { astFactory: F }) => {
-    F.printFilter(ast, () => {
-      PRINT_ON_EMPTY('ORDER BY ');
-    });
-    for (const ordering of ast.orderDefs) {
-      if (ordering.descending) {
-        F.printFilter(ast, () => PRINT_WORDS('DESC'));
-      } else {
-        F.printFilter(ast, () => PRINT_WORDS('ASC'));
-      }
-      F.printFilter(ast, () => PRINT_WORDS('('));
-      SUBRULE(expression, ordering.expression);
-      F.printFilter(ast, () => PRINT_WORDS(')'));
-    }
-  },
+  gImpl: gen.orderClause.gImpl,
 };
 
 /**
@@ -283,17 +215,7 @@ export const limitOffsetClauses: SparqlRule<'limitOffsetClauses', SolutionModifi
       ));
     } },
   ]),
-  gImpl: ({ PRINT_WORDS, NEW_LINE }) => (ast, { astFactory: F }) => {
-    F.printFilter(ast, () => {
-      NEW_LINE();
-      if (ast.limit !== undefined) {
-        PRINT_WORDS('LIMIT', String(ast.limit));
-      }
-      if (ast.offset) {
-        PRINT_WORDS('OFFSET', String(ast.offset));
-      }
-    });
-  },
+  gImpl: gen.limitOffsetClauses.gImpl,
 };
 
 /**

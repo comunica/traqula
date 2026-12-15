@@ -1,6 +1,30 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+<a name="v1.6.0"></a>
+## [v1.6.0](https://github.com/comunica/traqula/compare/v1.5.0...v1.6.0) - 2026-12-15
+
+* [Translate empty unions and reject empty paths in toAst (#283)](https://github.com/comunica/traqula/commit/15f059db7846cd03955f3f159a5feda65e80e79f)
+* [Validate blank node label scopes in linear time (#277)](https://github.com/comunica/traqula/commit/dca9047d5712bfe252231c287bd14b96bf60420e)
+* [Collect query variables lazily and make fresh variables unique in the whole query (#280)](https://github.com/comunica/traqula/commit/0469ca078d42110688a8fbb20d0b5a3ee2790e15)
+* [Speed up rule dispatch in algebra translation and generation (#279)](https://github.com/comunica/traqula/commit/ec82827cad93360ded15bcd61f5913d241244fdd)
+* [Read object keys and node types once in transformer traversals (#281)](https://github.com/comunica/traqula/commit/369b83b4ddfc7a717fbd1f0f8adfd0f96fd58dc3)
+* [Type the generator's print arguments as strings (#282)](https://github.com/comunica/traqula/commit/a9f43c38b9ad8ca3f6732628a16160bd72e7b919)
+* [Speed up generation by keeping pending ENSUREs as data (#278)](https://github.com/comunica/traqula/commit/a3eca34279dc2a244dcc7831ac15b6c229cde98b)
+* [Speed up lexing and fix line numbers of CRLF input (#276)](https://github.com/comunica/traqula/commit/496170b7e9fda195d50da7ed283e630dea2383b4)
+* [Accept a byte order mark at the start of a query (#264)](https://github.com/comunica/traqula/commit/42015cb34e51537ea838b08b0a22b862e861dfe1)
+* [Keep update graphs and empty WHERE clauses apart in algebra round trips (#275)](https://github.com/comunica/traqula/commit/764974d9860c73e5682dd671cf2f4c3cf004ec28)
+* [Keep aggregates read by EXISTS bound in toAst (#274)](https://github.com/comunica/traqula/commit/4e8433a8534a65e77338d7a0b7b274043e723ae6)
+* [Keep outer aggregates out of EXISTS patterns in toAst (#273)](https://github.com/comunica/traqula/commit/615b70b78b957a44b6092c8181ebfa62dda0d31c)
+* [Skip removing quads when it cannot change the operation (#272)](https://github.com/comunica/traqula/commit/1a50123cadc2676cf87b9bd7d5cc0a166cab9ebc)
+* [Speed up algebra-to-AST translation and generation (#270)](https://github.com/comunica/traqula/commit/3e30946107820bde2133c27904bb85b702da16c9)
+* [Store benchmark ratios to a reference release in the history (#271)](https://github.com/comunica/traqula/commit/9990d63cae4a813dfa0c2037e7fe9f7938a090c3)
+* [Add performance benchmarks badge to README (#269)](https://github.com/comunica/traqula/commit/d0a13c3bc9a06c026ef20c471c8f38cbea6430e4)
+* [Track benchmark regressions in CI (#267)](https://github.com/comunica/traqula/commit/3a5239fc25d7b2e0d3f502d56867f5480bd8433b)
+* [Chore: upgrade dependencies and drop unneeded resolutions (#266)](https://github.com/comunica/traqula/commit/5d1ddd9aa33a0449336f5b5946210c94326ccdf3)
+* [Lint tests with the Vitest rules of @rubensworks/eslint-config (#262)](https://github.com/comunica/traqula/commit/94539145592adb1cd83cd9244bf0e45981e18325)
+* [Migrate to rdf-test-suite 2.10.0 to fix EARL generation (#259)](https://github.com/comunica/traqula/commit/9db7669b28cfb9a327c40657b6116a3a7ab47839)
+
 <a name="v1.5.0"></a>
 ## [v1.5.0](https://github.com/comunica/traqula/compare/v1.5.0-alpha.7...v1.5.0) - 2026-11-24
 

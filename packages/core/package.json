@@ -1,7 +1,7 @@
 {
   "name": "@traqula/core",
   "type": "module",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Core components of Traqula",
   "lsd:module": true,
   "license": "MIT",
@@ -42,6 +42,6 @@
   },
   "dependencies": {
     "@traqula/chevrotain": "^1.1.0",
-    "@traqula/core-ast": "^1.5.0"
+    "@traqula/core-ast": "^1.6.0"
   }
 }

@@ -7,7 +7,6 @@ import type {
 } from '@traqula/core-ast';
 import { TransformerSubTyped, visitElementKeys, visitOnlyKnownKeys } from '@traqula/core-ast';
 import { AstFactory } from './astFactory.js';
-import { pnLocalEscPattern } from './lexerPatterns.js';
 import type { Sparql11Nodes, TermIri, ValuePatternRow } from './Sparql11types.js';
 
 /**
@@ -212,7 +211,8 @@ export function resolveIRI(iri: string, base: string | undefined): string {
 }
 
 const F = new AstFactory();
-const pnLocalEscGlobal = new RegExp(pnLocalEscPattern.source, 'gu');
+// PN_LOCAL_ESC [173], as in the lexer patterns of @traqula/rules-sparql-1-1
+const pnLocalEscGlobal = /\\[!#$%&'()*+,./;=?@_~-]/gu;
 
 /**
  * Returns the IRI an IRI term denotes:

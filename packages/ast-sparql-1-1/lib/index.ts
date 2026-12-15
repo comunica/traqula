@@ -7,4 +7,3 @@ export * from './validation/validators.js';
 
 export * as validation from './validation/validators.js';
 export * from './utils.js';
-export * as patterns from './lexerPatterns.js';

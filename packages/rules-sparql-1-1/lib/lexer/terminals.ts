@@ -1,9 +1,7 @@
 /* eslint-disable require-unicode-regexp */
-import { patterns } from '@traqula/ast-sparql-1-1';
 import { Lexer } from '@traqula/chevrotain';
 import { LexerBuilder, createToken } from '@traqula/core';
-
-const {
+import {
   anonPattern,
   blankNodeLabelPattern,
   commentPattern,
@@ -28,7 +26,7 @@ const {
   var1Pattern,
   var2Pattern,
   wsPattern,
-} = patterns;
+} from './lexerPatterns.js';
 
 /**
  * [[139]](https://www.w3.org/TR/sparql11-query/#rIRIREF)

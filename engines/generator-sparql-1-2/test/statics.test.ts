@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type * as T11 from '@traqula/ast-sparql-1-1';
-import { AstFactory } from '@traqula/ast-sparql-1-2';
-import { traqulaIndentation } from '@traqula/core-ast';
+import { traqulaIndentation } from '@traqula/core';
+import type * as T12 from '@traqula/rules-sparql-1-1';
+import { AstFactory } from '@traqula/rules-sparql-1-2';
 import { getStaticFilePath, positiveTest } from '@traqula/test-utils';
 import { describe, it } from 'vitest';
 import { Generator } from '../lib/index.js';
@@ -25,7 +25,7 @@ describe('a SPARQL 1.2 generator', () => {
     for (const { name, statics } of positiveTest('paths')) {
       it(`can parse ${name}`, async({ expect }) => {
         const { query, astWithSource, autoGen, autoGenCompact } = await statics();
-        const path = <T11.Path>astWithSource;
+        const path = <T12.Path>astWithSource;
 
         const generated = generator.generatePath(path);
         expect(generated, 'round tripped generation').toEqual(query.trim());
@@ -46,7 +46,7 @@ describe('a SPARQL 1.2 generator', () => {
     for (const { name, statics } of positiveTest('sparql-1-1')) {
       it(`can parse ${name}`, async({ expect }) => {
         const { query, astWithSource, autoGen, autoGenCompact } = await statics();
-        const queryUpdate = <T11.Query | T11.Update>astWithSource;
+        const queryUpdate = <T12.Query | T12.Update>astWithSource;
 
         const roundTripped = generator.generate(queryUpdate);
         expect(roundTripped, 'round-tripped generation').toEqual(query.trim());
@@ -67,7 +67,7 @@ describe('a SPARQL 1.2 generator', () => {
     for (const { name, statics } of positiveTest('sparql-1-2')) {
       it(`can parse ${name}`, async({ expect }) => {
         const { query, astWithSource, autoGen, autoGenCompact } = await statics();
-        const queryUpdate = <T11.Query | T11.Update>astWithSource;
+        const queryUpdate = <T12.Query | T12.Update>astWithSource;
 
         const roundTripped = generator.generate(queryUpdate);
         expect(roundTripped, 'round-tripped generation').toEqual(query.trim());

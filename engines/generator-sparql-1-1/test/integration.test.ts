@@ -1,7 +1,7 @@
-import type * as T11 from '@traqula/ast-sparql-1-1';
-import { AstFactory, AstTransformer } from '@traqula/ast-sparql-1-1';
-import { traqulaIndentation } from '@traqula/core-ast';
+import { traqulaIndentation } from '@traqula/core';
 import { Parser } from '@traqula/parser-sparql-1-1';
+import type * as T11 from '@traqula/rules-sparql-1-1';
+import { AstFactory, AstTransformer } from '@traqula/rules-sparql-1-1';
 import { beforeEach, describe, it } from 'vitest';
 import { Generator } from '../lib/index.js';
 

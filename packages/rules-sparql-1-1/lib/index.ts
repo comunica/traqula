@@ -4,4 +4,4 @@ export * as gram from './grammar/index.js';
 export * as lex from './lexer/index.js';
 export * from './expressionHelpers.js';
 export * from './MinimalSparqlParser.js';
-export type { SparqlGrammarRule, SparqlRule } from './sparql11HelperTypes.js';
+export * from './sparql11HelperTypes.js';

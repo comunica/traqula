@@ -1,7 +1,7 @@
 import type { Path, SparqlContext, TermIri } from '@traqula/ast-sparql-1-1';
 import { completeParseContext, copyParseContext } from '@traqula/ast-sparql-1-1';
-import type { Localized } from '@traqula/core-ast';
-import { TransformerObject } from '@traqula/core-ast';
+import type { Localized } from '@traqula/core';
+import { TransformerObject } from '@traqula/core';
 
 interface Parser<ParseRet> {
   queryOrUpdate: (input: string, context: SparqlContext) => ParseRet;

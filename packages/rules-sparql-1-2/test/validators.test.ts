@@ -1,5 +1,5 @@
-import type { Expression as Expression11, QueryDescribe, SolutionModifierGroupBind } from '@traqula/ast-sparql-1-1';
-import { getVariablesFromExpression } from '@traqula/ast-sparql-1-1';
+import type { Expression as Expression11, QueryDescribe, SolutionModifierGroupBind } from '@traqula/rules-sparql-1-1';
+import { getVariablesFromExpression } from '@traqula/rules-sparql-1-1';
 import { describe, it } from 'vitest';
 import type {
   Annotation,

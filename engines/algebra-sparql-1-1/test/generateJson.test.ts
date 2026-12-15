@@ -1,9 +1,9 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import { algebraUtils } from '@traqula/algebra-transformations-1-1';
-import { AstFactory } from '@traqula/ast-sparql-1-1';
 import { Generator } from '@traqula/generator-sparql-1-1';
 import { Parser } from '@traqula/parser-sparql-1-1';
+import { AstFactory } from '@traqula/rules-sparql-1-1';
 import { testNamedAggregators, sparqlQueries, getStaticFilePath } from '@traqula/test-utils';
 import { describe, it } from 'vitest';
 import { toAlgebra, toAst } from '../lib/index.js';

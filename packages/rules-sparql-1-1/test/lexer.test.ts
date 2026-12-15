@@ -1,5 +1,6 @@
 import { describe, it } from 'vitest';
 import { patterns, sparql11LexerBuilder } from '../lib/lexer/index.js';
+import { pnLocalPattern } from '../lib/lexer/lexerPatterns.js';
 
 describe('lexer', () => {
   const lexer = sparql11LexerBuilder.build();
@@ -9,19 +10,19 @@ describe('lexer', () => {
     expect(valid.errors).toHaveLength(0);
     expect(valid.tokens).toHaveLength(1);
     // \\/ is matched by PN_LOCAL_ESC [173]
-    expect(patterns.pnLocalPattern.test('appel\\/test')).toBe(true);
+    expect(pnLocalPattern.test('appel\\/test')).toBe(true);
 
     const invalid = lexer.tokenize('aair:appel\\test');
     expect(invalid.errors.length).greaterThanOrEqual(1);
     expect(invalid).toMatchObject({ tokens: [{ tokenType: { name: 'PNameLn' }}]});
-    expect(new RegExp(`^(${patterns.pnLocalPattern.source})$`, 'u').test('appel\\test')).toBe(false);
+    expect(new RegExp(`^(${pnLocalPattern.source})$`, 'u').test('appel\\test')).toBe(false);
   });
 
   it('does not accept an escaped backslash in a local name', ({ expect }) => {
     // A backslash is not one of the characters PN_LOCAL_ESC [173] may escape
     const invalid = lexer.tokenize('aair:appel\\\\test');
     expect(invalid.errors.length).greaterThanOrEqual(1);
-    expect(new RegExp(`^(${patterns.pnLocalPattern.source})$`, 'u').test('appel\\\\test')).toBe(false);
+    expect(new RegExp(`^(${pnLocalPattern.source})$`, 'u').test('appel\\\\test')).toBe(false);
   });
 
   it('tracks positions over white space runs, counting a \\r\\n as one line break', ({ expect }) => {

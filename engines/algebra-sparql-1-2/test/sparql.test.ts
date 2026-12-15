@@ -1,10 +1,10 @@
 import { basename } from 'node:path';
 import { Canonicalizer, algebraUtils } from '@traqula/algebra-transformations-1-2';
 import type { Algebra } from '@traqula/algebra-transformations-1-2';
-import { AstFactory } from '@traqula/ast-sparql-1-2';
-import { forEveryNodeType } from '@traqula/core-ast';
+import { forEveryNodeType } from '@traqula/core';
 import { Generator as Generator12 } from '@traqula/generator-sparql-1-2';
 import { Parser as Parser12 } from '@traqula/parser-sparql-1-2';
+import { AstFactory } from '@traqula/rules-sparql-1-2';
 import { positiveTest, sparqlAlgebraOnlyTests, sparqlAlgebraTests } from '@traqula/test-utils';
 import { describe, it } from 'vitest';
 import { toAst, toAlgebra } from '../lib/index.js';

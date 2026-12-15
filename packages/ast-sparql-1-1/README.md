@@ -28,6 +28,5 @@ yarn add @traqula/ast-sparql-1-1
 | `completeGeneratorContext` | Helper to fill in default generator context values |
 | `copyParseContext` | Helper to shallow-copy a parse context |
 | `validation` | Validators of the SPARQL 1.1 AST |
-| `patterns` | Regular expressions of the SPARQL 1.1 terminals |
 | `CommonIRIs` | Enum of commonly used IRI constants (XSD, RDF) |
 | Types | TypeScript types for all SPARQL 1.1 AST nodes |

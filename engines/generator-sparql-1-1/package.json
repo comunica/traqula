@@ -46,6 +46,7 @@
     "@traqula/generator-rules-sparql-1-1": "^1.5.0"
   },
   "devDependencies": {
+    "@traqula/core": "^1.5.0",
     "@traqula/parser-sparql-1-1": "^1.5.0",
     "@traqula/rules-sparql-1-1": "^1.5.0",
     "@traqula/test-utils": "^1.5.0"

@@ -1,8 +1,8 @@
 import type { Algebra } from '@traqula/algebra-transformations-1-2';
-import type { SparqlContext } from '@traqula/ast-sparql-1-2';
-import { TransformerObject } from '@traqula/core-ast';
+import { TransformerObject } from '@traqula/core';
 import { Generator } from '@traqula/generator-sparql-1-2';
 import { Parser } from '@traqula/parser-sparql-1-2';
+import type { SparqlContext } from '@traqula/rules-sparql-1-2';
 import { ErrorSkipped } from 'rdf-test-suite';
 import { toAlgebra, toAst } from '../lib/index.js';
 

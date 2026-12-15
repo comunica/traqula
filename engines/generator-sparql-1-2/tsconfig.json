@@ -8,7 +8,7 @@
   },
   "references": [
     { "path": "../generator-sparql-1-1" },
-    { "path": "../parser-sparql-1-1" },
+    { "path": "../parser-sparql-1-2" },
     { "path": "../../packages/ast-sparql-1-1" },
     { "path": "../../packages/ast-sparql-1-2" },
     { "path": "../../packages/core-ast" },

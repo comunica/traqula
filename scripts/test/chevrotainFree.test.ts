@@ -68,7 +68,16 @@ function dependencyPaths(packageName: string): Map<string, string[]> {
   return reachablePaths(packageName, name => workspacePackages.get(name)?.dependencies ?? []);
 }
 
-const importPattern = /(?:^|\n)\s*(?:import|export)\s[^'";]*?from\s+'([^']+)'/gu;
+/**
+ * Matches `import ... from '...'` and `export ... from '...'`, side-effect imports like `import '...'`,
+ * and dynamic `import('...')` and `require('...')` calls.
+ * Each match holds the module specifier in exactly one of its capture groups.
+ */
+const importPattern = new RegExp([
+  /(?:^|\n)\s*(?:import|export)\s[^'";]*?from\s+'([^']+)'/u.source,
+  /(?:^|\n)\s*import\s+'([^']+)'/u.source,
+  /\b(?:import|require)\(\s*'([^']+)'\s*\)/u.source,
+].join('|'), 'gu');
 
 /**
  * Follow every import, type imports included, from the source entry point of a workspace package.
@@ -82,9 +91,16 @@ function importPaths(packageName: string): Map<string, string[]> {
     if (!file.endsWith('.ts')) {
       return [];
     }
-    return [ ...readFileSync(file, 'utf8').matchAll(importPattern) ].map(([ , specifier ]) => {
+    const matches = [ ...readFileSync(file, 'utf8').matchAll(importPattern) ];
+    return matches.map(([ , fromSpecifier, bareSpecifier, callSpecifier ]) => {
+      const specifier = fromSpecifier ?? bareSpecifier ?? callSpecifier;
       if (specifier.startsWith('.')) {
         return resolve(dirname(file), specifier.replace(/\.js$/u, '.ts'));
+      }
+      // A subpath import like `chevrotain/lib/x` loads chevrotain too
+      const chevrotainPackage = [ ...chevrotainPackages ].find(name => specifier.startsWith(`${name}/`));
+      if (chevrotainPackage) {
+        return chevrotainPackage;
       }
       return workspacePackages.has(specifier) && !chevrotainPackages.has(specifier) ? entryOf(specifier) : specifier;
     });

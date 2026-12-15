@@ -38,14 +38,27 @@ export const algToSparql: AstIndir<'algToSparql', SparqlQuery, [Algebra.Operatio
     if (op.type === types.NOP) {
       return SUBRULE(toUpdate, []);
     }
+    let queryTranslationError: unknown;
     if (!Object.hasOwn(updateTypes, op.type)) {
       try {
         const result = SUBRULE(translateAlgModifiedQuery, op);
         return <Query> result.patterns[0];
-      } catch {
+      } catch (error) {
         // Not a query, but possibly an update that a patch of translateAlgUpdateOperation supports
+        queryTranslationError = error;
+        // The failed query translation can leave state behind that the update translation should not see
+        SUBRULE(resetContext);
       }
     }
-    return SUBRULE(toUpdate, [ SUBRULE(translateAlgUpdateOperation, <Algebra.Update> op) ]);
+    try {
+      return SUBRULE(toUpdate, [ SUBRULE(translateAlgUpdateOperation, <Algebra.Update> op) ]);
+    } catch (updateTranslationError) {
+      if (queryTranslationError === undefined) {
+        throw updateTranslationError;
+      }
+      const errors = [ queryTranslationError, updateTranslationError ];
+      const reasons = errors.map(error => (<Error> error).message).join('; ');
+      throw new AggregateError(errors, `Cannot translate a ${op.type} operation as a query or an update: ${reasons}`);
+    }
   },
 };

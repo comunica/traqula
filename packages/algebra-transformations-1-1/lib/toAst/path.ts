@@ -14,6 +14,18 @@ import type { AstIndir } from './core.js';
 import type { RdfTermToAst } from './general.js';
 import { translateAlgTerm } from './general.js';
 
+/**
+ * Throws when an alternative, sequence, or negated property set path has no inputs,
+ * since SPARQL has no syntax for it.
+ * @param path - the path to check.
+ */
+function assertAlgPathHasInputs(path: Algebra.Alt | Algebra.Seq | Algebra.Nps): void {
+  const inputs = path.type === types.NPS ? path.iris : path.input;
+  if (inputs.length === 0) {
+    throw new Error(`Cannot translate an empty ${path.type} path to SPARQL`);
+  }
+}
+
 export const translateAlgPathComponent: AstIndir<'translatePathComponent', Path, [Algebra.PropertyPathSymbol]> = {
   name: 'translatePathComponent',
   fun: ({ SUBRULE }) => (_, path) => {
@@ -35,6 +47,7 @@ export const translateAlgPathComponent: AstIndir<'translatePathComponent', Path,
 export const translateAlgAlt: AstIndir<'translateAlt', Path, [Algebra.Alt]> = {
   name: 'translateAlt',
   fun: ({ SUBRULE }) => ({ astFactory: F }, path) => {
+    assertAlgPathHasInputs(path);
     const mapped = path.input.map(x => SUBRULE(translateAlgPathComponent, x));
     if (mapped.every(entry => F.isPathOfType(entry, [ '!' ]))) {
       return F.path(
@@ -55,6 +68,7 @@ export const translateAlgInv: AstIndir<'translateInv', Path, [Algebra.Inv]> = {
   name: 'translateInv',
   fun: ({ SUBRULE }) => ({ astFactory: F }, path) => {
     if (path.path.type === types.NPS) {
+      assertAlgPathHasInputs(path.path);
       const inv: Path[] = path.path.iris.map((iri: RDF.NamedNode) => F.path(
         '^',
         [ <RdfTermToAst<typeof iri>>SUBRULE(translateAlgTerm, iri) ],
@@ -85,6 +99,7 @@ export const translateAlgLink: AstIndir<'translateLink', TermIri, [Algebra.Link]
 export const translateAlgNps: AstIndir<'translateNps', Path, [Algebra.Nps]> = {
   name: 'translateNps',
   fun: ({ SUBRULE }) => ({ astFactory: F }, path) => {
+    assertAlgPathHasInputs(path);
     if (path.iris.length === 1) {
       return F.path('!', [ <RdfTermToAst<typeof path.iris[0]>> SUBRULE(translateAlgTerm, path.iris[0]) ], F.gen());
     }
@@ -102,12 +117,14 @@ export const translateAlgOneOrMorePath: AstIndir<'translateOneOrMorePath', PathM
 
 export const translateAlgSeq: AstIndir<'translateSeq', PropertyPathChain, [Algebra.Seq]> = {
   name: 'translateSeq',
-  fun: ({ SUBRULE }) => ({ astFactory: F }, path) =>
-    F.path(
+  fun: ({ SUBRULE }) => ({ astFactory: F }, path) => {
+    assertAlgPathHasInputs(path);
+    return F.path(
       '/',
       path.input.map(x => SUBRULE(translateAlgPathComponent, x)),
       F.gen(),
-    ),
+    );
+  },
 };
 
 export const translateAlgZeroOrMorePath: AstIndir<'translateZeroOrMorePath', PathModified, [Algebra.ZeroOrMorePath]> = {

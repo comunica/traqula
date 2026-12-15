@@ -1,0 +1,7 @@
+CONSTRUCT {
+  ?s <http://example.org/p> ?o .
+}
+WHERE {
+  VALUES( ){
+  }
+}

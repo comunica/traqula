@@ -380,13 +380,21 @@ export const algWrapInPatternGroup: AstIndir<'wrapInPatternGroup', PatternGroup,
   },
 };
 
-export const translateAlgUnion: AstIndir<'translateUnion', PatternUnion, [Algebra.Union]> = {
+/**
+ * Translates a union into a UNION pattern.
+ * A union without inputs has no solutions, so it becomes the empty `VALUES () {}`.
+ */
+export const translateAlgUnion: AstIndir<'translateUnion', PatternUnion | PatternValues, [Algebra.Union]> = {
   name: 'translateUnion',
-  fun: ({ SUBRULE }) => ({ astFactory: F }, op) =>
-    F.patternUnion(
+  fun: ({ SUBRULE }) => ({ astFactory: F }, op) => {
+    if (op.input.length === 0) {
+      return F.patternValues([], [], F.gen());
+    }
+    return F.patternUnion(
       op.input.map(operation => SUBRULE(algWrapInPatternGroup, SUBRULE(translateAlgPatternNew, operation))),
       F.gen(),
-    ),
+    );
+  },
 };
 
 export const translateAlgValues: AstIndir<'translateValues', PatternValues, [Algebra.Values]> = {

@@ -9,6 +9,9 @@ import { toAlgebra } from '../lib/index.js';
 
 export const suites: AlgebraTestSuite[] = [ 'dawg-syntax', 'sparql11-query', 'sparql-1.1', 'sparql12' ];
 
+// Prefer static fixtures in @traqula/test-utils (see statics/algebra/README.md) over tests here.
+// Add a test here only when a static fixture cannot express it, such as an expected error.
+
 // https://www.w3.org/2001/sw/DataAccess/tests/r2#syntax-basic-01
 // https://www.w3.org/2009/sparql/implementations/
 // https://www.w3.org/2009/sparql/docs/tests/

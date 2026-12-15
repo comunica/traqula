@@ -2,6 +2,8 @@ import { AstFactory, completeGeneratorContext } from '@traqula/rules-sparql-1-2'
 import { beforeEach, describe, it } from 'vitest';
 import { Generator, sparql12GeneratorBuilder } from '../lib/index.js';
 
+// Prefer static fixtures in @traqula/test-utils over tests here.
+// Add a test here only when a static fixture cannot express it, such as an expected error.
 describe('extra generator-sparql-1-2 coverage', () => {
   const F = new AstFactory();
   const generator = new Generator();

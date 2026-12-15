@@ -9,6 +9,8 @@ import { sparqlAlgebraNegativeTests, sparqlAlgebraTests, sparqlQueries } from '@
 import { beforeEach, describe, it } from 'vitest';
 import { toAst11Builder, toAlgebra11Builder, toAlgebra, toAst } from '../lib/index.js';
 
+// Prefer static fixtures in @traqula/test-utils (see statics/algebra/README.md) over tests here.
+// Add a test here only when a static fixture cannot express it, such as an expected error.
 describe('algebra-sparql-1-1 extra coverage', () => {
   const AF = new AlgebraFactory();
   const F = new AstFactory();
@@ -19,18 +21,16 @@ describe('algebra-sparql-1-1 extra coverage', () => {
     F.resetBlankNodeCounter();
   });
 
+  function generateFromAlgebra(operation: Algebra.Operation): string {
+    return generator.generate(F.forcedAutoGenTree(toAst(operation)));
+  }
+
   function roundTrip(sparql: string): string {
-    const ast = parser.parse(sparql);
-    const algebra = toAlgebra(ast);
-    const backAst = toAst(algebra);
-    return generator.generate(F.forcedAutoGenTree(backAst));
+    return generateFromAlgebra(toAlgebra(parser.parse(sparql)));
   }
 
   function roundTripQuads(sparql: string): string {
-    const ast = parser.parse(sparql);
-    const algebra = toAlgebra(ast, { quads: true });
-    const backAst = toAst(algebra);
-    return generator.generate(F.forcedAutoGenTree(backAst));
+    return generateFromAlgebra(toAlgebra(parser.parse(sparql), { quads: true }));
   }
 
   describe('property path: NPS with only inverted predicates', () => {
@@ -49,6 +49,37 @@ describe('algebra-sparql-1-1 extra coverage', () => {
       expect(result).toBe(`SELECT ?s ?o WHERE {
   ?s (!(^<http://p1>|^<http://p2>)) ?o .
 }`);
+    });
+  });
+
+  describe('paths without inputs', () => {
+    const DF = AF.dataFactory;
+    const subject = DF.variable!('s');
+    const object = DF.variable!('o');
+    const triplePattern = AF.createPattern(subject, DF.namedNode('http://p'), object);
+
+    it.for([ AF.createAlt([]), AF.createSeq([]) ])('throws on a $type path without inputs', (path, { expect }) => {
+      const projectOperation = AF.createProject(AF.createPath(subject, path, object), [ subject ]);
+      expect(() => toAst(projectOperation)).toThrow(expect.objectContaining({
+        errors: expect.arrayContaining([ new Error(`Cannot translate an empty ${path.type} path to SPARQL`) ]),
+      }));
+    });
+
+    it.for([ AF.createNps([]), AF.createInv(AF.createNps([])) ])(
+      'throws on a $type path over a negated property set without inputs',
+      (path, { expect }) => {
+        const projectOperation = AF.createProject(AF.createPath(subject, path, object), [ subject ]);
+        expect(() => toAst(projectOperation)).toThrow('Cannot translate an empty nps path to SPARQL');
+      },
+    );
+
+    it('throws on a path without inputs in the WHERE of an update', ({ expect }) => {
+      const updateOperation = AF.createDeleteInsert(
+        [ triplePattern ],
+        undefined,
+        AF.createPath(subject, AF.createAlt([]), object),
+      );
+      expect(() => toAst(updateOperation)).toThrow('Cannot translate an empty alt path to SPARQL');
     });
   });
 
@@ -86,7 +117,7 @@ GROUP BY ( ?y AS ?x )`);
     );
 
     it('selects the aggregate bound to the variable', ({ expect }) => {
-      const result = generator.generate(F.forcedAutoGenTree(toAst(project)));
+      const result = generateFromAlgebra(project);
       expect(result).toBe(`SELECT ( COUNT( ?o ) AS ?var0 ) ?s WHERE {
   ?s ?p ?o .
 }
@@ -94,7 +125,7 @@ GROUP BY ?s`);
     });
 
     it('generates a query that parses and round-trips unchanged', ({ expect }) => {
-      const result = generator.generate(F.forcedAutoGenTree(toAst(project)));
+      const result = generateFromAlgebra(project);
       expect(roundTrip(result)).toBe(result);
     });
   });
@@ -296,10 +327,6 @@ GROUP BY ?s`);
       }
       return operation;
     }
-    function generate(op: Algebra.Operation): string {
-      return generator.generate(F.forcedAutoGenTree(toAst(op)));
-    }
-
     const queries: Record<string, (outer: Algebra.Group, inner: Algebra.Group) => Algebra.Operation> = {
       HAVING: (outer, inner) => AF.createProject(AF.createFilter(outer, exists(inner)), [ x ]),
       'a SELECT expression': (outer, inner) => AF.createProject(
@@ -311,7 +338,7 @@ GROUP BY ?s`);
     for (const [ position, query ] of Object.entries(queries)) {
       it(`translates the group of a query in an EXISTS of its ${position} like a copy of it`, ({ expect }) => {
         const shared = group();
-        expect(generate(query(shared, shared))).toBe(generate(query(group(), group())));
+        expect(generateFromAlgebra(query(shared, shared))).toBe(generateFromAlgebra(query(group(), group())));
       });
     }
   });
@@ -321,17 +348,13 @@ GROUP BY ?s`);
     const p = AF.dataFactory.variable!('p');
     const o = AF.dataFactory.variable!('o');
 
-    function generate(op: Algebra.Operation): string {
-      return generator.generate(F.forcedAutoGenTree(toAst(op)));
-    }
-
     it('reads a pattern without a graph as default graph content', ({ expect }) => {
       const pattern = <Algebra.Pattern> { type: 'pattern', subject: s, predicate: p, object: o };
       const algebra = AF.createProject(AF.createBgp([
         pattern,
         AF.createPattern(s, p, o, AF.dataFactory.namedNode('http://g')),
       ]), [ s ]);
-      expect(generate(algebra)).toBe(`SELECT ?s WHERE {
+      expect(generateFromAlgebra(algebra)).toBe(`SELECT ?s WHERE {
   ?s ?p ?o .
   GRAPH <http://g> {
     ?s ?p ?o .
@@ -344,7 +367,7 @@ GROUP BY ?s`);
         AF.createPattern(s, p, o),
         AF.createPattern(s, p, o, AF.dataFactory.namedNode('')),
       ]), [ s ]);
-      expect(generate(algebra)).toBe(`SELECT ?s WHERE {
+      expect(generateFromAlgebra(algebra)).toBe(`SELECT ?s WHERE {
   ?s ?p ?o .
   GRAPH <> {
     ?s ?p ?o .

@@ -38,7 +38,6 @@ export interface Node extends Localized, Typed {}
 
 /**
  * The part of a lexer token that is needed to compute a {@link SourceLocation}.
- * Chevrotain's `IToken` satisfies this type, so tokens can be passed without depending on Chevrotain.
  */
 export interface SourceToken {
   /**

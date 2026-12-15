@@ -2,11 +2,9 @@
 
 [![npm version](https://badge.fury.io/js/@traqula%2Fgenerator-rules-sparql-1-1.svg)](https://www.npmjs.com/package/@traqula/generator-rules-sparql-1-1)
 
-Traqula generator rules SPARQL 1.1 contains the generator rules of [SPARQL 1.1](https://www.w3.org/TR/sparql11-query/#grammar):
-the code that turns a SPARQL 1.1 AST into a query string.
-It does not depend on [Chevrotain](https://chevrotain.io/docs/).
-
-Use this package to generate query strings without loading the parser of [`@traqula/rules-sparql-1-1`](../rules-sparql-1-1).
+Traqula generator rules SPARQL 1.1 contains the generator rules of [SPARQL 1.1](https://www.w3.org/TR/sparql11-query/#grammar),
+which turn a SPARQL 1.1 AST into a query string.
+The grammar rules of [`@traqula/rules-sparql-1-1`](../rules-sparql-1-1) use them.
 
 ## Installation
 

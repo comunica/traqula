@@ -1,4 +1,4 @@
-// The chevrotain-free part of the rules: AST types, AstFactory, AstTransformer, validators and utilities.
+// AST types, AstFactory, AstTransformer, validators and utilities
 export * from '@traqula/ast-sparql-1-1';
 export * as gram from './grammar/index.js';
 export * as lex from './lexer/index.js';

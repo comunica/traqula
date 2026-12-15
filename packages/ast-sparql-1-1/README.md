@@ -2,9 +2,9 @@
 
 [![npm version](https://badge.fury.io/js/@traqula%2Fast-sparql-1-1.svg)](https://www.npmjs.com/package/@traqula/ast-sparql-1-1)
 
-Traqula AST SPARQL 1.1 contains the AST of [SPARQL 1.1](https://www.w3.org/TR/sparql11-query/#grammar) without the grammar rules and lexer,
-so that it does not depend on [Chevrotain](https://chevrotain.io/docs/).
-[`@traqula/rules-sparql-1-1`](../rules-sparql-1-1) re-exports everything in this package.
+Traqula AST SPARQL 1.1 contains the AST of [SPARQL 1.1](https://www.w3.org/TR/sparql11-query/#grammar):
+its types, factory, transformer, validators and utilities.
+[`@traqula/rules-sparql-1-1`](../rules-sparql-1-1) re-exports this package.
 
 ## Installation
 

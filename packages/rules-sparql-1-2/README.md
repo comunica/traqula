@@ -4,9 +4,8 @@
 
 Traqula rules SPARQL 1.2 contains additional grammar rules, tokens, and AST types required for creating a parser for [SPARQL 1.2](https://www.w3.org/TR/sparql12-query/#grammar), extending the [SPARQL 1.1 rules](../rules-sparql-1-1).
 
-The AST types, factory and validators live in [`@traqula/ast-sparql-1-2`](../ast-sparql-1-2) (re-exported here),
-and the generator rules in [`@traqula/generator-rules-sparql-1-2`](../generator-rules-sparql-1-2).
-Import from those when you do not parse, to avoid loading [Chevrotain](https://chevrotain.io/docs/).
+This package re-exports [`@traqula/ast-sparql-1-2`](../ast-sparql-1-2), which contains the AST types, factory and validators.
+Its grammar rules use the generator rules of [`@traqula/generator-rules-sparql-1-2`](../generator-rules-sparql-1-2).
 
 ## Installation
 

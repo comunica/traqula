@@ -9,7 +9,7 @@ Traqula does currently NOT support streaming parsing, making it ill-suited for c
 Traqula is organized as a monorepo with two categories of packages:
 
 ```
-@traqula/core-ast              ← Chevrotain-free core: GeneratorBuilder,
+@traqula/core-ast              ← Core: GeneratorBuilder,
 │                                 IndirBuilder, Transformers, AST types
 │
 ├─ @traqula/core               ← Builder pattern framework: re-exports core-ast,
@@ -37,9 +37,7 @@ Traqula is organized as a monorepo with two categories of packages:
 
 **Core** provides the builder infrastructure. **Rules packages** define grammar rules and AST types for specific languages. **Engines** are ready-to-use parser/generator/transformer configurations built from those rules.
 
-Only the parser packages (`@traqula/core`, `@traqula/rules-*` and `@traqula/parser-*`) load [Chevrotain](https://chevrotain.io/docs/);
-`scripts/test/chevrotainFree.test.ts` enforces that every other package stays free of it.
-The parser packages re-export the Chevrotain-free packages, so existing imports keep working.
+Only the parser packages (`@traqula/core`, `@traqula/rules-*` and `@traqula/parser-*`) depend on [Chevrotain](https://chevrotain.io/docs/).
 
 Dependent projects typically import an engine's builder (e.g., `sparql12ParserBuilder`) and extend it with custom rules using `addRule()`, `patchRule()`, and `deleteRule()`.
 

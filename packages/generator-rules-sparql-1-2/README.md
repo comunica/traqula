@@ -4,9 +4,7 @@
 
 Traqula generator rules SPARQL 1.2 contains the generator rules that [SPARQL 1.2](https://www.w3.org/TR/sparql12-query/#grammar) adds to, or changes in,
 [`@traqula/generator-rules-sparql-1-1`](../generator-rules-sparql-1-1).
-It does not depend on [Chevrotain](https://chevrotain.io/docs/).
-
-Use this package to generate query strings without loading the parser of [`@traqula/rules-sparql-1-2`](../rules-sparql-1-2).
+The grammar rules of [`@traqula/rules-sparql-1-2`](../rules-sparql-1-2) use them.
 
 ## Installation
 

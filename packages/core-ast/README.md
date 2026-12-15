@@ -2,11 +2,9 @@
 
 [![npm version](https://badge.fury.io/js/@traqula%2Fcore-ast.svg)](https://www.npmjs.com/package/@traqula/core-ast)
 
-Traqula core AST contains the parts of [Traqula core](../core) that do not need [Chevrotain](https://chevrotain.io/docs/):
-the generic AST types, the `AstCoreFactory`, the transformers and visitors, the [generator builder](./lib/generator-builder/generatorBuilder.ts) and the [indirection builder](./lib/indirection-builder/IndirBuilder.ts).
-
-Use it to build, transform or generate from ASTs without loading the parser.
-[`@traqula/core`](../core) re-exports everything in this package and adds the lexer and parser builders.
+Traqula core AST contains the generic AST types, the `AstCoreFactory`, the transformers and visitors,
+the [generator builder](./lib/generator-builder/generatorBuilder.ts) and the [indirection builder](./lib/indirection-builder/IndirBuilder.ts).
+[`@traqula/core`](../core) re-exports this package and adds the lexer and parser builders.
 
 ## Installation
 

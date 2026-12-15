@@ -2,7 +2,7 @@
   "name": "@traqula/generator-rules-sparql-1-1",
   "type": "module",
   "version": "1.6.0",
-  "description": "Chevrotain-free generator rules for SPARQL 1.1",
+  "description": "Generator rules for SPARQL 1.1",
   "lsd:module": true,
   "license": "MIT",
   "repository": {

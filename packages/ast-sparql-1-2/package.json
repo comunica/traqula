@@ -2,7 +2,7 @@
   "name": "@traqula/ast-sparql-1-2",
   "type": "module",
   "version": "1.6.0",
-  "description": "Chevrotain-free SPARQL 1.2 AST: types, AST factory, transformer, validators and utilities",
+  "description": "SPARQL 1.2 AST: types, AST factory, transformer, validators and utilities",
   "lsd:module": true,
   "license": "MIT",
   "repository": {

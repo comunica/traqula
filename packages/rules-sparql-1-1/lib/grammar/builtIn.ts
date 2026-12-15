@@ -1,3 +1,12 @@
+import type {
+  Expression,
+  ExpressionAggregate,
+  ExpressionAggregateDefault,
+  ExpressionAggregateOnWildcard,
+  ExpressionAggregateSeparator,
+  Wildcard,
+} from '@traqula/ast-sparql-1-1';
+import { aggregateIsAllowed } from '@traqula/ast-sparql-1-1';
 import type { IOrAlt } from '@traqula/chevrotain';
 import type { ImplArgs } from '@traqula/core';
 import {
@@ -18,15 +27,6 @@ import {
 } from '../expressionHelpers.js';
 import * as l from '../lexer/index.js';
 import type { SparqlGrammarRule, SparqlRule } from '../sparql11HelperTypes.js';
-import type {
-  Expression,
-  ExpressionAggregate,
-  ExpressionAggregateDefault,
-  ExpressionAggregateOnWildcard,
-  ExpressionAggregateSeparator,
-  Wildcard,
-} from '../Sparql11types.js';
-import { aggregateIsAllowed } from '../validation/validators.js';
 import { expression } from './expression.js';
 import { string, stringEscapedLexical } from './literals.js';
 

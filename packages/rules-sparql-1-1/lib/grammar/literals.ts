@@ -1,6 +1,3 @@
-import type { IToken } from '@traqula/chevrotain';
-import * as l from '../lexer/index.js';
-import type { SparqlGrammarRule, SparqlRule } from '../sparql11HelperTypes.js';
 import type {
   TermBlank,
   TermIri,
@@ -9,8 +6,11 @@ import type {
   TermLiteral,
   TermLiteralStr,
   TermLiteralTyped,
-} from '../Sparql11types.js';
-import { CommonIRIs } from '../utils.js';
+} from '@traqula/ast-sparql-1-1';
+import { CommonIRIs } from '@traqula/ast-sparql-1-1';
+import type { IToken } from '@traqula/chevrotain';
+import * as l from '../lexer/index.js';
+import type { SparqlGrammarRule, SparqlRule } from '../sparql11HelperTypes.js';
 
 const escapeMap: Record<string, string> = {
   '\t': '\\t',

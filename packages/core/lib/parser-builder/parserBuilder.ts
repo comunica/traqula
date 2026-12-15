@@ -6,14 +6,13 @@ import type {
   TokenVocabulary,
   EmbeddedActionsParser,
 } from '@traqula/chevrotain';
+import type { CheckOverlap, ParseNamesFromList } from '@traqula/core-ast';
 import { LexerBuilder } from '../lexer-builder/LexerBuilder.js';
-import type { CheckOverlap } from '../utils.js';
 import type {
   ParseMethodsFromRules,
   ParserFromRules,
   ParseRuleMap,
   ParseRulesToObject,
-  ParseNamesFromList,
 } from './builderTypes.js';
 import { DynamicParser } from './dynamicParser.js';
 import type { ParserRule } from './ruleDefTypes.js';

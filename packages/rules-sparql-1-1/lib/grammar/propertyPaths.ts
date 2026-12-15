@@ -1,8 +1,8 @@
+import type { TermIri, PathNegatedElt, Path, PathModified, PathNegated } from '@traqula/ast-sparql-1-1';
 import type { IToken, TokenType } from '@traqula/chevrotain';
 import type { RuleDefReturn } from '@traqula/core';
 import * as l from '../lexer/index.js';
 import type { SparqlGeneratorRule, SparqlGrammarRule } from '../sparql11HelperTypes.js';
-import type { TermIri, PathNegatedElt, Path, PathModified, PathNegated } from '../Sparql11types.js';
 import { iri, verbA } from './literals.js';
 
 /**

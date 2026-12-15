@@ -1,13 +1,13 @@
-import type { ImplArgs, RuleDefReturn, Wrap } from '@traqula/core';
-import * as l from '../lexer/index.js';
-import type { SparqlGrammarRule, SparqlRule } from '../sparql11HelperTypes.js';
 import type {
   Expression,
   ExpressionFunctionCall,
   ExpressionOperation,
   TermIri,
   TermLiteral,
-} from '../Sparql11types.js';
+} from '@traqula/ast-sparql-1-1';
+import type { ImplArgs, RuleDefReturn, Wrap } from '@traqula/core';
+import * as l from '../lexer/index.js';
+import type { SparqlGrammarRule, SparqlRule } from '../sparql11HelperTypes.js';
 import { aggregate, builtInCall } from './builtIn.js';
 import {
   var_,

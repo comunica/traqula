@@ -1,6 +1,6 @@
+import type { Query, SparqlQuery, Update } from '@traqula/ast-sparql-1-1';
 import { symbols } from '../lexer/index.js';
 import type { SparqlRule } from '../sparql11HelperTypes.js';
-import type { Query, SparqlQuery, Update } from '../Sparql11types.js';
 import { prologue } from './general.js';
 import type { HandledByBase } from './queryUnit.js';
 import { query, askQuery, constructQuery, describeQuery, selectQuery, valuesClause } from './queryUnit.js';

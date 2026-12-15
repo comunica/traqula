@@ -1,39 +1,11 @@
-// Export generator builder
-export * from './generator-builder/builderTypes.js';
-export * from './generator-builder/generatorBuilder.js';
-export * from './generator-builder/generatorTypes.js';
-// Export Indirection Builder
-export * from './indirection-builder/helpers.js';
-export * from './indirection-builder/IndirBuilder.js';
+// The chevrotain-free part of the core: AST types, AstCoreFactory, transformers,
+// and the generator and indirection builders.
+export * from '@traqula/core-ast';
 // Export lexer builder
 export * from './lexer-builder/LexerBuilder.js';
 // Export parser builder
 export * from './parser-builder/builderTypes.js';
 export * from './parser-builder/parserBuilder.js';
 export * from './parser-builder/ruleDefTypes.js';
-// Export general types
+// Export chevrotain dependent utils
 export * from './utils.js';
-export * from './AstCoreFactory.js';
-export * from './types.js';
-export {
-  VisitContext,
-  TransformContext,
-  VisitChildren,
-  VisitChildrenHelpers,
-  PreOrderMappingReturn,
-  TransformerObject,
-  SelectiveTraversalContext,
-  Awaitable,
-} from './transformers/TransformerObject.js';
-export {
-  TransformerTyped,
-  Safeness,
-  SafeWrap,
-  DefaultNodePreVisitor,
-  KnownNodeKeys,
-  visitOnlyKnownKeys,
-  visitElementKeys,
-  forEveryNodeType,
-  isNode,
-} from './transformers/TransformerTyped.js';
-export { TransformerSubTyped } from './transformers/TransformerSubTyped.js';

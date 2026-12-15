@@ -1,5 +1,3 @@
-import * as l from '../lexer/index.js';
-import type { SparqlGrammarRule, SparqlRule } from '../sparql11HelperTypes.js';
 import type {
   ContextDefinition,
   ContextDefinitionBase,
@@ -8,8 +6,10 @@ import type {
   Term,
   TermIri,
   TermVariable,
-} from '../Sparql11types.js';
-import { CommonIRIs, resolveIRI } from '../utils.js';
+} from '@traqula/ast-sparql-1-1';
+import { CommonIRIs, resolveIRI } from '@traqula/ast-sparql-1-1';
+import * as l from '../lexer/index.js';
+import type { SparqlGrammarRule, SparqlRule } from '../sparql11HelperTypes.js';
 import { blankNode, booleanLiteral, iri, iriFull, numericLiteral, rdfLiteral, verbA } from './literals.js';
 
 /**

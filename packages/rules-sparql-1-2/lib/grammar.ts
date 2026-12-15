@@ -4,13 +4,6 @@
  * Rules in this module redefine the return type of core grammar rules.
  * It is therefore essential that the parser retypes the rules from the core grammar.
  */
-import type { RuleDefReturn, Wrap } from '@traqula/core';
-import { traqulaIndentation } from '@traqula/core';
-import { CommonIRIs, funcExpr1, funcExpr3, gram as S11, lex as l11 } from '@traqula/rules-sparql-1-1';
-import type * as T11 from '@traqula/rules-sparql-1-1';
-import * as l12 from './lexer.js';
-import { decodeUchar } from './parserUtils.js';
-import type { SparqlGeneratorRule, SparqlGrammarRule, SparqlRule } from './sparql12HelperTypes.js';
 import type {
   Annotation,
   ContextDefinition,
@@ -32,13 +25,20 @@ import type {
   TripleCollectionBlankNodeProperties,
   TripleCollectionReifiedTriple,
   TripleNesting,
-} from './sparql12Types.js';
+} from '@traqula/ast-sparql-1-2';
 import {
+  decodeUchar,
   checkNote13,
   langTagHasCorrectRange,
   queryProjectionIsGood,
   valuesVariablesAreUnique,
-} from './validators.js';
+} from '@traqula/ast-sparql-1-2';
+import type { RuleDefReturn, Wrap } from '@traqula/core';
+import { traqulaIndentation } from '@traqula/core';
+import { CommonIRIs, funcExpr1, funcExpr3, gram as S11, lex as l11 } from '@traqula/rules-sparql-1-1';
+import type * as T11 from '@traqula/rules-sparql-1-1';
+import * as l12 from './lexer.js';
+import type { SparqlGeneratorRule, SparqlGrammarRule, SparqlRule } from './sparql12HelperTypes.js';
 
 /**
  *[[7]](https://www.w3.org/TR/sparql12-query/#rVersionDecl)

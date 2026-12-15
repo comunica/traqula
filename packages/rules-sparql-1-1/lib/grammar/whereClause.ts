@@ -1,7 +1,3 @@
-import type { RuleDefReturn, Wrap } from '@traqula/core';
-import { traqulaIndentation } from '@traqula/core';
-import * as l from '../lexer/index.js';
-import type { SparqlGeneratorRule, SparqlGrammarRule, SparqlRule } from '../sparql11HelperTypes.js';
 import type {
   Expression,
   ExpressionFunctionCall,
@@ -21,7 +17,11 @@ import type {
   TermLiteral,
   TermVariable,
   ValuePatternRow,
-} from '../Sparql11types.js';
+} from '@traqula/ast-sparql-1-1';
+import type { RuleDefReturn, Wrap } from '@traqula/core';
+import { traqulaIndentation } from '@traqula/core';
+import * as l from '../lexer/index.js';
+import type { SparqlGeneratorRule, SparqlGrammarRule, SparqlRule } from '../sparql11HelperTypes.js';
 import { builtInCall } from './builtIn.js';
 import { argList, brackettedExpression, expression } from './expression.js';
 import { var_, varOrIri, varOrTerm } from './general.js';

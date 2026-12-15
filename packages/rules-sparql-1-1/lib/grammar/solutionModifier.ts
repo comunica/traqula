@@ -1,7 +1,3 @@
-import type { IToken } from '@traqula/chevrotain';
-import type { Wrap } from '@traqula/core';
-import * as l from '../lexer/index.js';
-import type { SparqlGrammarRule, SparqlRule } from '../sparql11HelperTypes.js';
 import type {
   Expression,
   SolutionModifierGroup,
@@ -11,7 +7,11 @@ import type {
   Ordering,
   SolutionModifierLimitOffset,
   SolutionModifiers,
-} from '../Sparql11types.js';
+} from '@traqula/ast-sparql-1-1';
+import type { IToken } from '@traqula/chevrotain';
+import type { Wrap } from '@traqula/core';
+import * as l from '../lexer/index.js';
+import type { SparqlGrammarRule, SparqlRule } from '../sparql11HelperTypes.js';
 import { builtInCall } from './builtIn.js';
 import { brackettedExpression, expression, prefixOperators } from './expression.js';
 import { var_ } from './general.js';

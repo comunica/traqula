@@ -5,6 +5,9 @@
     "rootDir": ".",
     "outDir": "dist/esm"
   },
+  "references": [
+    { "path": "../core-ast" }
+  ],
   "include": ["lib/**/*.ts", "test/**/*.ts"],
   "exclude": ["dist/**"]
 }

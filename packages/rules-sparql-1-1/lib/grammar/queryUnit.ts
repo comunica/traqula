@@ -1,8 +1,3 @@
-import type { IToken } from '@traqula/chevrotain';
-import type { Localized, RuleDefReturn, Wrap } from '@traqula/core';
-import { traqulaIndentation } from '@traqula/core';
-import * as l from '../lexer/index.js';
-import type { SparqlGrammarRule, SparqlRule } from '../sparql11HelperTypes.js';
 import type {
   PatternBgp,
   PatternBind,
@@ -16,7 +11,12 @@ import type {
   TermIri,
   TermVariable,
   Wildcard,
-} from '../Sparql11types.js';
+} from '@traqula/ast-sparql-1-1';
+import type { IToken } from '@traqula/chevrotain';
+import type { Localized, RuleDefReturn, Wrap } from '@traqula/core';
+import { traqulaIndentation } from '@traqula/core';
+import * as l from '../lexer/index.js';
+import type { SparqlGrammarRule, SparqlRule } from '../sparql11HelperTypes.js';
 import { datasetClauseStar } from './dataSetClause.js';
 import { expression } from './expression.js';
 import { prologue, var_, varOrIri, varOrTerm } from './general.js';

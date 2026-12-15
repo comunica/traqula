@@ -6,7 +6,7 @@ import {
   translateTripleNesting,
 } from '@traqula/algebra-transformations-1-1';
 import type { FlattenedTriple } from '@traqula/algebra-transformations-1-1';
-import type * as T11 from '@traqula/rules-sparql-1-1';
+import type * as T11 from '@traqula/ast-sparql-1-1';
 import type {
   Expression,
   Ordering,
@@ -17,10 +17,10 @@ import type {
   TripleCollection,
   TripleNesting,
   Wildcard,
-} from '@traqula/rules-sparql-1-2';
+} from '@traqula/ast-sparql-1-2';
 import {
   findPatternBoundedVars,
-} from '@traqula/rules-sparql-1-2';
+} from '@traqula/ast-sparql-1-2';
 import { termToString } from 'rdf-string';
 import type { AlgebraIndir } from './types.js';
 
@@ -79,14 +79,17 @@ void,
         // Given the rule for triple nesting, the triple itself is always generated last
         // (followed by annotations, but they are not allowed within reified triples
         const { subject, predicate, object } = result.pop()!;
-        const asTerm = dataFactory.quad(subject, <Exclude<typeof predicate, T11.PathPure>> predicate, object);
+        // Depcheck cannot parse angle-bracket assertions here, hiding the @traqula/ast-sparql-1-1 import.
+        // eslint-disable-next-line ts/consistent-type-assertions
+        const asTerm = dataFactory.quad(subject, predicate as Exclude<typeof predicate, T11.PathPure>, object);
         result.push({
           subject: identifier,
           predicate: dataFactory.namedNode(reificationIri),
           object: asTerm,
         });
       } else {
-        translateTripleCollection11(c, <T11.TripleCollection> collection, result);
+        // eslint-disable-next-line ts/consistent-type-assertions
+        translateTripleCollection11(c, collection as T11.TripleCollection, result);
       }
     };
   },
@@ -106,7 +109,8 @@ void,
     const { SUBRULE } = s;
     const translateTripleNesting11 = translateTripleNesting.fun(s);
     return (c, triple, result) => {
-      translateTripleNesting11(c, <T11.TripleNesting>triple, result);
+      // eslint-disable-next-line ts/consistent-type-assertions
+      translateTripleNesting11(c, triple as T11.TripleNesting, result);
       const { subject, predicate, object } = result.at(-1)!;
       const { astFactory: F, dataFactory } = c;
       if (triple.annotations && triple.annotations.length > 0) {
@@ -114,7 +118,9 @@ void,
         //  -> a blocks identifier only need to be registered when the identifier is not explicitly registered before.
         //  We register: <annotationNode, reifies, tripleNesting>
         // You cannot have an annotation on a triple that has paths
-        const asTerm = dataFactory.quad(subject, <Exclude<typeof predicate, T11.PathPure>> predicate, object);
+        // Depcheck cannot parse angle-bracket assertions here, hiding the @traqula/ast-sparql-1-1 import.
+        // eslint-disable-next-line ts/consistent-type-assertions
+        const asTerm = dataFactory.quad(subject, predicate as Exclude<typeof predicate, T11.PathPure>, object);
         const registered = new Set<string>();
         for (const annotation of triple.annotations) {
           let subject: RDF.Term;

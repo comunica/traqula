@@ -1,14 +1,14 @@
 import type * as RDF from '@rdfjs/types';
-import type { TransformContext, VisitContext } from '@traqula/core';
-import { TransformerSubTyped, visitOnlyKnownKeys } from '@traqula/core';
+import type { TransformContext, VisitContext } from '@traqula/core-ast';
+import { TransformerSubTyped, visitOnlyKnownKeys } from '@traqula/core-ast';
 import type * as A from './algebra.js';
 import { ExpressionTypes, Types } from './algebra.js';
 
 /**
- * @deprecated Moved to @traqula/rules-sparql-1-1 so the parser can resolve IRIs too, re-exported to keep this API.
+ * @deprecated Moved to @traqula/ast-sparql-1-1 so the parser can resolve IRIs too, re-exported to keep this API.
  * TODO(major): remove the re-export.
  */
-export { resolveIRI } from '@traqula/rules-sparql-1-1';
+export { resolveIRI } from '@traqula/ast-sparql-1-1';
 
 const transformer = new TransformerSubTyped<A.Operation>({}, {
   // Optimization that causes search tree pruning -- do not step into RDF.Term objects, they are outside the algebra.

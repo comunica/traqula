@@ -2,7 +2,7 @@ import type * as RDF from '@rdfjs/types';
 import {
   findPatternBoundedVars,
   resolveTermIri,
-} from '@traqula/rules-sparql-1-1';
+} from '@traqula/ast-sparql-1-1';
 import type {
   ContextDefinition,
   DatasetClauses,
@@ -16,7 +16,7 @@ import type {
   TermBlank,
   TermLiteral,
   TermVariable,
-} from '@traqula/rules-sparql-1-1';
+} from '@traqula/ast-sparql-1-1';
 import * as Algebra from '../algebra.js';
 import type { AlgebraIndir } from './core.js';
 import { defaultAlgebraTransformer } from './core.js';

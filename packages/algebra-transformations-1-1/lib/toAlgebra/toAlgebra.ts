@@ -1,4 +1,4 @@
-import type { PatternGroup, Query, SparqlQuery } from '@traqula/rules-sparql-1-1';
+import type { PatternGroup, Query, SparqlQuery } from '@traqula/ast-sparql-1-1';
 import type { Algebra } from '../index.js';
 import { translateAggregates } from './aggregate.js';
 import type { AlgebraIndir } from './core.js';

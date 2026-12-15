@@ -1,9 +1,9 @@
 import { basename } from 'node:path';
 import type { Algebra } from '@traqula/algebra-transformations-1-1';
 import { Canonicalizer, algebraUtils } from '@traqula/algebra-transformations-1-1';
+import { AstFactory } from '@traqula/ast-sparql-1-1';
 import { Generator as Generator11 } from '@traqula/generator-sparql-1-1';
 import { Parser as Parser11 } from '@traqula/parser-sparql-1-1';
-import { AstFactory } from '@traqula/rules-sparql-1-1';
 import { positiveTest, sparqlAlgebraOnlyTests, sparqlAlgebraTests } from '@traqula/test-utils';
 import { describe, it } from 'vitest';
 import { toAlgebra, toAst } from '../lib/index.js';

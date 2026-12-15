@@ -1,8 +1,8 @@
 import { Canonicalizer, algebraUtils } from '@traqula/algebra-transformations-1-2';
 import type { Algebra } from '@traqula/algebra-transformations-1-2';
-import { TransformerSubTyped } from '@traqula/core';
+import { AstTransformer, astKnownKeysAllowlist } from '@traqula/ast-sparql-1-2';
+import { TransformerSubTyped } from '@traqula/core-ast';
 import { Parser } from '@traqula/parser-sparql-1-2';
-import { AstTransformer, astKnownKeysAllowlist } from '@traqula/rules-sparql-1-2';
 import { sparqlAlgebraNegativeTests, sparqlAlgebraTests } from '@traqula/test-utils';
 import type {
   NegativeAlgebraSuite,

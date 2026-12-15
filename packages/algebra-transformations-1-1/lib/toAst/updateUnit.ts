@@ -23,7 +23,7 @@ import type {
   UpdateOperationLoad,
   UpdateOperationModify,
   UpdateOperationMove,
-} from '@traqula/rules-sparql-1-1';
+} from '@traqula/ast-sparql-1-1';
 import equal from 'fast-deep-equal';
 import type * as Algebra from '../algebra.js';
 import { Types } from '../algebra.js';

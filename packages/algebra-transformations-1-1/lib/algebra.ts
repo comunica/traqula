@@ -1,5 +1,5 @@
 import type * as RDF from '@rdfjs/types';
-import type { Typed, SubTyped } from '@traqula/core';
+import type { Typed, SubTyped } from '@traqula/core-ast';
 
 /**
  * Enum type listing the type strings for Traqula's SPARQL algebra operations.

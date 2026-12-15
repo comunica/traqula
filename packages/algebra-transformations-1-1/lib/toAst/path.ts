@@ -7,7 +7,7 @@ import type {
   PathPure,
   PropertyPathChain,
   TermIri,
-} from '@traqula/rules-sparql-1-1';
+} from '@traqula/ast-sparql-1-1';
 import type * as Algebra from '../algebra.js';
 import { types } from '../toAlgebra/core.js';
 import type { AstIndir } from './core.js';

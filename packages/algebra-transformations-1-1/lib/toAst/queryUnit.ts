@@ -1,5 +1,4 @@
 import type * as RDF from '@rdfjs/types';
-import type { PreOrderMappingReturn } from '@traqula/core';
 import type {
   BasicGraphPattern,
   Expression,
@@ -13,7 +12,8 @@ import type {
   SolutionModifierGroupBind,
   Sparql11Nodes,
   TermVariable,
-} from '@traqula/rules-sparql-1-1';
+} from '@traqula/ast-sparql-1-1';
+import type { PreOrderMappingReturn } from '@traqula/core-ast';
 import type { Algebra } from '../index.js';
 import { defaultAlgebraTransformer, types } from '../toAlgebra/index.js';
 import { inScopeVariables } from '../util.js';

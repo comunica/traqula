@@ -12,7 +12,7 @@ import type {
   UpdateOperationInsertData,
   UpdateOperationLoad,
   UpdateOperationModify,
-} from '@traqula/rules-sparql-1-1';
+} from '@traqula/ast-sparql-1-1';
 import type { Algebra } from '../index.js';
 import type { AlgebraIndir, FlattenedTriple } from './core.js';
 import { registerContextDefinitions, translateDatasetClause, translateNamed, translateTerm } from './general.js';

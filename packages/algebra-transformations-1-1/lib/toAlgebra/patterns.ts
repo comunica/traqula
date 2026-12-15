@@ -7,7 +7,7 @@ import type {
   PatternFilter,
   PatternGroup,
   Wildcard,
-} from '@traqula/rules-sparql-1-1';
+} from '@traqula/ast-sparql-1-1';
 import type { Algebra } from '../index.js';
 import type { AlgebraIndir, FlattenedTriple } from './core.js';
 import { types } from './core.js';

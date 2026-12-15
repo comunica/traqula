@@ -7,9 +7,10 @@
     "outDir": "dist/esm"
   },
   "references": [
-    { "path": "../core" },
     { "path": "../algebra-transformations-1-1" },
-    { "path": "../rules-sparql-1-2" }
+    { "path": "../ast-sparql-1-1" },
+    { "path": "../ast-sparql-1-2" },
+    { "path": "../core-ast" }
   ],
   "include": ["lib/**/*.ts", "test/**/*.ts"],
   "exclude": ["dist/**"]

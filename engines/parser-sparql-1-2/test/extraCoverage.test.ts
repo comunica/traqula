@@ -3,6 +3,8 @@ import { AstFactory, completeParseContext, gram, lex } from '@traqula/rules-spar
 import { beforeEach, describe, it } from 'vitest';
 import { Parser, sparql12ParserBuilder } from '../lib/index.js';
 
+// Prefer static fixtures in @traqula/test-utils over tests here.
+// Add a test here only when a static fixture cannot express it, such as an expected error.
 describe('extra parser-sparql-1-2 coverage', () => {
   const F = new AstFactory({ tracksSourceLocation: false });
   const parser = new Parser({ defaultContext: { astFactory: F }});

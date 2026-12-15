@@ -9,6 +9,8 @@ import { sparqlAlgebraNegativeTests, sparqlAlgebraTests, sparqlQueries } from '@
 import { beforeEach, describe, it } from 'vitest';
 import { toAst11Builder, toAlgebra11Builder, toAlgebra, toAst } from '../lib/index.js';
 
+// Prefer static fixtures in @traqula/test-utils (see statics/algebra/README.md) over tests here.
+// Add a test here only when a static fixture cannot express it, such as an expected error.
 describe('algebra-sparql-1-1 extra coverage', () => {
   const AF = new AlgebraFactory();
   const F = new AstFactory();
@@ -50,38 +52,11 @@ describe('algebra-sparql-1-1 extra coverage', () => {
     });
   });
 
-  describe('multi operations without inputs', () => {
+  describe('paths without inputs', () => {
     const DF = AF.dataFactory;
     const subject = DF.variable!('s');
     const object = DF.variable!('o');
     const triplePattern = AF.createPattern(subject, DF.namedNode('http://p'), object);
-
-    it('translates a CONSTRUCT over a union without inputs to an empty VALUES', ({ expect }) => {
-      const constructOperation = AF.createConstruct(AF.createUnion([]), [ triplePattern ]);
-      expect(generateFromAlgebra(constructOperation)).toBe(`CONSTRUCT {
-  ?s <http://p> ?o .
-}
-WHERE {
-  VALUES( ){
-  }
-}`);
-    });
-
-    it('translates a union without inputs inside a join to an empty VALUES that parses back to it', ({ expect }) => {
-      const projectOperation = AF.createProject(
-        AF.createJoin([ AF.createBgp([ triplePattern ]), AF.createUnion([]) ], false),
-        [ subject ],
-      );
-      const query = generateFromAlgebra(projectOperation);
-      expect(query).toBe(`SELECT ?s WHERE {
-  ?s <http://p> ?o .
-  VALUES( ){
-  }
-}`);
-      expect(toAlgebra(parser.parse(query))).toMatchObject({
-        input: { input: [{ type: Types.BGP }, { type: Types.VALUES, variables: [], bindings: []}]},
-      });
-    });
 
     it.for([ AF.createAlt([]), AF.createSeq([]) ])('throws on a $type path without inputs', (path, { expect }) => {
       const projectOperation = AF.createProject(AF.createPath(subject, path, object), [ subject ]);

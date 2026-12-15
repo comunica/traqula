@@ -1,0 +1,5 @@
+SELECT ?s WHERE {
+  ?s <http://example.org/p> ?o .
+  VALUES( ){
+  }
+}

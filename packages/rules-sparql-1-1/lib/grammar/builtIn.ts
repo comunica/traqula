@@ -12,7 +12,7 @@ import type { ImplArgs } from '@traqula/core';
 import {
   unCapitalize,
 } from '@traqula/core';
-import { gram as gen } from '@traqula/generator-rules-sparql-1-1';
+import { gram as generatorRules } from '@traqula/generator-rules-sparql-1-1';
 import {
   funcExprOrNil1,
   baseAggregateFunc,
@@ -281,5 +281,5 @@ export const aggregate: SparqlRule<'aggregate', ExpressionAggregate> = <const>{
 
     return result;
   },
-  gImpl: gen.aggregate.gImpl,
+  gImpl: generatorRules.aggregate.gImpl,
 };

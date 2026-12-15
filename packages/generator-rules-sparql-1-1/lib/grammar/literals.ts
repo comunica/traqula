@@ -17,6 +17,11 @@ const escapeMap: Record<string, string> = {
   '\\': '\\\\',
 };
 
+/**
+ * Escape a string so it can be generated as a SPARQL string literal surrounded by double quotes.
+ * @param str the string to escape.
+ * @return the quoted and escaped string literal.
+ */
 export function stringEscapedLexical(str: string): string {
   const lexical = str.replaceAll(/["\\\t\n\r\b\f]/gu, char => escapeMap[char]);
   return `"${lexical}"`;

@@ -8,7 +8,7 @@ import type {
   TermVariable,
 } from '@traqula/ast-sparql-1-1';
 import { CommonIRIs, resolveIRI } from '@traqula/ast-sparql-1-1';
-import { gram as gen } from '@traqula/generator-rules-sparql-1-1';
+import { gram as generatorRules } from '@traqula/generator-rules-sparql-1-1';
 import * as l from '../lexer/index.js';
 import type { SparqlGrammarRule, SparqlRule } from '../sparql11HelperTypes.js';
 import { blankNode, booleanLiteral, iri, iriFull, numericLiteral, rdfLiteral, verbA } from './literals.js';
@@ -28,7 +28,7 @@ export const prologue: SparqlRule<'prologue', ContextDefinition[]> = <const> {
     ]));
     return result;
   },
-  gImpl: gen.prologue.gImpl,
+  gImpl: generatorRules.prologue.gImpl,
 };
 
 /**
@@ -49,7 +49,7 @@ export const baseDecl: SparqlRule<'baseDecl', ContextDefinitionBase> = <const> {
       return C.astFactory.contextDefinitionBase(C.astFactory.sourceLocation(base, val), val);
     });
   },
-  gImpl: gen.baseDecl.gImpl,
+  gImpl: generatorRules.baseDecl.gImpl,
 };
 
 /**
@@ -68,7 +68,7 @@ export const prefixDecl: SparqlRule<'prefixDecl', ContextDefinitionPrefix> = <co
       return C.astFactory.contextDefinitionPrefix(C.astFactory.sourceLocation(prefix, value), name, value);
     });
   },
-  gImpl: gen.prefixDecl.gImpl,
+  gImpl: generatorRules.prefixDecl.gImpl,
 };
 
 /**
@@ -91,7 +91,7 @@ export const varOrTerm: SparqlRule<'varOrTerm', Term> = <const> {
     { GATE: () => C.parseMode.has('canParseVars'), ALT: () => SUBRULE(var_) },
     { ALT: () => SUBRULE(graphTerm) },
   ]),
-  gImpl: gen.varOrTerm.gImpl,
+  gImpl: generatorRules.varOrTerm.gImpl,
 };
 
 /**
@@ -117,7 +117,7 @@ export const var_: SparqlRule<'var', TermVariable> = <const> {
     ]);
     return ACTION(() => C.astFactory.termVariable(varToken.image.slice(1), C.astFactory.sourceLocation(varToken)));
   },
-  gImpl: gen.var_.gImpl,
+  gImpl: generatorRules.var_.gImpl,
 };
 
 /**
@@ -137,5 +137,5 @@ export const graphTerm: SparqlRule<'graphTerm', GraphTerm> = <const> {
         C.astFactory.termNamed(C.astFactory.sourceLocation(tokenNil), CommonIRIs.NIL));
     } },
   ]),
-  gImpl: gen.graphTerm.gImpl,
+  gImpl: generatorRules.graphTerm.gImpl,
 };

@@ -7,7 +7,7 @@ import type {
   TermLiteral,
 } from '@traqula/ast-sparql-1-1';
 import type { ImplArgs, RuleDefReturn, Wrap } from '@traqula/core';
-import { gram as gen } from '@traqula/generator-rules-sparql-1-1';
+import { gram as generatorRules } from '@traqula/generator-rules-sparql-1-1';
 import * as l from '../lexer/index.js';
 import type { SparqlGrammarRule, SparqlRule } from '../sparql11HelperTypes.js';
 import { builtInCall } from './builtIn.js';
@@ -57,7 +57,7 @@ export const argList: SparqlRule<'argList', Wrap<IArgList>> = <const> {
           C.astFactory.wrap({ args, distinct }, C.astFactory.sourceLocation(open, close)));
       } },
     ]),
-  gImpl: gen.argList.gImpl,
+  gImpl: generatorRules.argList.gImpl,
 };
 
 /**
@@ -85,10 +85,8 @@ export const expressionList: SparqlGrammarRule<'expressionList', Wrap<Expression
   ]),
 };
 
-/**
- * The prefix operators of an expression operation, mapped to the symbol they are generated as.
- */
-export const prefixOperators = gen.prefixOperators;
+/** Re-export of {@link generatorRules.prefixOperators}. */
+export const prefixOperators = generatorRules.prefixOperators;
 
 /**
  * [[110]](https://www.w3.org/TR/sparql11-query/#rExpression)
@@ -96,7 +94,7 @@ export const prefixOperators = gen.prefixOperators;
 export const expression: SparqlRule<'expression', Expression> = <const> {
   name: 'expression',
   impl: ({ SUBRULE }) => () => SUBRULE(conditionalOrExpression),
-  gImpl: gen.expression.gImpl,
+  gImpl: generatorRules.expression.gImpl,
 };
 
 type LeftDeepBuildArgs = (left: Expression) => ExpressionOperation;
@@ -397,5 +395,5 @@ export const iriOrFunction: SparqlRule<'iriOrFunction', TermIri | ExpressionFunc
     });
     return functionCall ?? iriVal;
   },
-  gImpl: gen.iriOrFunction.gImpl,
+  gImpl: generatorRules.iriOrFunction.gImpl,
 };

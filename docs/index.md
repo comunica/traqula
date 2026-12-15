@@ -37,16 +37,9 @@ Traqula is organized as a monorepo with two categories of packages:
 
 **Core** provides the builder infrastructure. **Rules packages** define grammar rules and AST types for specific languages. **Engines** are ready-to-use parser/generator/transformer configurations built from those rules.
 
-Only the parsers need [Chevrotain](https://chevrotain.io/docs/).
-The packages for the AST, the transformers, the generators and the algebra do not depend on it,
-so projects that only transform or generate queries do not load it:
-`@traqula/core-ast`, `@traqula/ast-sparql-1-1`, `@traqula/ast-sparql-1-2`,
-`@traqula/generator-rules-sparql-1-1`, `@traqula/generator-rules-sparql-1-2`,
-`@traqula/algebra-transformations-1-1`, `@traqula/algebra-transformations-1-2`,
-and the engines `@traqula/generator-sparql-1-1`, `@traqula/generator-sparql-1-2`,
-`@traqula/algebra-sparql-1-1` and `@traqula/algebra-sparql-1-2`.
-`@traqula/core`, `@traqula/rules-sparql-1-1` and `@traqula/rules-sparql-1-2` re-export the Chevrotain-free packages,
-so code that imports from them keeps working, but loads Chevrotain.
+Only the parser packages (`@traqula/core`, `@traqula/rules-*` and `@traqula/parser-*`) load [Chevrotain](https://chevrotain.io/docs/);
+`scripts/test/chevrotainFree.test.ts` enforces that every other package stays free of it.
+The parser packages re-export the Chevrotain-free packages, so existing imports keep working.
 
 Dependent projects typically import an engine's builder (e.g., `sparql12ParserBuilder`) and extend it with custom rules using `addRule()`, `patchRule()`, and `deleteRule()`.
 

@@ -14,7 +14,7 @@ import type {
 } from '@traqula/ast-sparql-1-1';
 import type { IToken } from '@traqula/chevrotain';
 import type { Localized, RuleDefReturn, Wrap } from '@traqula/core';
-import { gram as gen } from '@traqula/generator-rules-sparql-1-1';
+import { gram as generatorRules } from '@traqula/generator-rules-sparql-1-1';
 import * as l from '../lexer/index.js';
 import type { SparqlGrammarRule, SparqlRule } from '../sparql11HelperTypes.js';
 import { datasetClauseStar } from './dataSetClause.js';
@@ -69,7 +69,7 @@ export const query: SparqlRule<'query', Query> = <const> {
     SUBRULE(validateQuery, result);
     return result;
   },
-  gImpl: gen.query.gImpl,
+  gImpl: generatorRules.query.gImpl,
 };
 
 /**
@@ -107,7 +107,7 @@ export const selectQuery: SparqlRule<'selectQuery', Omit<QuerySelect, HandledByB
     });
     return result;
   },
-  gImpl: gen.selectQuery.gImpl,
+  gImpl: generatorRules.selectQuery.gImpl,
 };
 
 /**
@@ -228,7 +228,7 @@ export const selectClause: SparqlRule<'selectClause', Wrap<Pick<QuerySelect, 'va
     ACTION(() => !couldParseAgg && C.parseMode.delete('canParseAggregate'));
     return ACTION(() => C.astFactory.wrap(val, C.astFactory.sourceLocation(select, last)));
   },
-  gImpl: gen.selectClause.gImpl,
+  gImpl: generatorRules.selectClause.gImpl,
 
 };
 
@@ -286,7 +286,7 @@ export const constructQuery: SparqlRule<'constructQuery', Omit<QueryConstruct, H
       } },
     ]);
   },
-  gImpl: gen.constructQuery.gImpl,
+  gImpl: generatorRules.constructQuery.gImpl,
 };
 
 /**
@@ -330,7 +330,7 @@ export const describeQuery: SparqlRule<'describeQuery', Omit<QueryDescribe, Hand
       ),
     }));
   },
-  gImpl: gen.describeQuery.gImpl,
+  gImpl: generatorRules.describeQuery.gImpl,
 };
 
 /**
@@ -360,7 +360,7 @@ export const askQuery: SparqlRule<'askQuery', Omit<QueryAsk, HandledByBase>> = <
       ),
     } satisfies RuleDefReturn<typeof askQuery>));
   },
-  gImpl: gen.askQuery.gImpl,
+  gImpl: generatorRules.askQuery.gImpl,
 };
 
 /**

@@ -1,7 +1,6 @@
 import type * as RDF from '@rdfjs/types';
 import { algTermMentionsVariable, translateAlgTerm } from '@traqula/algebra-transformations-1-1';
-import type { TermIri, TermVariable } from '@traqula/ast-sparql-1-1';
-import type { Term } from '@traqula/ast-sparql-1-2';
+import type { Term, TermIri, TermVariable } from '@traqula/ast-sparql-1-2';
 import type { AstIndir } from './types.js';
 
 export const translateAlgTerm12: AstIndir<(typeof translateAlgTerm)['name'], Term, [RDF.Term]> = {
@@ -14,9 +13,7 @@ export const translateAlgTerm12: AstIndir<(typeof translateAlgTerm)['name'], Ter
       if (term.termType === 'Quad') {
         return F.termTriple(
           SUBRULE(translateAlgTerm, term.subject),
-          // Depcheck cannot parse angle-bracket assertions here, hiding the @traqula/ast-sparql-1-1 import.
-          // eslint-disable-next-line ts/consistent-type-assertions
-          SUBRULE(translateAlgTerm, term.predicate) as TermIri | TermVariable,
+          <TermIri | TermVariable> SUBRULE(translateAlgTerm, term.predicate),
           SUBRULE(translateAlgTerm, term.object),
           F.gen(),
         );

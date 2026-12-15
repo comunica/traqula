@@ -5,8 +5,7 @@
 Traqula core AST contains the parts of [Traqula core](../core) that do not need [Chevrotain](https://chevrotain.io/docs/):
 the generic AST types, the `AstCoreFactory`, the transformers and visitors, the [generator builder](./lib/generator-builder/generatorBuilder.ts) and the [indirection builder](./lib/indirection-builder/IndirBuilder.ts).
 
-Use this package when you only work with ASTs, transform them, or generate strings from them,
-so that you do not load the parser and its Chevrotain dependency.
+Use it to build, transform or generate from ASTs without loading the parser.
 [`@traqula/core`](../core) re-exports everything in this package and adds the lexer and parser builders.
 
 ## Installation

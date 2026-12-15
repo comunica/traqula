@@ -9,14 +9,12 @@ import type {
 } from '@traqula/ast-sparql-1-1';
 import { CommonIRIs } from '@traqula/ast-sparql-1-1';
 import type { IToken } from '@traqula/chevrotain';
-import { gram as gen } from '@traqula/generator-rules-sparql-1-1';
+import { gram as generatorRules } from '@traqula/generator-rules-sparql-1-1';
 import * as l from '../lexer/index.js';
 import type { SparqlGrammarRule, SparqlRule } from '../sparql11HelperTypes.js';
 
-/**
- * Escape a string so it can be generated as a SPARQL string literal surrounded by double quotes.
- */
-export const stringEscapedLexical = gen.stringEscapedLexical;
+/** Re-export of {@link generatorRules.stringEscapedLexical}. */
+export const stringEscapedLexical = generatorRules.stringEscapedLexical;
 
 /**
  * [[120]](https://www.w3.org/TR/sparql11-query/#rRDFLiteral)
@@ -45,7 +43,7 @@ export const rdfLiteral: SparqlRule<'rdfLiteral', TermLiteral> = <const> {
       } },
     ])) ?? value;
   },
-  gImpl: gen.rdfLiteral.gImpl,
+  gImpl: generatorRules.rdfLiteral.gImpl,
 };
 
 /**
@@ -200,7 +198,7 @@ export const iri: SparqlRule<'iri', TermIri> = <const> {
     { ALT: () => SUBRULE(iriFull) },
     { ALT: () => SUBRULE(prefixedName) },
   ]),
-  gImpl: gen.iri.gImpl,
+  gImpl: generatorRules.iri.gImpl,
 };
 
 export const iriFull: SparqlRule<'iriFull', TermIriFull> = <const> {
@@ -209,7 +207,7 @@ export const iriFull: SparqlRule<'iriFull', TermIriFull> = <const> {
     const iriToken = CONSUME(l.terminals.iriRef);
     return ACTION(() => C.astFactory.termNamed(C.astFactory.sourceLocation(iriToken), iriToken.image.slice(1, -1)));
   },
-  gImpl: gen.iriFull.gImpl,
+  gImpl: generatorRules.iriFull.gImpl,
 };
 
 /**
@@ -250,7 +248,7 @@ export const prefixedName: SparqlRule<'prefixedName', TermIriPrefixed> = <const>
     },
     }]);
   },
-  gImpl: gen.prefixedName.gImpl,
+  gImpl: generatorRules.prefixedName.gImpl,
 };
 
 export const canCreateBlankNodes = Symbol('canCreateBlankNodes');
@@ -280,7 +278,7 @@ export const blankNode: SparqlRule<'blankNode', TermBlank> = <const> {
     });
     return result;
   },
-  gImpl: gen.blankNode.gImpl,
+  gImpl: generatorRules.blankNode.gImpl,
 };
 
 export const verbA: SparqlGrammarRule<'VerbA', TermIriFull> = <const> {

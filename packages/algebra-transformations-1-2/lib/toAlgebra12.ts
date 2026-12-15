@@ -1,3 +1,4 @@
+/* eslint-disable ts/consistent-type-assertions -- depcheck cannot parse angle-bracket assertions */
 import type * as RDF from '@rdfjs/types';
 import {
   translateNamed,
@@ -79,8 +80,6 @@ void,
         // Given the rule for triple nesting, the triple itself is always generated last
         // (followed by annotations, but they are not allowed within reified triples
         const { subject, predicate, object } = result.pop()!;
-        // Depcheck cannot parse angle-bracket assertions here, hiding the @traqula/ast-sparql-1-1 import.
-        // eslint-disable-next-line ts/consistent-type-assertions
         const asTerm = dataFactory.quad(subject, predicate as Exclude<typeof predicate, T11.PathPure>, object);
         result.push({
           subject: identifier,
@@ -88,7 +87,6 @@ void,
           object: asTerm,
         });
       } else {
-        // eslint-disable-next-line ts/consistent-type-assertions
         translateTripleCollection11(c, collection as T11.TripleCollection, result);
       }
     };
@@ -109,7 +107,6 @@ void,
     const { SUBRULE } = s;
     const translateTripleNesting11 = translateTripleNesting.fun(s);
     return (c, triple, result) => {
-      // eslint-disable-next-line ts/consistent-type-assertions
       translateTripleNesting11(c, triple as T11.TripleNesting, result);
       const { subject, predicate, object } = result.at(-1)!;
       const { astFactory: F, dataFactory } = c;
@@ -118,8 +115,6 @@ void,
         //  -> a blocks identifier only need to be registered when the identifier is not explicitly registered before.
         //  We register: <annotationNode, reifies, tripleNesting>
         // You cannot have an annotation on a triple that has paths
-        // Depcheck cannot parse angle-bracket assertions here, hiding the @traqula/ast-sparql-1-1 import.
-        // eslint-disable-next-line ts/consistent-type-assertions
         const asTerm = dataFactory.quad(subject, predicate as Exclude<typeof predicate, T11.PathPure>, object);
         const registered = new Set<string>();
         for (const annotation of triple.annotations) {

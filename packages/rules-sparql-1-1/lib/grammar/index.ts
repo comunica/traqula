@@ -1,5 +1,5 @@
 import type { Query, SparqlQuery, Update } from '@traqula/ast-sparql-1-1';
-import { gram as gen } from '@traqula/generator-rules-sparql-1-1';
+import { gram as generatorRules } from '@traqula/generator-rules-sparql-1-1';
 import { symbols } from '../lexer/index.js';
 import type { SparqlRule } from '../sparql11HelperTypes.js';
 import { prologue } from './general.js';
@@ -84,5 +84,5 @@ export const queryOrUpdate: SparqlRule<'queryOrUpdate', SparqlQuery> = {
       } },
     ]);
   },
-  gImpl: gen.queryOrUpdate.gImpl,
+  gImpl: generatorRules.queryOrUpdate.gImpl,
 };

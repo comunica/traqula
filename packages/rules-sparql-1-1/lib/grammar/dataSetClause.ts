@@ -1,7 +1,7 @@
 import type { DatasetClauses, TermIri } from '@traqula/ast-sparql-1-1';
 import type { TokenType } from '@traqula/chevrotain';
 import type { RuleDefReturn, Wrap } from '@traqula/core';
-import { gram as gen } from '@traqula/generator-rules-sparql-1-1';
+import { gram as generatorRules } from '@traqula/generator-rules-sparql-1-1';
 import * as l from '../lexer/index.js';
 import type { SparqlGrammarRule, SparqlRule } from '../sparql11HelperTypes.js';
 import { iri } from './literals.js';
@@ -69,7 +69,7 @@ export function datasetClauseUsingStar<RuleName extends string>(
         C.astFactory.sourceLocation(...clauses),
       ));
     },
-    gImpl: gen.datasetClauseUsingStar(name, fromUsing).gImpl,
+    gImpl: generatorRules.datasetClauseUsingStar(name, fromUsing).gImpl,
   };
 }
 

@@ -1,4 +1,4 @@
-import type * as T11 from '@traqula/ast-sparql-1-2';
+import type * as T12 from '@traqula/ast-sparql-1-2';
 import { AstFactory, AstTransformer, completeGeneratorContext } from '@traqula/ast-sparql-1-2';
 import type { SourceLocationStringReplace } from '@traqula/core-ast';
 import { traqulaIndentation, GeneratorBuilder } from '@traqula/core-ast';
@@ -23,7 +23,7 @@ describe('autoGen query inserting comments', () => {
 }`;
 
   it ('generates simple round tripped', ({ expect }) => {
-    const ast = <T11.Query> parser.parse(query);
+    const ast = <T12.Query> parser.parse(query);
     const result = generator.generate(ast);
     expect(result).toBe(query);
   });

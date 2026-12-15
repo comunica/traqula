@@ -6,10 +6,9 @@ Traqula rules SPARQL 1.1 contains the grammar rules, lexer tokens, AST types, an
 
 This package is the foundation that the [SPARQL 1.2 rules](../rules-sparql-1-2) and [SPARQL 1.1 + ADJUST rules](../rules-sparql-1-1-adjust) extend.
 
-The AST types, `AstFactory`, `AstTransformer`, validators and utilities live in [`@traqula/ast-sparql-1-1`](../ast-sparql-1-1),
-and the generate code of the grammar rules lives in [`@traqula/generator-rules-sparql-1-1`](../generator-rules-sparql-1-1).
-Neither depends on [Chevrotain](https://chevrotain.io/docs/). This package re-exports the first and uses the second in its grammar rules.
-Import from them when you do not parse, so you do not load Chevrotain.
+The AST types, factory and validators live in [`@traqula/ast-sparql-1-1`](../ast-sparql-1-1) (re-exported here),
+and the generator rules in [`@traqula/generator-rules-sparql-1-1`](../generator-rules-sparql-1-1).
+Import from those when you do not parse, to avoid loading [Chevrotain](https://chevrotain.io/docs/).
 
 ## Installation
 

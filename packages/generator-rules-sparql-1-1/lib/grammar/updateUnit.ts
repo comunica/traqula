@@ -243,14 +243,14 @@ export const quadsNotTriples: SparqlGeneratorRule<'quadsNotTriples', GraphQuads>
   },
 };
 
-export function clearOrDrop<T extends 'Clear' | 'Drop'>(operationName: T):
+function clearOrDrop<T extends 'Clear' | 'Drop'>(operationName: T):
 SparqlGeneratorRule<Uncapitalize<T>, UpdateOperationClear | UpdateOperationDrop> {
-  const operation = { name: operationName };
+  const keyword = operationName.toUpperCase();
   return {
-    name: unCapitalize(operation.name),
+    name: unCapitalize(operationName),
     gImpl: ({ SUBRULE, PRINT_WORD, PRINT_ON_EMPTY }) => (ast, { astFactory: F }) => {
       F.printFilter(ast, () => {
-        PRINT_ON_EMPTY(operation.name.toUpperCase(), ' ');
+        PRINT_ON_EMPTY(keyword, ' ');
         if (ast.silent) {
           PRINT_WORD('SILENT');
         }
@@ -270,14 +270,14 @@ export const clear = clearOrDrop('Clear');
  */
 export const drop = clearOrDrop('Drop');
 
-export function copyMoveAddOperation<T extends 'Copy' | 'Move' | 'Add'>(operationName: T):
+function copyMoveAddOperation<T extends 'Copy' | 'Move' | 'Add'>(operationName: T):
 SparqlGeneratorRule<Uncapitalize<T>, UpdateOperationAdd | UpdateOperationMove | UpdateOperationCopy> {
-  const operation = { name: operationName };
+  const keyword = operationName.toUpperCase();
   return {
-    name: unCapitalize(operation.name),
+    name: unCapitalize(operationName),
     gImpl: ({ SUBRULE, PRINT_WORD, PRINT_ON_EMPTY }) => (ast, { astFactory: F }) => {
       F.printFilter(ast, () => {
-        PRINT_ON_EMPTY(operation.name.toUpperCase(), ' ');
+        PRINT_ON_EMPTY(keyword, ' ');
         if (ast.silent) {
           PRINT_WORD('SILENT');
         }
@@ -304,7 +304,7 @@ export const move = copyMoveAddOperation('Move');
  */
 export const copy = copyMoveAddOperation('Copy');
 
-export function insertDeleteDelWhere<T extends string>(
+function insertDeleteDelWhere<T extends string>(
   name: T,
   subType: 'insertdata' | 'deletedata' | 'deletewhere',
 ): SparqlGeneratorRule<T, UpdateOperationInsertData | UpdateOperationDeleteData | UpdateOperationDeleteWhere> {

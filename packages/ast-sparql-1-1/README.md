@@ -30,4 +30,4 @@ yarn add @traqula/ast-sparql-1-1
 | `validation` | Validators of the SPARQL 1.1 AST |
 | `patterns` | Regular expressions of the SPARQL 1.1 terminals |
 | `CommonIRIs` | Enum of commonly used IRI constants (XSD, RDF) |
-| `Sparql11types` | TypeScript types for all SPARQL 1.1 AST nodes |
+| Types | TypeScript types for all SPARQL 1.1 AST nodes |

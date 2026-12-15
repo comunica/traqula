@@ -19,7 +19,7 @@ import type {
   ValuePatternRow,
 } from '@traqula/ast-sparql-1-1';
 import type { RuleDefReturn, Wrap } from '@traqula/core';
-import { gram as gen } from '@traqula/generator-rules-sparql-1-1';
+import { gram as generatorRules } from '@traqula/generator-rules-sparql-1-1';
 import * as l from '../lexer/index.js';
 import type { SparqlGrammarRule, SparqlRule } from '../sparql11HelperTypes.js';
 import { builtInCall } from './builtIn.js';
@@ -40,7 +40,7 @@ export const whereClause: SparqlRule<'whereClause', Wrap<PatternGroup>> = <const
     const group = SUBRULE(groupGraphPattern);
     return ACTION(() => C.astFactory.wrap(group, C.astFactory.sourceLocation(where, group)));
   },
-  gImpl: gen.whereClause.gImpl,
+  gImpl: generatorRules.whereClause.gImpl,
 };
 
 /**
@@ -78,10 +78,10 @@ export const groupGraphPattern: SparqlRule<'groupGraphPattern', PatternGroup> = 
 
     return ACTION(() => C.astFactory.patternGroup(patterns, C.astFactory.sourceLocation(open, close)));
   },
-  gImpl: gen.groupGraphPattern.gImpl,
+  gImpl: generatorRules.groupGraphPattern.gImpl,
 };
 
-export const generatePattern = gen.generatePattern;
+export const generatePattern = generatorRules.generatePattern;
 
 /**
  * [[54]](https://www.w3.org/TR/sparql11-query/#rGroupGraphPatternSub)
@@ -129,7 +129,7 @@ export const graphPatternNotTriples: SparqlRule<'graphPatternNotTriples', Exclud
     { ALT: () => SUBRULE(bind) },
     { ALT: () => SUBRULE(inlineData) },
   ]),
-  gImpl: gen.graphPatternNotTriples.gImpl,
+  gImpl: generatorRules.graphPatternNotTriples.gImpl,
 };
 
 /**
@@ -143,7 +143,7 @@ export const optionalGraphPattern: SparqlRule<'optionalGraphPattern', PatternOpt
 
     return ACTION(() => C.astFactory.patternOptional(group.patterns, C.astFactory.sourceLocation(optional, group)));
   },
-  gImpl: gen.optionalGraphPattern.gImpl,
+  gImpl: generatorRules.optionalGraphPattern.gImpl,
 };
 
 /**
@@ -158,7 +158,7 @@ export const graphGraphPattern: SparqlRule<'graphGraphPattern', PatternGraph> = 
 
     return ACTION(() => C.astFactory.patternGraph(name, group.patterns, C.astFactory.sourceLocation(graph, group)));
   },
-  gImpl: gen.graphGraphPattern.gImpl,
+  gImpl: generatorRules.graphGraphPattern.gImpl,
 };
 
 /**
@@ -178,7 +178,7 @@ export const serviceGraphPattern: SparqlRule<'serviceGraphPattern', PatternServi
     return ACTION(() =>
       C.astFactory.patternService(name, group.patterns, silent, C.astFactory.sourceLocation(service, group)));
   },
-  gImpl: gen.serviceGraphPattern.gImpl,
+  gImpl: generatorRules.serviceGraphPattern.gImpl,
 };
 
 /**
@@ -196,7 +196,7 @@ export const bind: SparqlRule<'bind', PatternBind> = <const> {
 
     return ACTION(() => C.astFactory.patternBind(expressionVal, variable, C.astFactory.sourceLocation(bind, close)));
   },
-  gImpl: gen.bind.gImpl,
+  gImpl: generatorRules.bind.gImpl,
 };
 
 /**
@@ -213,7 +213,7 @@ export const inlineData: SparqlRule<'inlineData', PatternValues> = <const> {
       return datablock;
     });
   },
-  gImpl: gen.inlineData.gImpl,
+  gImpl: generatorRules.inlineData.gImpl,
 };
 
 /**
@@ -346,7 +346,7 @@ export const minusGraphPattern: SparqlRule<'minusGraphPattern', PatternMinus> = 
 
     return ACTION(() => C.astFactory.patternMinus(group.patterns, C.astFactory.sourceLocation(minus, group)));
   },
-  gImpl: gen.minusGraphPattern.gImpl,
+  gImpl: generatorRules.minusGraphPattern.gImpl,
 };
 
 /**
@@ -373,7 +373,7 @@ export const groupOrUnionGraphPattern: SparqlRule<'groupOrUnionGraphPattern', Pa
           C.astFactory.sourceLocation(group, groups.at(-1)),
         ));
     },
-    gImpl: gen.groupOrUnionGraphPattern.gImpl,
+    gImpl: generatorRules.groupOrUnionGraphPattern.gImpl,
   };
 
 /**
@@ -387,7 +387,7 @@ export const filter: SparqlRule<'filter', PatternFilter> = <const> {
 
     return ACTION(() => C.astFactory.patternFilter(expression, C.astFactory.sourceLocation(filterToken, expression)));
   },
-  gImpl: gen.filter.gImpl,
+  gImpl: generatorRules.filter.gImpl,
 };
 
 /**

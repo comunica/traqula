@@ -14,7 +14,7 @@ import type {
   SparqlGeneratorRule,
 } from '@traqula/ast-sparql-1-2';
 import { traqulaIndentation } from '@traqula/core-ast';
-import { gram as S11 } from '@traqula/generator-rules-sparql-1-1';
+import { gram as generatorRules11 } from '@traqula/generator-rules-sparql-1-1';
 
 /**
  *[[7]](https://www.w3.org/TR/sparql12-query/#rVersionDecl)
@@ -23,13 +23,13 @@ export const versionDecl: SparqlGeneratorRule<'versionDecl', ContextDefinitionVe
   name: 'versionDecl',
   gImpl: ({ PRINT_ON_OWN_LINE }) => (ast, { astFactory: F }) => {
     F.printFilter(ast, () => {
-      PRINT_ON_OWN_LINE('VERSION ', `${S11.stringEscapedLexical(ast.version)}`);
+      PRINT_ON_OWN_LINE('VERSION ', `${generatorRules11.stringEscapedLexical(ast.version)}`);
     });
   },
 };
 
 /**
- * OVERRIDING RULE {@link S11.prologue}
+ * OVERRIDING RULE {@link generatorRules11.prologue}
  * [[4]](https://www.w3.org/TR/sparql12-query/#rPrologue)
  */
 export const prologue: SparqlGeneratorRule<'prologue', ContextDefinition[]> = <const> {
@@ -37,9 +37,9 @@ export const prologue: SparqlGeneratorRule<'prologue', ContextDefinition[]> = <c
   gImpl: ({ SUBRULE }) => (ast, { astFactory: F }) => {
     for (const context of ast) {
       if (F.isContextDefinitionBase(context)) {
-        SUBRULE(S11.baseDecl, context);
+        SUBRULE(generatorRules11.baseDecl, context);
       } else if (F.isContextDefinitionPrefix(context)) {
-        SUBRULE(S11.prefixDecl, context);
+        SUBRULE(generatorRules11.prefixDecl, context);
       } else {
         SUBRULE(versionDecl, context);
       }
@@ -48,13 +48,13 @@ export const prologue: SparqlGeneratorRule<'prologue', ContextDefinition[]> = <c
 };
 
 /**
- * OVERRIDING RULE: {@link S11.graphNodePath}.
+ * OVERRIDING RULE: {@link generatorRules11.graphNodePath}.
  * [[114]](https://www.w3.org/TR/sparql12-query/#rGraphNodePath)
  */
 export const graphNodePath: SparqlGeneratorRule<'graphNodePath', GraphNode> = <const> {
   name: 'graphNodePath',
   gImpl: ($) => {
-    const graphNodePath11 = S11.graphNodePath.gImpl($);
+    const graphNodePath11 = generatorRules11.graphNodePath.gImpl($);
     return (ast, C) => {
       if (C.astFactory.isTripleCollectionReifiedTriple(ast)) {
         $.SUBRULE(reifiedTriple, ast);
@@ -77,7 +77,7 @@ export const reifiedTriple: SparqlGeneratorRule<'reifiedTriple', TripleCollectio
 
     F.printFilter(ast, () => PRINT_WORD(''));
     if (F.isPathPure(triple.predicate)) {
-      SUBRULE(S11.pathGenerator, triple.predicate, undefined);
+      SUBRULE(generatorRules11.pathGenerator, triple.predicate, undefined);
     } else {
       SUBRULE(graphNodePath, triple.predicate);
     }
@@ -107,7 +107,7 @@ export const tripleTerm: SparqlGeneratorRule<'tripleTerm', TermTriple> = <const>
 };
 
 /**
- * OVERRIDING RULE: {@link S11.triplesBlock}.
+ * OVERRIDING RULE: {@link generatorRules11.triplesBlock}.
  */
 export const generateTriplesBlock: SparqlGeneratorRule<'triplesBlock', PatternBgp> = {
   name: 'triplesBlock',
@@ -134,7 +134,7 @@ export const generateTriplesBlock: SparqlGeneratorRule<'triplesBlock', PatternBg
           F.printFilter(ast, () => PRINT_WORD(''));
           // Predicate
           if (F.isPathPure(triple.predicate)) {
-            SUBRULE(S11.pathGenerator, triple.predicate, undefined);
+            SUBRULE(generatorRules11.pathGenerator, triple.predicate, undefined);
           } else {
             SUBRULE(graphNodePath, triple.predicate);
           }
@@ -165,14 +165,14 @@ export const generateTriplesBlock: SparqlGeneratorRule<'triplesBlock', PatternBg
 };
 
 /**
- * OVERRIDING RULE: {@link S11.graphTerm}.
+ * OVERRIDING RULE: {@link generatorRules11.graphTerm}.
  * No retyping is needed since the return type is the same
  * [[149]](https://www.w3.org/TR/sparql12-query/#rRDFLiteral)
  */
 export const generateGraphTerm: SparqlGeneratorRule<'graphTerm', GraphTerm> = {
   name: 'graphTerm',
   gImpl: ($) => {
-    const graphTerm11 = S11.graphTerm.gImpl($);
+    const graphTerm11 = generatorRules11.graphTerm.gImpl($);
     return (ast, C) => {
       if (C.astFactory.isTermTriple(ast)) {
         $.SUBRULE(tripleTerm, ast);
@@ -225,7 +225,7 @@ function annotationBlockImpl<T extends string>(name: T): SparqlGeneratorRule<T, 
           if (F.isTerm(triple.predicate)) {
             SUBRULE(graphNodePath, triple.predicate);
           } else {
-            SUBRULE(S11.pathGenerator, triple.predicate, undefined);
+            SUBRULE(generatorRules11.pathGenerator, triple.predicate, undefined);
           }
           F.printFilter(triple, () => PRINT_WORD(''));
           SUBRULE(graphNodePath, triple.object);

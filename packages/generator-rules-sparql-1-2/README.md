@@ -6,8 +6,7 @@ Traqula generator rules SPARQL 1.2 contains the generator rules that [SPARQL 1.2
 [`@traqula/generator-rules-sparql-1-1`](../generator-rules-sparql-1-1).
 It does not depend on [Chevrotain](https://chevrotain.io/docs/).
 
-The grammar rules of [`@traqula/rules-sparql-1-2`](../rules-sparql-1-2) hold both the parse code and this generate code,
-so you only need this package to generate without loading the parser.
+Use this package to generate query strings without loading the parser of [`@traqula/rules-sparql-1-2`](../rules-sparql-1-2).
 
 ## Installation
 

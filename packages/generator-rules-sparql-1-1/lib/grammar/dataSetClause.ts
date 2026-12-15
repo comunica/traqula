@@ -1,6 +1,12 @@
 import type { DatasetClauses, SparqlGeneratorRule } from '@traqula/ast-sparql-1-1';
 import { iri } from './literals.js';
 
+/**
+ * Create a generator rule for a list of FROM or USING dataset clauses.
+ * @param name the name of the rule.
+ * @param fromUsing the keyword that starts each clause.
+ * @return the generator rule.
+ */
 export function datasetClauseUsingStar<RuleName extends string>(
   name: RuleName,
   fromUsing: 'FROM' | 'USING',

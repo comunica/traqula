@@ -4,6 +4,7 @@ import type {
   GraphRefDefault,
   GraphRefSpecific,
   Quads,
+  SparqlGeneratorRule,
   Update,
   UpdateOperation,
   UpdateOperationAdd,
@@ -21,7 +22,7 @@ import type {
 import type { IToken, TokenType } from '@traqula/chevrotain';
 import type { Localized, RuleDefReturn, Wrap } from '@traqula/core';
 import { unCapitalize } from '@traqula/core';
-import { gram as gen } from '@traqula/generator-rules-sparql-1-1';
+import { gram as generatorRules } from '@traqula/generator-rules-sparql-1-1';
 import * as l from '../lexer/index.js';
 import type { SparqlGrammarRule, SparqlRule } from '../sparql11HelperTypes.js';
 import { usingClauseStar } from './dataSetClause.js';
@@ -76,7 +77,7 @@ export const update: SparqlRule<'update', Update> = <const> {
     SUBRULE(validateUpdate, result);
     return result;
   },
-  gImpl: gen.update.gImpl,
+  gImpl: generatorRules.update.gImpl,
 };
 
 /**
@@ -97,7 +98,7 @@ export const update1: SparqlRule<'update1', UpdateOperation> = <const> {
     { ALT: () => SUBRULE(deleteWhere) },
     { ALT: () => SUBRULE(modify) },
   ]),
-  gImpl: gen.update1.gImpl,
+  gImpl: generatorRules.update1.gImpl,
 };
 
 /**
@@ -120,11 +121,13 @@ export const load: SparqlRule<'load', UpdateOperationLoad> = <const> {
       destination,
     ));
   },
-  gImpl: gen.load.gImpl,
+  gImpl: generatorRules.load.gImpl,
 };
 
-function clearOrDrop<T extends 'Clear' | 'Drop'>(operation: TokenType & { name: T }):
-SparqlRule<Uncapitalize<T>, UpdateOperationClear | UpdateOperationDrop> {
+function clearOrDrop<T extends 'Clear' | 'Drop'>(
+  operation: TokenType & { name: T },
+  generatorRule: SparqlGeneratorRule<Uncapitalize<T>, UpdateOperationClear | UpdateOperationDrop>,
+): SparqlRule<Uncapitalize<T>, UpdateOperationClear | UpdateOperationDrop> {
   return {
     name: unCapitalize(operation.name),
     impl: ({ ACTION, SUBRULE1, CONSUME, OPTION }) => (C) => {
@@ -138,19 +141,19 @@ SparqlRule<Uncapitalize<T>, UpdateOperationClear | UpdateOperationDrop> {
         C.astFactory.sourceLocation(opToken, destination),
       ));
     },
-    gImpl: gen.clearOrDrop(operation.name).gImpl,
+    gImpl: generatorRule.gImpl,
   };
 }
 
 /**
  * [[32]](https://www.w3.org/TR/sparql11-query/#rClear)
  */
-export const clear = clearOrDrop(l.clear);
+export const clear = clearOrDrop(l.clear, generatorRules.clear);
 
 /**
  * [[33]](https://www.w3.org/TR/sparql11-query/#rDrop)
  */
-export const drop = clearOrDrop(l.drop);
+export const drop = clearOrDrop(l.drop, generatorRules.drop);
 
 /**
  * [[34]](https://www.w3.org/TR/sparql11-query/#rCreate)
@@ -168,11 +171,13 @@ export const create: SparqlRule<'create', UpdateOperationCreate> = <const> {
       C.astFactory.sourceLocation(createToken, destination),
     ));
   },
-  gImpl: gen.create.gImpl,
+  gImpl: generatorRules.create.gImpl,
 };
 
-function copyMoveAddOperation<T extends 'Copy' | 'Move' | 'Add'>(operation: TokenType & { name: T }):
-SparqlRule<Uncapitalize<T>, UpdateOperationAdd | UpdateOperationMove | UpdateOperationCopy> {
+function copyMoveAddOperation<T extends 'Copy' | 'Move' | 'Add'>(
+  operation: TokenType & { name: T },
+  generatorRule: SparqlGeneratorRule<Uncapitalize<T>, UpdateOperationAdd | UpdateOperationMove | UpdateOperationCopy>,
+): SparqlRule<Uncapitalize<T>, UpdateOperationAdd | UpdateOperationMove | UpdateOperationCopy> {
   return {
     name: unCapitalize(operation.name),
     impl: ({ ACTION, CONSUME, SUBRULE1, SUBRULE2, OPTION }) => (C) => {
@@ -190,24 +195,24 @@ SparqlRule<Uncapitalize<T>, UpdateOperationAdd | UpdateOperationMove | UpdateOpe
         C.astFactory.sourceLocation(op, destination),
       ));
     },
-    gImpl: gen.copyMoveAddOperation(operation.name).gImpl,
+    gImpl: generatorRule.gImpl,
   };
 }
 
 /**
  * [[35]](https://www.w3.org/TR/sparql11-query/#rAdd)
  */
-export const add = copyMoveAddOperation(l.add);
+export const add = copyMoveAddOperation(l.add, generatorRules.add);
 
 /**
  * [[36]](https://www.w3.org/TR/sparql11-query/#rMove)
  */
-export const move = copyMoveAddOperation(l.move);
+export const move = copyMoveAddOperation(l.move, generatorRules.move);
 
 /**
  * [[37]](https://www.w3.org/TR/sparql11-query/#rCopy)
  */
-export const copy = copyMoveAddOperation(l.copy);
+export const copy = copyMoveAddOperation(l.copy, generatorRules.copy);
 
 /**
  * [[48]](https://www.w3.org/TR/sparql11-query/#rQuadPattern)
@@ -239,12 +244,15 @@ export const quadData: SparqlGrammarRule<'quadData', Wrap<Quads[]>> = <const> {
   },
 };
 
+type UpdateOperationInsertDelete = UpdateOperationInsertData | UpdateOperationDeleteData | UpdateOperationDeleteWhere;
+
 function insertDeleteDelWhere<T extends string>(
   name: T,
   subType: 'insertdata' | 'deletedata' | 'deletewhere',
   cons1: TokenType,
   dataRule: SparqlGrammarRule<any, Wrap<Quads[]>>,
-): SparqlRule<T, UpdateOperationInsertData | UpdateOperationDeleteData | UpdateOperationDeleteWhere> {
+  generatorRule: SparqlGeneratorRule<T, UpdateOperationInsertDelete>,
+): SparqlRule<T, UpdateOperationInsertDelete> {
   return {
     name,
     impl: ({ ACTION, SUBRULE1, CONSUME }) => (C) => {
@@ -262,24 +270,42 @@ function insertDeleteDelWhere<T extends string>(
       return ACTION(() =>
         C.astFactory.updateOperationInsDelDataWhere(subType, data.val, C.astFactory.sourceLocation(insDelToken, data)));
     },
-    gImpl: gen.insertDeleteDelWhere(name, subType).gImpl,
+    gImpl: generatorRule.gImpl,
   };
 }
 
 /**
  * [[38]](https://www.w3.org/TR/sparql11-query/#rInsertData)
  */
-export const insertData = insertDeleteDelWhere('insertData', 'insertdata', l.insertDataClause, quadData);
+export const insertData = insertDeleteDelWhere(
+  'insertData',
+  'insertdata',
+  l.insertDataClause,
+  quadData,
+  generatorRules.insertData,
+);
 
 /**
  * [[39]](https://www.w3.org/TR/sparql11-query/#rDeleteData)
  */
-export const deleteData = insertDeleteDelWhere('deleteData', 'deletedata', l.deleteDataClause, quadData);
+export const deleteData = insertDeleteDelWhere(
+  'deleteData',
+  'deletedata',
+  l.deleteDataClause,
+  quadData,
+  generatorRules.deleteData,
+);
 
 /**
  * [[40]](https://www.w3.org/TR/sparql11-query/#rDeleteWhere)
  */
-export const deleteWhere = insertDeleteDelWhere('deleteWhere', 'deletewhere', l.deleteWhereClause, quadPattern);
+export const deleteWhere = insertDeleteDelWhere(
+  'deleteWhere',
+  'deletewhere',
+  l.deleteWhereClause,
+  quadPattern,
+  generatorRules.deleteWhere,
+);
 
 /**
  * [[41]](https://www.w3.org/TR/sparql11-query/#rModify)
@@ -319,7 +345,7 @@ export const modify: SparqlRule<'modify', UpdateOperationModify> = <const> {
       graph?.graph,
     ));
   },
-  gImpl: gen.modify.gImpl,
+  gImpl: generatorRules.modify.gImpl,
 };
 
 /**
@@ -379,7 +405,7 @@ export const graphRef: SparqlRule<'graphRef', GraphRefSpecific> = <const> {
     const val = SUBRULE(iri);
     return ACTION(() => C.astFactory.graphRefSpecific(val, C.astFactory.sourceLocation(graph, val)));
   },
-  gImpl: gen.graphRef.gImpl,
+  gImpl: generatorRules.graphRef.gImpl,
 };
 
 /**
@@ -402,7 +428,7 @@ export const graphRefAll: SparqlRule<'graphRefAll', GraphRef> = <const> {
       return ACTION(() => C.astFactory.graphRefAll(C.astFactory.sourceLocation(graphAll)));
     } },
   ]),
-  gImpl: gen.graphRefAll.gImpl,
+  gImpl: generatorRules.graphRefAll.gImpl,
 };
 
 /**
@@ -438,7 +464,7 @@ export const quads: SparqlRule<'quads', Wrap<Quads[]>> = <const> {
 
     return ACTION(() => C.astFactory.wrap(quads, C.astFactory.sourceLocation(quads.at(0), last)));
   },
-  gImpl: gen.quads.gImpl,
+  gImpl: generatorRules.quads.gImpl,
 };
 
 /**
@@ -459,5 +485,5 @@ export const quadsNotTriples: SparqlRule<'quadsNotTriples', GraphQuads> = <const
       C.astFactory.sourceLocation(graph, close),
     ));
   },
-  gImpl: gen.quadsNotTriples.gImpl,
+  gImpl: generatorRules.quadsNotTriples.gImpl,
 };

@@ -5,7 +5,7 @@ import * as validation12 from './validators.js';
 
 export * from './sparql12Types.js';
 export * from './sparql12HelperTypes.js';
-export * from './parserUtils.js';
+export * from './utils.js';
 export * from './AstFactory.js';
 // TODO: deprecate this export
 export * from './validators.js';

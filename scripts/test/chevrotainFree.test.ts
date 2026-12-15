@@ -3,110 +3,121 @@ import { dirname, join, resolve } from 'node:path';
 import { describe, it } from 'vitest';
 
 /**
- * Packages that must work without chevrotain,
- * so that users of the AST, the transformers, the algebra or the generators do not need to load it.
+ * The only workspace packages that may load chevrotain: the parser side of traqula.
+ * Every other package must work without it, so users of the AST, transformers, algebra or generators need not load it.
  */
-const chevrotainFreePackages = [
-  '@traqula/core-ast',
-  '@traqula/ast-sparql-1-1',
-  '@traqula/ast-sparql-1-2',
-  '@traqula/generator-rules-sparql-1-1',
-  '@traqula/generator-rules-sparql-1-2',
-  '@traqula/algebra-transformations-1-1',
-  '@traqula/algebra-transformations-1-2',
-  '@traqula/algebra-sparql-1-1',
-  '@traqula/algebra-sparql-1-2',
-  '@traqula/generator-sparql-1-1',
-  '@traqula/generator-sparql-1-2',
-];
-const forbidden = new Set([ 'chevrotain', '@traqula/chevrotain' ]);
+const packagesUsingChevrotain = new Set([
+  '@traqula/chevrotain',
+  '@traqula/core',
+  '@traqula/rules-sparql-1-1',
+  '@traqula/rules-sparql-1-1-adjust',
+  '@traqula/rules-sparql-1-2',
+  '@traqula/parser-sparql-1-1',
+  '@traqula/parser-sparql-1-1-adjust',
+  '@traqula/parser-sparql-1-2',
+]);
+const chevrotainPackages = new Set([ 'chevrotain', '@traqula/chevrotain' ]);
 
-const root = resolve(import.meta.dirname, '../..');
-const packageDirs = new Map<string, string>();
-for (const group of [ 'packages', 'engines' ]) {
-  for (const dir of readdirSync(join(root, group))) {
-    const packageJson = join(root, group, dir, 'package.json');
-    if (existsSync(packageJson)) {
-      const { name }: { name: string } = JSON.parse(readFileSync(packageJson, 'utf8'));
-      packageDirs.set(name, join(root, group, dir));
+interface WorkspacePackage {
+  directory: string;
+  dependencies: string[];
+}
+
+const rootDirectory = resolve(import.meta.dirname, '../..');
+const { workspaces }: { workspaces: string[] } = JSON.parse(readFileSync(join(rootDirectory, 'package.json'), 'utf8'));
+const workspacePackages = new Map<string, WorkspacePackage>();
+for (const workspaceGlob of workspaces) {
+  const groupDirectory = join(rootDirectory, workspaceGlob.replace(/\/\*$/u, ''));
+  for (const directoryName of readdirSync(groupDirectory)) {
+    const directory = join(groupDirectory, directoryName);
+    const manifestPath = join(directory, 'package.json');
+    if (existsSync(manifestPath)) {
+      const { name, dependencies = {}}: { name: string; dependencies?: Record<string, string> } =
+        JSON.parse(readFileSync(manifestPath, 'utf8'));
+      workspacePackages.set(name, { directory, dependencies: Object.keys(dependencies) });
     }
   }
 }
 
-function dependenciesOf(name: string): string[] {
-  const { dependencies = {}}: { dependencies?: Record<string, string> } =
-    JSON.parse(readFileSync(join(packageDirs.get(name)!, 'package.json'), 'utf8'));
-  return Object.keys(dependencies);
-}
-
 /**
- * Follow the runtime dependencies of a package, and return the path to every dependency.
+ * Walk a graph breadth-first and record how each reachable node was reached.
+ * @param start the node to start from.
+ * @param neighboursOf the nodes directly reachable from a node.
+ * @return for every reachable node, the path from the start to it.
  */
-function dependencyPaths(name: string): Map<string, string[]> {
-  const paths = new Map<string, string[]>([[ name, [ name ]]]);
-  const todo = [ name ];
-  for (let current = todo.pop(); current !== undefined; current = todo.pop()) {
-    for (const dependency of dependenciesOf(current)) {
-      if (!paths.has(dependency)) {
-        paths.set(dependency, [ ...paths.get(current)!, dependency ]);
-        if (packageDirs.has(dependency)) {
-          todo.push(dependency);
-        }
+function reachablePaths(start: string, neighboursOf: (node: string) => Iterable<string>): Map<string, string[]> {
+  const paths = new Map<string, string[]>([[ start, [ start ]]]);
+  const queue = [ start ];
+  for (let node = queue.shift(); node !== undefined; node = queue.shift()) {
+    for (const neighbour of neighboursOf(node)) {
+      if (!paths.has(neighbour)) {
+        paths.set(neighbour, [ ...paths.get(node)!, neighbour ]);
+        queue.push(neighbour);
       }
     }
   }
   return paths;
 }
 
+/**
+ * Follow the runtime dependencies of a workspace package.
+ * @param packageName the package to start from.
+ * @return for every reachable dependency, the path of package names to it.
+ */
+function dependencyPaths(packageName: string): Map<string, string[]> {
+  return reachablePaths(packageName, name => workspacePackages.get(name)?.dependencies ?? []);
+}
+
 const importPattern = /(?:^|\n)\s*(?:import|export)\s[^'";]*?from\s+'([^']+)'/gu;
 
 /**
- * Follow every import, type imports included, from the entry point of a package's source,
- * and return the path to every module specifier that leaves the workspace or is forbidden.
+ * Follow every import, type imports included, from the source entry point of a workspace package.
+ * Complements {@link dependencyPaths} by also catching imports of packages that are only devDependencies.
+ * @param packageName the package to start from.
+ * @return for every reachable source file and external module specifier, the path of files to it.
  */
-function importPaths(name: string): Map<string, string[]> {
-  const entry = join(packageDirs.get(name)!, 'lib', 'index.ts');
-  const paths = new Map<string, string[]>([[ entry, [ entry ]]]);
-  const external = new Map<string, string[]>();
-  const todo = [ entry ];
-  for (let file = todo.pop(); file !== undefined; file = todo.pop()) {
-    for (const [ , specifier ] of readFileSync(file, 'utf8').matchAll(importPattern)) {
-      let target: string | undefined;
-      if (specifier.startsWith('.')) {
-        target = resolve(dirname(file), specifier.replace(/\.js$/u, '.ts'));
-      } else if (packageDirs.has(specifier) && !forbidden.has(specifier)) {
-        target = join(packageDirs.get(specifier)!, 'lib', 'index.ts');
-      } else if (!external.has(specifier)) {
-        external.set(specifier, [ ...paths.get(file)!, specifier ]);
-      }
-      if (target && !paths.has(target)) {
-        paths.set(target, [ ...paths.get(file)!, target ]);
-        todo.push(target);
-      }
+function importPaths(packageName: string): Map<string, string[]> {
+  const entryOf = (name: string): string => join(workspacePackages.get(name)!.directory, 'lib', 'index.ts');
+  return reachablePaths(entryOf(packageName), (file) => {
+    if (!file.endsWith('.ts')) {
+      return [];
     }
-  }
-  return external;
+    return [ ...readFileSync(file, 'utf8').matchAll(importPattern) ].map(([ , specifier ]) => {
+      if (specifier.startsWith('.')) {
+        return resolve(dirname(file), specifier.replace(/\.js$/u, '.ts'));
+      }
+      return workspacePackages.has(specifier) && !chevrotainPackages.has(specifier) ? entryOf(specifier) : specifier;
+    });
+  });
+}
+
+/**
+ * Format the paths leading to chevrotain.
+ * @param paths the paths of a walk.
+ * @return every path that ends in chevrotain, relative to the repository root.
+ */
+function pathsToChevrotain(paths: Map<string, string[]>): string[] {
+  return [ ...paths.entries() ]
+    .filter(([ node ]) => chevrotainPackages.has(node))
+    .map(([ , path ]) => path.map(node => node.replace(`${rootDirectory}/`, '')).join(' -> '));
 }
 
 describe('chevrotain-free packages', () => {
-  for (const name of chevrotainFreePackages) {
-    it(`${name} does not depend on chevrotain`, ({ expect }) => {
-      const reached = [ ...dependencyPaths(name).entries() ]
-        .filter(([ dependency ]) => forbidden.has(dependency))
-        .map(([ , path ]) => path.join(' -> '));
-      expect(reached).toEqual([]);
+  for (const packageName of workspacePackages.keys()) {
+    if (packagesUsingChevrotain.has(packageName)) {
+      continue;
+    }
+    it(`${packageName} does not depend on chevrotain`, ({ expect }) => {
+      expect(pathsToChevrotain(dependencyPaths(packageName))).toEqual([]);
     });
 
-    it(`${name} does not import chevrotain`, ({ expect }) => {
-      const reached = [ ...importPaths(name).entries() ]
-        .filter(([ specifier ]) => forbidden.has(specifier))
-        .map(([ , path ]) => path.map(file => file.replace(`${root}/`, '')).join(' -> '));
-      expect(reached).toEqual([]);
+    it(`${packageName} does not import chevrotain`, ({ expect }) => {
+      expect(pathsToChevrotain(importPaths(packageName))).toEqual([]);
     });
   }
 
   it('detects packages that do depend on and import chevrotain', ({ expect }) => {
-    expect(dependencyPaths('@traqula/parser-sparql-1-1').get('@traqula/chevrotain')).toBeDefined();
-    expect(importPaths('@traqula/parser-sparql-1-1').get('@traqula/chevrotain')).toBeDefined();
+    expect(pathsToChevrotain(dependencyPaths('@traqula/parser-sparql-1-1'))).not.toEqual([]);
+    expect(pathsToChevrotain(importPaths('@traqula/parser-sparql-1-1'))).not.toEqual([]);
   });
 });

@@ -10,7 +10,7 @@ import type {
 } from '@traqula/ast-sparql-1-1';
 import type { IToken } from '@traqula/chevrotain';
 import type { Wrap } from '@traqula/core';
-import { gram as gen } from '@traqula/generator-rules-sparql-1-1';
+import { gram as generatorRules } from '@traqula/generator-rules-sparql-1-1';
 import * as l from '../lexer/index.js';
 import type { SparqlGrammarRule, SparqlRule } from '../sparql11HelperTypes.js';
 import { builtInCall } from './builtIn.js';
@@ -35,7 +35,7 @@ export const solutionModifier: SparqlRule<'solutionModifier', SolutionModifiers>
       ...(order && { order }),
     }));
   },
-  gImpl: gen.solutionModifier.gImpl,
+  gImpl: generatorRules.solutionModifier.gImpl,
 };
 
 // HAVING and GROUP BY conditions must be a call or bracketed (GROUP BY also allows a variable).
@@ -61,7 +61,7 @@ export const groupClause: SparqlRule<'groupClause', SolutionModifierGroup> = <co
       loc: C.astFactory.sourceLocation(start, groupings.at(-1)),
     }));
   },
-  gImpl: gen.groupClause.gImpl,
+  gImpl: generatorRules.groupClause.gImpl,
 };
 
 /**
@@ -118,7 +118,7 @@ export const havingClause: SparqlRule<'havingClause', SolutionModifierHaving> = 
     return ACTION(() =>
       C.astFactory.solutionModifierHaving(expressions, C.astFactory.sourceLocation(having, expressions.at(-1))));
   },
-  gImpl: gen.havingClause.gImpl,
+  gImpl: generatorRules.havingClause.gImpl,
 };
 
 /**
@@ -149,7 +149,7 @@ export const orderClause: SparqlRule<'orderClause', SolutionModifierOrder> = <co
     return ACTION(() =>
       C.astFactory.solutionModifierOrder(orderings, C.astFactory.sourceLocation(order, orderings.at(-1))));
   },
-  gImpl: gen.orderClause.gImpl,
+  gImpl: generatorRules.orderClause.gImpl,
 };
 
 /**
@@ -215,7 +215,7 @@ export const limitOffsetClauses: SparqlRule<'limitOffsetClauses', SolutionModifi
       ));
     } },
   ]),
-  gImpl: gen.limitOffsetClauses.gImpl,
+  gImpl: generatorRules.limitOffsetClauses.gImpl,
 };
 
 /**

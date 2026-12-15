@@ -12,7 +12,7 @@ import type {
 } from '@traqula/ast-sparql-1-1';
 import { CommonIRIs } from '@traqula/ast-sparql-1-1';
 import type { IToken } from '@traqula/chevrotain';
-import { gram as gen } from '@traqula/generator-rules-sparql-1-1';
+import { gram as generatorRules } from '@traqula/generator-rules-sparql-1-1';
 import * as l from '../lexer/index.js';
 import type { SparqlGrammarRule, SparqlRule } from '../sparql11HelperTypes.js';
 import { var_, varOrTerm, verb } from './general.js';
@@ -49,7 +49,7 @@ SparqlGrammarRule<string, PatternBgp>['impl'] {
 export const triplesBlock: SparqlRule<'triplesBlock', PatternBgp> = <const>{
   name: 'triplesBlock',
   impl: implArgs => C => triplesDotSeperated(triplesSameSubjectPath)(implArgs)(C),
-  gImpl: gen.triplesBlock.gImpl,
+  gImpl: generatorRules.triplesBlock.gImpl,
 };
 
 /**
@@ -282,7 +282,7 @@ function collectionImpl<T extends string>(name: T, allowPaths: boolean): SparqlR
         return F.tripleCollectionList(listHead, triples, F.sourceLocation(startToken, endToken));
       });
     },
-    gImpl: (allowPaths ? gen.collectionPath : gen.collection).gImpl,
+    gImpl: (allowPaths ? generatorRules.collectionPath : generatorRules.collection).gImpl,
   };
 }
 export const collection = collectionImpl('collection', false);
@@ -299,7 +299,7 @@ function triplesNodeImpl<T extends string>(name: T, allowPaths: boolean): Sparql
       { ALT: () => SUBRULE(allowPaths ? collectionPath : collection) },
       { ALT: () => SUBRULE(allowPaths ? blankNodePropertyListPath : blankNodePropertyList) },
     ]),
-    gImpl: (allowPaths ? gen.triplesNodePath : gen.triplesNode).gImpl,
+    gImpl: (allowPaths ? generatorRules.triplesNodePath : generatorRules.triplesNode).gImpl,
   };
 }
 export const triplesNode = triplesNodeImpl('triplesNode', false);
@@ -329,7 +329,7 @@ SparqlRule<T, TripleCollectionBlankNodeProperties> {
         C.astFactory.sourceLocation(startToken, endToken),
       ));
     },
-    gImpl: (allowPaths ? gen.blankNodePropertyListPath : gen.blankNodePropertyList).gImpl,
+    gImpl: (allowPaths ? generatorRules.blankNodePropertyListPath : generatorRules.blankNodePropertyList).gImpl,
   };
 }
 export const blankNodePropertyList = blankNodePropertyListImpl('blankNodePropertyList', false);
@@ -350,7 +350,7 @@ function graphNodeImpl<T extends string>(name: T, allowPaths: boolean): SparqlRu
         ALT: () => SUBRULE(triplesNodeRule),
       },
     ]),
-    gImpl: (allowPaths ? gen.graphNodePath : gen.graphNode).gImpl,
+    gImpl: (allowPaths ? generatorRules.graphNodePath : generatorRules.graphNode).gImpl,
   };
 }
 export const graphNode = graphNodeImpl('graphNode', false);

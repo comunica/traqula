@@ -8,9 +8,8 @@ Most importantly, its [lexer builder](./lib/lexer-builder/LexerBuilder.ts), [par
 This library heavily relies on the amazing [Chevrotain package](https://chevrotain.io/docs/).
 Knowing the basics of that package will allow you to quickly generate your own grammars.
 
-The parts of this package that do not need Chevrotain, such as the generator builder, the indirection builder, the transformers and the AST types,
-live in [`@traqula/core-ast`](../core-ast), which this package re-exports.
-Import from `@traqula/core-ast` when you do not build a lexer or parser, so you do not load Chevrotain.
+Everything except the lexer and parser builders lives in [`@traqula/core-ast`](../core-ast), which this package re-exports.
+Import from `@traqula/core-ast` when you do not build a lexer or parser, to avoid loading Chevrotain.
 
 ## Installation
 

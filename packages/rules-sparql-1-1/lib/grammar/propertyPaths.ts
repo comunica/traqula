@@ -1,7 +1,7 @@
 import type { TermIri, PathNegatedElt, Path, PathModified, PathNegated } from '@traqula/ast-sparql-1-1';
 import type { IToken, TokenType } from '@traqula/chevrotain';
 import type { RuleDefReturn } from '@traqula/core';
-import { gram as gen } from '@traqula/generator-rules-sparql-1-1';
+import { gram as generatorRules } from '@traqula/generator-rules-sparql-1-1';
 import * as l from '../lexer/index.js';
 import type { SparqlGrammarRule } from '../sparql11HelperTypes.js';
 import { iri, verbA } from './literals.js';
@@ -14,7 +14,7 @@ export const path: SparqlGrammarRule<'path', Path> = <const> {
   impl: ({ SUBRULE }) => () => SUBRULE(pathAlternative),
 };
 
-export const pathGenerator = gen.pathGenerator;
+export const pathGenerator = generatorRules.pathGenerator;
 
 export function pathChainHelper<T extends string>(
   name: T,

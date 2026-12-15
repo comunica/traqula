@@ -6,8 +6,7 @@ Traqula generator rules SPARQL 1.1 contains the generator rules of [SPARQL 1.1](
 the code that turns a SPARQL 1.1 AST into a query string.
 It does not depend on [Chevrotain](https://chevrotain.io/docs/).
 
-The grammar rules of [`@traqula/rules-sparql-1-1`](../rules-sparql-1-1) hold both the parse code and this generate code,
-so you only need this package to generate without loading the parser.
+Use this package to generate query strings without loading the parser of [`@traqula/rules-sparql-1-1`](../rules-sparql-1-1).
 
 ## Installation
 

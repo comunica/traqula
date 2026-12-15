@@ -1,8 +1,6 @@
 import type { SparqlContext, SparqlGeneratorRule } from '@traqula/ast-sparql-1-1';
 import type { ParserRule } from '@traqula/core';
 
-export type { SparqlContext, SparqlGeneratorContext, SparqlGeneratorRule } from '@traqula/ast-sparql-1-1';
-
 export type SparqlRule<
   /**
    * Name of grammar rule, should be a strict subtype of string like 'myGrammarRule'.

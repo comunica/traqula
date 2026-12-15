@@ -13,6 +13,7 @@ import type {
   Pattern,
   PatternValues,
   QuerySelect,
+  SparqlGeneratorRule,
   SubSelect,
   Term,
   TermBlank,
@@ -32,11 +33,11 @@ import {
   valuesVariablesAreUnique,
 } from '@traqula/ast-sparql-1-2';
 import type { RuleDefReturn, Wrap } from '@traqula/core';
-import { gram as gen } from '@traqula/generator-rules-sparql-1-2';
+import { gram as generatorRules12 } from '@traqula/generator-rules-sparql-1-2';
 import { CommonIRIs, funcExpr1, funcExpr3, gram as S11, lex as l11 } from '@traqula/rules-sparql-1-1';
 import type * as T11 from '@traqula/rules-sparql-1-1';
 import * as l12 from './lexer.js';
-import type { SparqlGeneratorRule, SparqlGrammarRule, SparqlRule } from './sparql12HelperTypes.js';
+import type { SparqlGrammarRule, SparqlRule } from './sparql12HelperTypes.js';
 
 /**
  *[[7]](https://www.w3.org/TR/sparql12-query/#rVersionDecl)
@@ -49,7 +50,7 @@ export const versionDecl: SparqlRule<'versionDecl', ContextDefinitionVersion> = 
     return ACTION(() =>
       C.astFactory.contextDefinitionVersion(identifier.val, C.astFactory.sourceLocation(versionToken, identifier)));
   },
-  gImpl: gen.versionDecl.gImpl,
+  gImpl: generatorRules12.versionDecl.gImpl,
 };
 
 /**
@@ -165,7 +166,7 @@ export const prologue: SparqlRule<'prologue', ContextDefinition[]> = {
     ]));
     return result;
   },
-  gImpl: gen.prologue.gImpl,
+  gImpl: generatorRules12.prologue.gImpl,
 };
 
 function reifiedTripleBlockImpl<T extends string>(name: T, allowPath: boolean):
@@ -329,7 +330,7 @@ function annotationImpl<T extends string>(name: T, allowPaths: boolean): SparqlR
       });
       return annotations;
     },
-    gImpl: (allowPaths ? gen.annotationPath : gen.annotation).gImpl,
+    gImpl: (allowPaths ? generatorRules12.annotationPath : generatorRules12.annotation).gImpl,
   };
 }
 /**
@@ -360,7 +361,7 @@ function annotationBlockImpl<T extends string>(name: T, allowPaths: boolean):
         C.astFactory.sourceLocation(open, close),
       ));
     },
-    gImpl: (allowPaths ? gen.annotationBlockPath : gen.annotationBlock).gImpl,
+    gImpl: (allowPaths ? generatorRules12.annotationBlockPath : generatorRules12.annotationBlock).gImpl,
   };
 }
 /**
@@ -393,7 +394,7 @@ export const graphNodePath: SparqlRule<'graphNodePath', GraphNode> = <const> {
     { ALT: () => S11.graphNodePath.impl($)(C) },
     { ALT: () => $.SUBRULE(reifiedTriple) },
   ]),
-  gImpl: gen.graphNodePath.gImpl,
+  gImpl: generatorRules12.graphNodePath.gImpl,
 };
 
 /**
@@ -445,7 +446,7 @@ export const reifiedTriple: SparqlRule<'reifiedTriple', TripleCollectionReifiedT
       );
     });
   },
-  gImpl: gen.reifiedTriple.gImpl,
+  gImpl: generatorRules12.reifiedTriple.gImpl,
 };
 
 /**
@@ -489,7 +490,7 @@ export const tripleTerm: SparqlRule<'tripleTerm', TermTriple> = <const> {
     const close = CONSUME(l12.tripleTermClose);
     return ACTION(() => C.astFactory.termTriple(subject, predicate, object, C.astFactory.sourceLocation(open, close)));
   },
-  gImpl: gen.tripleTerm.gImpl,
+  gImpl: generatorRules12.tripleTerm.gImpl,
 };
 
 /**
@@ -812,11 +813,11 @@ export const unaryExpression: SparqlGrammarRule<(typeof S11.unaryExpression)['na
 /**
  * OVERRIDING RULE: {@link S11.triplesBlock}.
  */
-export const generateTriplesBlock = gen.generateTriplesBlock;
+export const generateTriplesBlock = generatorRules12.generateTriplesBlock;
 
 /**
  * OVERRIDING RULE: {@link S11.graphTerm}.
  * No retyping is needed since the return type is the same
  * [[149]](https://www.w3.org/TR/sparql12-query/#rRDFLiteral)
  */
-export const generateGraphTerm = gen.generateGraphTerm;
+export const generateGraphTerm = generatorRules12.generateGraphTerm;

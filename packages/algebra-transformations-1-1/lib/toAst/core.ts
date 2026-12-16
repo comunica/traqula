@@ -1,9 +1,9 @@
 import type * as RDF from '@rdfjs/types';
+import { Algebra } from '@traqula/algebra-types-sparql';
 import type { AstTransformer, Expression, PatternValues } from '@traqula/ast-sparql-1-1';
 import { AstFactory } from '@traqula/ast-sparql-1-1';
 import type { IndirDef, TransformerSubTyped, VisitContext } from '@traqula/core-ast';
 import { forEveryNodeType } from '@traqula/core-ast';
-import * as Algebra from '../algebra.js';
 import { AlgebraFactory } from '../algebraFactory.js';
 import type { TransformerConfigs } from '../toAlgebra/index.js';
 import { defaultAlgebraTransformer, defaultAstTransformer, isTerm, types } from '../toAlgebra/index.js';

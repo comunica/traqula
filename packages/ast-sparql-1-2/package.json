@@ -42,6 +42,7 @@
   },
   "dependencies": {
     "@traqula/ast-sparql-1-1": "^1.6.0",
+    "@traqula/ast-types-sparql": "^1.6.0",
     "@traqula/core-ast": "^1.6.0"
   }
 }

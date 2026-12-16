@@ -1,4 +1,6 @@
 import type * as RDF from '@rdfjs/types';
+import type { Algebra } from '@traqula/algebra-types-sparql';
+import { Types } from '@traqula/algebra-types-sparql';
 import type {
   DatasetClauses,
   GraphRef,
@@ -25,8 +27,6 @@ import type {
   UpdateOperationMove,
 } from '@traqula/ast-sparql-1-1';
 import equal from 'fast-deep-equal';
-import type * as Algebra from '../algebra.js';
-import { Types } from '../algebra.js';
 import { types } from '../toAlgebra/index.js';
 import type { AstIndir } from './core.js';
 import type { RdfTermToAst } from './general.js';

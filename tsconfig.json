@@ -3,8 +3,10 @@
   "references": [
     { "path": "packages/algebra-transformations-1-1" },
     { "path": "packages/algebra-transformations-1-2" },
+    { "path": "packages/algebra-types-sparql" },
     { "path": "packages/ast-sparql-1-1" },
     { "path": "packages/ast-sparql-1-2" },
+    { "path": "packages/ast-types-sparql" },
     { "path": "packages/core" },
     { "path": "packages/core-ast" },
     { "path": "packages/generator-rules-sparql-1-1" },

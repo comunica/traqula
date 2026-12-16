@@ -1,8 +1,8 @@
 import type * as RDF from '@rdfjs/types';
+import type { Algebra as A } from '@traqula/algebra-types-sparql';
+import { ExpressionTypes, Types } from '@traqula/algebra-types-sparql';
 import type { TransformContext, VisitContext } from '@traqula/core-ast';
 import { TransformerSubTyped, visitOnlyKnownKeys } from '@traqula/core-ast';
-import type * as A from './algebra.js';
-import { ExpressionTypes, Types } from './algebra.js';
 
 /**
  * @deprecated Moved to @traqula/rules-sparql-1-1 so the parser can resolve IRIs too, re-exported to keep this API.

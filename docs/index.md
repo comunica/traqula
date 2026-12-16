@@ -16,8 +16,11 @@ Traqula is organized as a monorepo with two categories of packages:
 │   │                             adds ParserBuilder and LexerBuilder
 │   └─ @traqula/chevrotain      ← Chevrotain wrapper (ESM + CJS)
 │
-├─ @traqula/ast-sparql-1-1     ← SPARQL 1.1 AST types, factory, transformer, validators
-│   └─ @traqula/ast-sparql-1-2
+├─ @traqula/ast-types-sparql   ← SPARQL 1.1 and 1.2 AST types
+│   └─ @traqula/ast-sparql-1-1     ← SPARQL 1.1 AST factory, transformer, validators
+│       └─ @traqula/ast-sparql-1-2
+│
+├─ @traqula/algebra-types-sparql  ← SPARQL algebra types
 │
 ├─ @traqula/generator-rules-sparql-1-1  ← SPARQL 1.1 generator rules
 │   └─ @traqula/generator-rules-sparql-1-2

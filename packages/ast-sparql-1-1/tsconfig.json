@@ -6,6 +6,7 @@
     "outDir": "dist/esm"
   },
   "references": [
+    { "path": "../ast-types-sparql" },
     { "path": "../core-ast" }
   ],
   "include": ["lib/**/*.ts", "test/**/*.ts"],

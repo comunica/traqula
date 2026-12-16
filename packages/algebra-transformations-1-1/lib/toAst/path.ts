@@ -1,4 +1,5 @@
 import type * as RDF from '@rdfjs/types';
+import type { Algebra } from '@traqula/algebra-types-sparql';
 import type {
   Path,
   PathAlternativeLimited,
@@ -8,7 +9,6 @@ import type {
   PropertyPathChain,
   TermIri,
 } from '@traqula/ast-sparql-1-1';
-import type * as Algebra from '../algebra.js';
 import { types } from '../toAlgebra/core.js';
 import type { AstIndir } from './core.js';
 import type { RdfTermToAst } from './general.js';

@@ -7,6 +7,7 @@
     "outDir": "dist/esm"
   },
   "references": [
+    { "path": "../algebra-types-sparql" },
     { "path": "../ast-sparql-1-1" },
     { "path": "../core-ast" }
   ],

@@ -1,5 +1,5 @@
+import type { Algebra } from '@traqula/algebra-types-sparql';
 import type { Query, SparqlQuery } from '@traqula/ast-sparql-1-1';
-import type * as Algebra from '../algebra.js';
 import { types } from '../toAlgebra/core.js';
 import type { AstIndir } from './core.js';
 import { resetContext } from './core.js';

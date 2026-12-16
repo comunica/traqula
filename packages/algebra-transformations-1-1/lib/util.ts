@@ -1,6 +1,6 @@
 import type * as RDF from '@rdfjs/types';
-import type { Algebra as A } from '@traqula/algebra-types-sparql';
-import { ExpressionTypes, Types } from '@traqula/algebra-types-sparql';
+import type * as A from '@traqula/algebra-types-sparql/sparql-1-1';
+import { ExpressionTypes, Types } from '@traqula/algebra-types-sparql/sparql-1-1';
 import type { TransformContext, VisitContext } from '@traqula/core-ast';
 import { TransformerSubTyped, visitOnlyKnownKeys } from '@traqula/core-ast';
 

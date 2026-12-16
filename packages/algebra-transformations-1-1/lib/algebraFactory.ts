@@ -1,10 +1,8 @@
 import type * as RDF from '@rdfjs/types';
-import { Algebra as A } from '@traqula/algebra-types-sparql';
+import * as A from '@traqula/algebra-types-sparql/sparql-1-1';
+import type { PropertyPathSymbol, Update } from '@traqula/algebra-types-sparql/sparql-1-1';
 import { DataFactory } from 'rdf-data-factory';
 import { stringToTerm } from 'rdf-string';
-
-type PropertyPathSymbol = A.PropertyPathSymbol;
-type Update = A.Update;
 
 function known<T extends A.Operation = A.Operation>(x: A.BaseOperation): T;
 function known<T extends A.Operation = A.Operation>(x: A.BaseOperation[]): T[];

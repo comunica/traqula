@@ -1,5 +1,5 @@
 import type * as RDF from '@rdfjs/types';
-import type { Algebra } from '@traqula/algebra-types-sparql';
+import type * as Algebra from '@traqula/algebra-types-sparql/sparql-1-1';
 import type {
   Path,
   PathAlternativeLimited,

@@ -1,5 +1,5 @@
 import type * as RDF from '@rdfjs/types';
-import { Algebra } from '@traqula/algebra-types-sparql';
+import * as Algebra from '@traqula/algebra-types-sparql/sparql-1-1';
 import type { PathPure } from '@traqula/ast-sparql-1-1';
 import { AstFactory, AstTransformer } from '@traqula/ast-sparql-1-1';
 import type { IndirDef, TransformerSubTyped } from '@traqula/core-ast';

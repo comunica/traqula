@@ -20,9 +20,29 @@
       "types": "./dist/esm/lib/index.d.ts",
       "import": "./dist/esm/lib/index.js",
       "require": "./dist/cjs/lib/index.js"
+    },
+    "./sparql-1-1": {
+      "types": "./dist/esm/lib/algebra.d.ts",
+      "import": "./dist/esm/lib/algebra.js",
+      "require": "./dist/cjs/lib/algebra.js"
+    },
+    "./sparql-1-2": {
+      "types": "./dist/esm/lib/algebra12.d.ts",
+      "import": "./dist/esm/lib/algebra12.js",
+      "require": "./dist/cjs/lib/algebra12.js"
     }
   },
   "main": "dist/esm/lib/index.js",
+  "typesVersions": {
+    "*": {
+      "sparql-1-1": [
+        "./dist/esm/lib/algebra.d.ts"
+      ],
+      "sparql-1-2": [
+        "./dist/esm/lib/algebra12.d.ts"
+      ]
+    }
+  },
   "publishConfig": {
     "access": "public"
   },

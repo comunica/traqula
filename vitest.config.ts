@@ -40,6 +40,8 @@ const failedBenchmarkReporter: Reporter = {
 const workspaceAliases: Record<string, string> = {
   '@traqula/algebra-transformations-1-1': path.resolve(root, 'packages/algebra-transformations-1-1/lib/index.ts'),
   '@traqula/algebra-transformations-1-2': path.resolve(root, 'packages/algebra-transformations-1-2/lib/index.ts'),
+  '@traqula/algebra-types-sparql/sparql-1-1': path.resolve(root, 'packages/algebra-types-sparql/lib/algebra.ts'),
+  '@traqula/algebra-types-sparql/sparql-1-2': path.resolve(root, 'packages/algebra-types-sparql/lib/algebra12.ts'),
   '@traqula/algebra-types-sparql': path.resolve(root, 'packages/algebra-types-sparql/lib/index.ts'),
   '@traqula/ast-types-sparql/sparql-1-1': path.resolve(root, 'packages/ast-types-sparql/lib/Sparql11types.ts'),
   '@traqula/ast-types-sparql/sparql-1-2': path.resolve(root, 'packages/ast-types-sparql/lib/sparql12Types.ts'),

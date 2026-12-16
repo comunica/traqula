@@ -1,6 +1,7 @@
 export * from './toAlgebra/index.js';
 export * from './toAst/index.js';
-export { Types, ExpressionTypes, Algebra } from '@traqula/algebra-types-sparql';
+export { Types, ExpressionTypes } from '@traqula/algebra-types-sparql/sparql-1-1';
+export * as Algebra from '@traqula/algebra-types-sparql/sparql-1-1';
 export * from './algebraFactory.js';
 // TODO next major: do not export this as an object! Submodules cause issues for tsc type resolution:
 //  https://github.com/microsoft/TypeScript/issues/48212

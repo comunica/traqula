@@ -1,5 +1,5 @@
 import type * as RDF from '@rdfjs/types';
-import { Types } from '@traqula/algebra-types-sparql';
+import { Types } from '@traqula/algebra-types-sparql/sparql-1-1';
 import type { Path, PathNegatedElt, PathPure, TermIri } from '@traqula/ast-sparql-1-1';
 import type { Algebra } from '../index.js';
 import type { AlgebraIndir, FlattenedTriple } from './core.js';

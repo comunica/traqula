@@ -1,6 +1,6 @@
 import type * as RDF from '@rdfjs/types';
-import { isNode } from '@traqula/core';
-import type { BasicGraphPattern, PathPure, TripleCollection, TripleNesting } from '@traqula/rules-sparql-1-1';
+import type { BasicGraphPattern, PathPure, TripleCollection, TripleNesting } from '@traqula/ast-sparql-1-1';
+import { isNode } from '@traqula/core-ast';
 import type { Algebra } from '../index.js';
 import type { AlgebraIndir, FlattenedTriple } from './core.js';
 import { isVariable, types } from './core.js';

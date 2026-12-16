@@ -6,7 +6,7 @@ import {
   translateTripleNesting,
 } from '@traqula/algebra-transformations-1-1';
 import type { FlattenedTriple } from '@traqula/algebra-transformations-1-1';
-import type * as T11 from '@traqula/rules-sparql-1-1';
+import type * as T11 from '@traqula/ast-sparql-1-1';
 import type {
   Expression,
   Ordering,
@@ -17,10 +17,10 @@ import type {
   TripleCollection,
   TripleNesting,
   Wildcard,
-} from '@traqula/rules-sparql-1-2';
+} from '@traqula/ast-sparql-1-2';
 import {
   findPatternBoundedVars,
-} from '@traqula/rules-sparql-1-2';
+} from '@traqula/ast-sparql-1-2';
 import { termToString } from 'rdf-string';
 import type { AlgebraIndir } from './types.js';
 

@@ -1,6 +1,6 @@
 import type * as RDF from '@rdfjs/types';
+import * as Algebra from '@traqula/algebra-types-sparql/sparql-1-1';
 import { DataFactory } from 'rdf-data-factory';
-import * as Algebra from './algebra.js';
 import * as util from './util.js';
 import { AlgebraFactory } from './index.js';
 

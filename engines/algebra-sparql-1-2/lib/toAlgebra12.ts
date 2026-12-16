@@ -48,9 +48,8 @@ import {
   translateTripleCollection12,
   translateTripleNesting12,
 } from '@traqula/algebra-transformations-1-2';
-import { IndirBuilder } from '@traqula/core';
-
-import type * as T12 from '@traqula/rules-sparql-1-2';
+import type * as T12 from '@traqula/ast-sparql-1-2';
+import { IndirBuilder } from '@traqula/core-ast';
 
 /**
  * Pre-configured {@link IndirBuilder} for translating SPARQL 1.2 AST to SPARQL Algebra.

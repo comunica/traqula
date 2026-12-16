@@ -1,6 +1,7 @@
-import { GeneratorBuilder } from '@traqula/core';
-import type * as T11 from '@traqula/rules-sparql-1-1';
-import { gram, completeGeneratorContext } from '@traqula/rules-sparql-1-1';
+import type * as T11 from '@traqula/ast-sparql-1-1';
+import { completeGeneratorContext } from '@traqula/ast-sparql-1-1';
+import { GeneratorBuilder } from '@traqula/core-ast';
+import { gram } from '@traqula/generator-rules-sparql-1-1';
 
 /**
  * Pre-configured {@link GeneratorBuilder} for SPARQL 1.1 that composes all SPARQL 1.1 generator rules.

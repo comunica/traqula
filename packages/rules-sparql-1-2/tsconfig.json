@@ -7,7 +7,9 @@
     "outDir": "dist/esm"
   },
   "references": [
+    { "path": "../ast-sparql-1-2" },
     { "path": "../core" },
+    { "path": "../generator-rules-sparql-1-2" },
     { "path": "../rules-sparql-1-1" }
   ],
   "include": ["lib/**/*.ts", "test/**/*.ts"],

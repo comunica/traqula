@@ -1,7 +1,3 @@
-import type { RuleDefReturn, Wrap } from '@traqula/core';
-import { traqulaIndentation } from '@traqula/core';
-import * as l from '../lexer/index.js';
-import type { SparqlGeneratorRule, SparqlGrammarRule, SparqlRule } from '../sparql11HelperTypes.js';
 import type {
   Expression,
   ExpressionFunctionCall,
@@ -21,13 +17,17 @@ import type {
   TermLiteral,
   TermVariable,
   ValuePatternRow,
-} from '../Sparql11types.js';
+} from '@traqula/ast-sparql-1-1';
+import type { RuleDefReturn, Wrap } from '@traqula/core';
+import { gram as generatorRules } from '@traqula/generator-rules-sparql-1-1';
+import * as l from '../lexer/index.js';
+import type { SparqlGrammarRule, SparqlRule } from '../sparql11HelperTypes.js';
 import { builtInCall } from './builtIn.js';
 import { argList, brackettedExpression, expression } from './expression.js';
-import { var_, varOrIri, varOrTerm } from './general.js';
+import { var_, varOrIri } from './general.js';
 import { booleanLiteral, iri, numericLiteral, rdfLiteral } from './literals.js';
-import { query, subSelect } from './queryUnit.js';
-import { graphNodePath, triplesBlock } from './tripleBlock.js';
+import { subSelect } from './queryUnit.js';
+import { triplesBlock } from './tripleBlock.js';
 import { validateFunctionCall, validateGroupGraphPattern, validateGroupGraphPatternSub } from './validation.js';
 
 /**
@@ -40,10 +40,7 @@ export const whereClause: SparqlRule<'whereClause', Wrap<PatternGroup>> = <const
     const group = SUBRULE(groupGraphPattern);
     return ACTION(() => C.astFactory.wrap(group, C.astFactory.sourceLocation(where, group)));
   },
-  gImpl: ({ SUBRULE, PRINT_WORD }) => (ast, { astFactory: F }) => {
-    F.printFilter(ast, () => PRINT_WORD('WHERE'));
-    SUBRULE(groupGraphPattern, ast.val);
-  },
+  gImpl: generatorRules.whereClause.gImpl,
 };
 
 /**
@@ -81,48 +78,10 @@ export const groupGraphPattern: SparqlRule<'groupGraphPattern', PatternGroup> = 
 
     return ACTION(() => C.astFactory.patternGroup(patterns, C.astFactory.sourceLocation(open, close)));
   },
-  gImpl: ({ SUBRULE, PRINT_WORD, NEW_LINE, PRINT_ON_OWN_LINE }) => (ast, C) => {
-    const { astFactory: F, indentInc } = C;
-    F.printFilter(ast, () => {
-      C[traqulaIndentation] += indentInc;
-      PRINT_WORD('{');
-      NEW_LINE();
-    });
-
-    for (const pattern of ast.patterns) {
-      SUBRULE(generatePattern, pattern);
-    }
-
-    F.printFilter(ast, () => {
-      C[traqulaIndentation] -= indentInc;
-      PRINT_ON_OWN_LINE('}');
-    });
-  },
+  gImpl: generatorRules.groupGraphPattern.gImpl,
 };
 
-export const generatePattern: SparqlGeneratorRule<'generatePattern', Pattern> = {
-  name: 'generatePattern',
-  gImpl: ({ SUBRULE }) => (ast, { astFactory: F }) => {
-    if (ast.type === 'query') {
-      SUBRULE(query, F.querySelect({
-        context: [],
-        datasets: F.datasetClauses([], F.sourceLocation()),
-        where: ast.where,
-        variables: ast.variables,
-        solutionModifiers: ast.solutionModifiers,
-        values: ast.values,
-        distinct: ast.distinct,
-        reduced: ast.reduced,
-      }, ast.loc));
-    } else if (ast.subType === 'group') {
-      SUBRULE(groupGraphPattern, ast);
-    } else if (ast.subType === 'bgp') {
-      SUBRULE(triplesBlock, ast);
-    } else {
-      SUBRULE(graphPatternNotTriples, ast);
-    }
-  },
-};
+export const generatePattern = generatorRules.generatePattern;
 
 /**
  * [[54]](https://www.w3.org/TR/sparql11-query/#rGroupGraphPatternSub)
@@ -170,35 +129,7 @@ export const graphPatternNotTriples: SparqlRule<'graphPatternNotTriples', Exclud
     { ALT: () => SUBRULE(bind) },
     { ALT: () => SUBRULE(inlineData) },
   ]),
-  gImpl: ({ SUBRULE }) => (ast) => {
-    switch (ast.subType) {
-      case 'group':
-      case 'union':
-        SUBRULE(groupOrUnionGraphPattern, ast);
-        break;
-      case 'optional':
-        SUBRULE(optionalGraphPattern, ast);
-        break;
-      case 'minus':
-        SUBRULE(minusGraphPattern, ast);
-        break;
-      case 'graph':
-        SUBRULE(graphGraphPattern, ast);
-        break;
-      case 'service':
-        SUBRULE(serviceGraphPattern, ast);
-        break;
-      case 'filter':
-        SUBRULE(filter, ast);
-        break;
-      case 'bind':
-        SUBRULE(bind, ast);
-        break;
-      case 'values':
-        SUBRULE(inlineData, ast);
-        break;
-    }
-  },
+  gImpl: generatorRules.graphPatternNotTriples.gImpl,
 };
 
 /**
@@ -212,10 +143,7 @@ export const optionalGraphPattern: SparqlRule<'optionalGraphPattern', PatternOpt
 
     return ACTION(() => C.astFactory.patternOptional(group.patterns, C.astFactory.sourceLocation(optional, group)));
   },
-  gImpl: ({ SUBRULE, PRINT_WORD }) => (ast, { astFactory: F }) => {
-    F.printFilter(ast, () => PRINT_WORD('OPTIONAL'));
-    SUBRULE(groupGraphPattern, F.patternGroup(ast.patterns, ast.loc));
-  },
+  gImpl: generatorRules.optionalGraphPattern.gImpl,
 };
 
 /**
@@ -230,11 +158,7 @@ export const graphGraphPattern: SparqlRule<'graphGraphPattern', PatternGraph> = 
 
     return ACTION(() => C.astFactory.patternGraph(name, group.patterns, C.astFactory.sourceLocation(graph, group)));
   },
-  gImpl: ({ SUBRULE, PRINT_WORD }) => (ast, { astFactory: F }) => {
-    F.printFilter(ast, () => PRINT_WORD('GRAPH'));
-    SUBRULE(varOrTerm, ast.name);
-    SUBRULE(groupGraphPattern, F.patternGroup(ast.patterns, ast.loc));
-  },
+  gImpl: generatorRules.graphGraphPattern.gImpl,
 };
 
 /**
@@ -254,16 +178,7 @@ export const serviceGraphPattern: SparqlRule<'serviceGraphPattern', PatternServi
     return ACTION(() =>
       C.astFactory.patternService(name, group.patterns, silent, C.astFactory.sourceLocation(service, group)));
   },
-  gImpl: ({ SUBRULE, PRINT_WORD }) => (ast, { astFactory: F }) => {
-    F.printFilter(ast, () => {
-      PRINT_WORD('SERVICE');
-      if (ast.silent) {
-        PRINT_WORD('SILENT');
-      }
-    });
-    SUBRULE(varOrTerm, ast.name);
-    SUBRULE(groupGraphPattern, F.patternGroup(ast.patterns, ast.loc));
-  },
+  gImpl: generatorRules.serviceGraphPattern.gImpl,
 };
 
 /**
@@ -281,16 +196,7 @@ export const bind: SparqlRule<'bind', PatternBind> = <const> {
 
     return ACTION(() => C.astFactory.patternBind(expressionVal, variable, C.astFactory.sourceLocation(bind, close)));
   },
-  gImpl: ({ SUBRULE, PRINT_WORD, NEW_LINE }) => (ast, { astFactory: F }) => {
-    F.printFilter(ast, () => PRINT_WORD('BIND', '('));
-    SUBRULE(expression, ast.expression);
-    F.printFilter(ast, () => PRINT_WORD('AS'));
-    SUBRULE(var_, ast.variable);
-    F.printFilter(ast, () => {
-      PRINT_WORD(')');
-      NEW_LINE();
-    });
-  },
+  gImpl: generatorRules.bind.gImpl,
 };
 
 /**
@@ -307,45 +213,7 @@ export const inlineData: SparqlRule<'inlineData', PatternValues> = <const> {
       return datablock;
     });
   },
-  gImpl: ({ SUBRULE, PRINT_WORD, PRINT_ON_EMPTY, NEW_LINE, PRINT_ON_OWN_LINE }) => (ast, C) => {
-    const { astFactory: F, indentInc } = C;
-    const variables = ast.variables;
-    const singleVar = variables.length === 1;
-    F.printFilter(ast, () => {
-      PRINT_ON_EMPTY('VALUES', singleVar ? '' : '( ');
-    });
-    for (const variable of variables) {
-      F.printFilter(ast, () => PRINT_WORD(''));
-      SUBRULE(varOrTerm, variable);
-      F.printFilter(ast, () => PRINT_WORD(''));
-    }
-    F.printFilter(ast, () => {
-      C[traqulaIndentation] += indentInc;
-      PRINT_WORD(singleVar ? '' : ')', '{');
-      NEW_LINE();
-    });
-
-    for (const mapping of ast.values) {
-      F.printFilter(ast, () => !singleVar && PRINT_WORD('('));
-      for (const variable of variables) {
-        const var_ = variable.value;
-        if (mapping[var_] === undefined) {
-          F.printFilter(ast, () => PRINT_WORD('UNDEF'));
-        } else {
-          SUBRULE(graphNodePath, mapping[var_]);
-          F.printFilter(ast, () => PRINT_WORD(''));
-        }
-      }
-      F.printFilter(ast, () => {
-        PRINT_WORD(singleVar ? '' : ')');
-        NEW_LINE();
-      });
-    }
-    F.printFilter(ast, () => {
-      C[traqulaIndentation] -= indentInc;
-      PRINT_ON_OWN_LINE('}');
-    });
-  },
+  gImpl: generatorRules.inlineData.gImpl,
 };
 
 /**
@@ -478,10 +346,7 @@ export const minusGraphPattern: SparqlRule<'minusGraphPattern', PatternMinus> = 
 
     return ACTION(() => C.astFactory.patternMinus(group.patterns, C.astFactory.sourceLocation(minus, group)));
   },
-  gImpl: ({ SUBRULE, PRINT_WORD }) => (ast, { astFactory: F }) => {
-    F.printFilter(ast, () => PRINT_WORD('MINUS'));
-    SUBRULE(groupGraphPattern, F.patternGroup(ast.patterns, ast.loc));
-  },
+  gImpl: generatorRules.minusGraphPattern.gImpl,
 };
 
 /**
@@ -508,18 +373,7 @@ export const groupOrUnionGraphPattern: SparqlRule<'groupOrUnionGraphPattern', Pa
           C.astFactory.sourceLocation(group, groups.at(-1)),
         ));
     },
-    gImpl: ({ SUBRULE, PRINT_WORD }) => (ast, { astFactory: F }) => {
-      if (F.isPatternUnion(ast)) {
-        const [ head, ...tail ] = ast.patterns;
-        SUBRULE(groupGraphPattern, head);
-        for (const pattern of tail) {
-          F.printFilter(ast, () => PRINT_WORD('UNION'));
-          SUBRULE(groupGraphPattern, pattern);
-        }
-      } else {
-        SUBRULE(groupGraphPattern, ast);
-      }
-    },
+    gImpl: generatorRules.groupOrUnionGraphPattern.gImpl,
   };
 
 /**
@@ -533,14 +387,7 @@ export const filter: SparqlRule<'filter', PatternFilter> = <const> {
 
     return ACTION(() => C.astFactory.patternFilter(expression, C.astFactory.sourceLocation(filterToken, expression)));
   },
-  gImpl: ({ SUBRULE, PRINT_WORD, NEW_LINE }) => (ast, { astFactory: F }) => {
-    F.printFilter(ast, () => PRINT_WORD('FILTER ('));
-    SUBRULE(expression, ast.expression);
-    F.printFilter(ast, () => {
-      PRINT_WORD(')');
-      NEW_LINE();
-    });
-  },
+  gImpl: generatorRules.filter.gImpl,
 };
 
 /**

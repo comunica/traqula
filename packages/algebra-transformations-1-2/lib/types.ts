@@ -4,9 +4,9 @@ import {
   createAlgebraContext as createAlgebraContext11,
   createAstContext as createAstContext11,
 } from '@traqula/algebra-transformations-1-1';
-import type { IndirDef, Patch } from '@traqula/core';
-import { AstFactory, AstTransformer } from '@traqula/rules-sparql-1-2';
-import type * as T12 from '@traqula/rules-sparql-1-2';
+import { AstFactory, AstTransformer } from '@traqula/ast-sparql-1-2';
+import type * as T12 from '@traqula/ast-sparql-1-2';
+import type { IndirDef, Patch } from '@traqula/core-ast';
 
 export type AlgebraContext = Patch<Trans11.AlgebraContext, {
   astFactory: AstFactory;

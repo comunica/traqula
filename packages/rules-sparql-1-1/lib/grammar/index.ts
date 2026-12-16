@@ -1,10 +1,11 @@
+import type { Query, SparqlQuery, Update } from '@traqula/ast-sparql-1-1';
+import { gram as generatorRules } from '@traqula/generator-rules-sparql-1-1';
 import { symbols } from '../lexer/index.js';
 import type { SparqlRule } from '../sparql11HelperTypes.js';
-import type { Query, SparqlQuery, Update } from '../Sparql11types.js';
 import { prologue } from './general.js';
 import type { HandledByBase } from './queryUnit.js';
-import { query, askQuery, constructQuery, describeQuery, selectQuery, valuesClause } from './queryUnit.js';
-import { update, update1 } from './updateUnit.js';
+import { askQuery, constructQuery, describeQuery, selectQuery, valuesClause } from './queryUnit.js';
+import { update1 } from './updateUnit.js';
 import { validateQuery, validateUpdate } from './validation.js';
 
 export * from './queryUnit.js';
@@ -83,11 +84,5 @@ export const queryOrUpdate: SparqlRule<'queryOrUpdate', SparqlQuery> = {
       } },
     ]);
   },
-  gImpl: ({ SUBRULE }) => (ast, { astFactory: F }) => {
-    if (F.isQuery(ast)) {
-      SUBRULE(query, ast);
-    } else {
-      SUBRULE(update, ast);
-    }
-  },
+  gImpl: generatorRules.queryOrUpdate.gImpl,
 };

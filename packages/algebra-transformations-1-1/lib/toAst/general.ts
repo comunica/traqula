@@ -10,7 +10,7 @@ import type {
   TermLiteral,
   TermVariable,
   TripleNesting,
-} from '@traqula/rules-sparql-1-1';
+} from '@traqula/ast-sparql-1-1';
 import { Algebra } from '../index.js';
 import type { AstIndir } from './core.js';
 import { translateAlgPureExpression } from './expression.js';

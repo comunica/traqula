@@ -1,6 +1,6 @@
 import type * as RDF from '@rdfjs/types';
-import type { IndirDefArg, TransformContext, TransformerSubTyped } from '@traqula/core';
-import { forEveryNodeType } from '@traqula/core';
+import type { IndirDefArg, TransformContext, TransformerSubTyped } from '@traqula/core-ast';
+import { forEveryNodeType } from '@traqula/core-ast';
 import type { AlgebraFactory } from '../algebraFactory.js';
 import type { Algebra } from '../index.js';
 import { defaultAlgebraTransformer, types } from '../toAlgebra/index.js';

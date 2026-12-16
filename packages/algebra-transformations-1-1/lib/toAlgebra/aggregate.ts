@@ -9,8 +9,8 @@ import type {
   TermIri,
   TermVariable,
   Wildcard,
-} from '@traqula/rules-sparql-1-1';
-import { getGroupedVariables } from '@traqula/rules-sparql-1-1';
+} from '@traqula/ast-sparql-1-1';
+import { getGroupedVariables } from '@traqula/ast-sparql-1-1';
 import equal from 'fast-deep-equal';
 import type { Algebra } from '../index.js';
 import type { AlgebraIndir, FlattenedTriple } from './core.js';

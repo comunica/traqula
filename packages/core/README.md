@@ -8,6 +8,8 @@ Most importantly, its [lexer builder](./lib/lexer-builder/LexerBuilder.ts), [par
 This library heavily relies on the amazing [Chevrotain package](https://chevrotain.io/docs/).
 Knowing the basics of that package will allow you to quickly generate your own grammars.
 
+This package re-exports [`@traqula/core-ast`](../core-ast), which contains everything except the lexer and parser builders.
+
 ## Installation
 
 ```bash

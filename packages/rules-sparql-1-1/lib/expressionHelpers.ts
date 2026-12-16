@@ -1,15 +1,15 @@
-import type { TokenType } from '@traqula/chevrotain';
-import { unCapitalize } from '@traqula/core';
-import { var_, expression, expressionList, groupGraphPattern } from './grammar/index.js';
-import * as l from './lexer/index.js';
-import type { SparqlGrammarRule } from './sparql11HelperTypes.js';
 import type {
   Expression,
   ExpressionAggregateDefault,
   ExpressionOperation,
   ExpressionPatternOperation,
   TermVariable,
-} from './Sparql11types.js';
+} from '@traqula/ast-sparql-1-1';
+import type { TokenType } from '@traqula/chevrotain';
+import { unCapitalize } from '@traqula/core';
+import { var_, expression, expressionList, groupGraphPattern } from './grammar/index.js';
+import * as l from './lexer/index.js';
+import type { SparqlGrammarRule } from './sparql11HelperTypes.js';
 
 export type ExpressionFunctionX<U extends Expression[]> = ExpressionOperation & {
   args: U;

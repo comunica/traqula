@@ -1,4 +1,3 @@
-import type * as RDF from '@rdfjs/types';
 import type {
   AstFactory,
   Path,
@@ -15,13 +14,11 @@ import type { RdfTermToAst } from './general.js';
 import { translateAlgTerm } from './general.js';
 
 /**
- * Throws when an alternative, sequence, or negated property set path has no inputs,
- * since SPARQL has no syntax for it.
+ * Throws when an alternative or sequence path has no inputs, since SPARQL has no syntax for it.
  * @param path - the path to check.
  */
-function assertAlgPathHasInputs(path: Algebra.Alt | Algebra.Seq | Algebra.Nps): void {
-  const inputs = path.type === types.NPS ? path.iris : path.input;
-  if (inputs.length === 0) {
+function assertAlgPathHasInputs(path: Algebra.Alt | Algebra.Seq): void {
+  if (path.input.length === 0) {
     throw new Error(`Cannot translate an empty ${path.type} path to SPARQL`);
   }
 }
@@ -32,7 +29,7 @@ function assertAlgPathHasInputs(path: Algebra.Alt | Algebra.Seq | Algebra.Nps): 
  * @param path - the alternative path to check.
  * @return whether the path is a forward and an inverse negated property set.
  */
-function isAlgAltOfNegatedPropertySets(path: Algebra.Alt): boolean {
+function isAlgAltOfForwardAndInverseNps(path: Algebra.Alt): boolean {
   const [ forward, inverse ] = path.input;
   return path.input.length === 2 && forward.type === types.NPS &&
     inverse.type === types.INV && inverse.path.type === types.NPS;
@@ -40,22 +37,16 @@ function isAlgAltOfNegatedPropertySets(path: Algebra.Alt): boolean {
 
 /**
  * Builds the negated property set `!elt` for a single element, and `!(elt1|elt2|...)` for more.
+ * Throws when there are no elements, since SPARQL has no syntax for it.
  * @param F - the AST factory.
  * @param elements - the IRIs and inverse IRIs to negate.
  * @return the negated property set.
  */
 function negatedPropertySet(F: AstFactory, elements: (TermIri | PathNegatedElt)[]): PathNegated {
+  if (elements.length === 0) {
+    throw new Error(`Cannot translate an empty ${types.NPS} path to SPARQL`);
+  }
   return F.path('!', [ elements.length === 1 ? elements[0] : F.path('|', elements, F.gen()) ], F.gen());
-}
-
-/**
- * Lists the IRIs and inverse IRIs a negated property set negates.
- * @param negated - the negated property set.
- * @return the negated elements.
- */
-function negatedElements(negated: PathNegated): (TermIri | PathNegatedElt)[] {
-  const [ item ] = negated.items;
-  return item.subType === '|' ? item.items : [ item ];
 }
 
 export const translateAlgPathComponent: AstIndir<'translatePathComponent', Path, [Algebra.PropertyPathSymbol]> = {
@@ -81,8 +72,8 @@ export const translateAlgAlt: AstIndir<'translateAlt', Path, [Algebra.Alt]> = {
   fun: ({ SUBRULE }) => ({ astFactory: F }, path) => {
     assertAlgPathHasInputs(path);
     const mapped = path.input.map(x => SUBRULE(translateAlgPathComponent, x));
-    if (isAlgAltOfNegatedPropertySets(path)) {
-      return negatedPropertySet(F, mapped.flatMap(negated => negatedElements(<PathNegated> negated)));
+    if (isAlgAltOfForwardAndInverseNps(path)) {
+      return negatedPropertySet(F, mapped.flatMap(negated => F.pathNegatedElements(<PathNegated> negated)));
     }
     return F.path('|', mapped, F.gen());
   },
@@ -92,12 +83,9 @@ export const translateAlgInv: AstIndir<'translateInv', Path, [Algebra.Inv]> = {
   name: 'translateInv',
   fun: ({ SUBRULE }) => ({ astFactory: F }, path) => {
     if (path.path.type === types.NPS) {
-      assertAlgPathHasInputs(path.path);
-      return negatedPropertySet(F, path.path.iris.map((iri: RDF.NamedNode) => F.path(
-        '^',
-        [ <RdfTermToAst<typeof iri>>SUBRULE(translateAlgTerm, iri) ],
-        F.gen(),
-      )));
+      const inverseIris = path.path.iris.map(iri =>
+        F.path('^', [ <RdfTermToAst<typeof iri>> SUBRULE(translateAlgTerm, iri) ], F.gen()));
+      return negatedPropertySet(F, inverseIris);
     }
 
     return F.path('^', [ SUBRULE(translateAlgPathComponent, path.path) ], F.gen());
@@ -112,10 +100,8 @@ export const translateAlgLink: AstIndir<'translateLink', TermIri, [Algebra.Link]
 
 export const translateAlgNps: AstIndir<'translateNps', Path, [Algebra.Nps]> = {
   name: 'translateNps',
-  fun: ({ SUBRULE }) => ({ astFactory: F }, path) => {
-    assertAlgPathHasInputs(path);
-    return negatedPropertySet(F, path.iris.map(iri => <RdfTermToAst<typeof iri>> SUBRULE(translateAlgTerm, iri)));
-  },
+  fun: ({ SUBRULE }) => ({ astFactory: F }, path) =>
+    negatedPropertySet(F, path.iris.map(iri => <RdfTermToAst<typeof iri>> SUBRULE(translateAlgTerm, iri))),
 };
 
 export const translateAlgOneOrMorePath: AstIndir<'translateOneOrMorePath', PathModified, [Algebra.OneOrMorePath]> = {

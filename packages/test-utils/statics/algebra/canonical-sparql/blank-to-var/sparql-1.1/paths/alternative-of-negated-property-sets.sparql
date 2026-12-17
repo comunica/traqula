@@ -1,0 +1,5 @@
+SELECT ?x ?y ?z WHERE {
+  <http://www.example.org/instance#a> ((!(<http://www.example.org/schema#p1>))|(!(<http://www.example.org/schema#p2>))) ?x .
+  <http://www.example.org/instance#a> ((!(^<http://www.example.org/schema#p1>))|(!(^<http://www.example.org/schema#p2>))) ?y .
+  <http://www.example.org/instance#a> ((!(<http://www.example.org/schema#p1>))|(!(<http://www.example.org/schema#p2>))|(!(^<http://www.example.org/schema#p3>))) ?z .
+}

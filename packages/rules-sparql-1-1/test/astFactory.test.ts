@@ -367,6 +367,22 @@ describe('astFactory', () => {
       expect(F.isPathNegated(iri)).toBe(false);
     });
 
+    it('isPathOfType identifies paths of the given subtypes', ({ expect }) => {
+      const iri = F.termNamed(genLoc, 'http://p');
+      const neg = F.path('!', [ iri ], genLoc);
+      expect(F.isPathOfType(neg, [ '!', '^' ])).toBe(true);
+      expect(F.isPathOfType(neg, [ '|' ])).toBe(false);
+      expect(F.isPathOfType(iri, [ '!' ])).toBe(false);
+    });
+
+    it('pathNegatedElements lists the elements of !x and !(x|^y)', ({ expect }) => {
+      const iri = F.termNamed(genLoc, 'http://p');
+      const inverse = F.path('^', [ iri ], genLoc);
+      expect(F.pathNegatedElements(F.path('!', [ iri ], genLoc))).toEqual([ iri ]);
+      expect(F.pathNegatedElements(F.path('!', [ F.path('|', [ iri, inverse ], genLoc) ], genLoc)))
+        .toEqual([ iri, inverse ]);
+    });
+
     it('path returns PathNegatedElt for ^ with a non-path term', ({ expect }) => {
       const iri = F.termNamed(genLoc, 'http://p');
       // ^ with a TermIri (not a path) returns a PathNegatedElt

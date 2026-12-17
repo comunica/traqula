@@ -1,0 +1,154 @@
+{
+  "type": "project",
+  "input": {
+    "type": "join",
+    "input": [
+      {
+        "type": "path",
+        "subject": {
+          "termType": "NamedNode",
+          "value": "http://www.example.org/instance#a"
+        },
+        "predicate": {
+          "type": "alt",
+          "input": [
+            {
+              "type": "nps",
+              "iris": [
+                {
+                  "termType": "NamedNode",
+                  "value": "http://www.example.org/schema#p1"
+                }
+              ]
+            },
+            {
+              "type": "nps",
+              "iris": [
+                {
+                  "termType": "NamedNode",
+                  "value": "http://www.example.org/schema#p2"
+                }
+              ]
+            }
+          ]
+        },
+        "object": {
+          "termType": "Variable",
+          "value": "x"
+        },
+        "graph": {
+          "termType": "DefaultGraph",
+          "value": ""
+        }
+      },
+      {
+        "type": "path",
+        "subject": {
+          "termType": "NamedNode",
+          "value": "http://www.example.org/instance#a"
+        },
+        "predicate": {
+          "type": "alt",
+          "input": [
+            {
+              "type": "inv",
+              "path": {
+                "type": "nps",
+                "iris": [
+                  {
+                    "termType": "NamedNode",
+                    "value": "http://www.example.org/schema#p1"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "inv",
+              "path": {
+                "type": "nps",
+                "iris": [
+                  {
+                    "termType": "NamedNode",
+                    "value": "http://www.example.org/schema#p2"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "object": {
+          "termType": "Variable",
+          "value": "y"
+        },
+        "graph": {
+          "termType": "DefaultGraph",
+          "value": ""
+        }
+      },
+      {
+        "type": "path",
+        "subject": {
+          "termType": "NamedNode",
+          "value": "http://www.example.org/instance#a"
+        },
+        "predicate": {
+          "type": "alt",
+          "input": [
+            {
+              "type": "nps",
+              "iris": [
+                {
+                  "termType": "NamedNode",
+                  "value": "http://www.example.org/schema#p1"
+                }
+              ]
+            },
+            {
+              "type": "nps",
+              "iris": [
+                {
+                  "termType": "NamedNode",
+                  "value": "http://www.example.org/schema#p2"
+                }
+              ]
+            },
+            {
+              "type": "inv",
+              "path": {
+                "type": "nps",
+                "iris": [
+                  {
+                    "termType": "NamedNode",
+                    "value": "http://www.example.org/schema#p3"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "object": {
+          "termType": "Variable",
+          "value": "z"
+        },
+        "graph": {
+          "termType": "DefaultGraph",
+          "value": ""
+        }
+      }
+    ]
+  },
+  "variables": [
+    {
+      "termType": "Variable",
+      "value": "x"
+    },
+    {
+      "termType": "Variable",
+      "value": "y"
+    },
+    {
+      "termType": "Variable",
+      "value": "z"
+    }
+  ]
+}

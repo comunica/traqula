@@ -367,6 +367,14 @@ describe('astFactory', () => {
       expect(F.isPathNegated(iri)).toBe(false);
     });
 
+    it('isPathOfType identifies paths of the given subtypes', ({ expect }) => {
+      const iri = F.termNamed(genLoc, 'http://p');
+      const neg = F.path('!', [ iri ], genLoc);
+      expect(F.isPathOfType(neg, [ '!', '^' ])).toBe(true);
+      expect(F.isPathOfType(neg, [ '|' ])).toBe(false);
+      expect(F.isPathOfType(iri, [ '!' ])).toBe(false);
+    });
+
     it('path returns PathNegatedElt for ^ with a non-path term', ({ expect }) => {
       const iri = F.termNamed(genLoc, 'http://p');
       // ^ with a TermIri (not a path) returns a PathNegatedElt

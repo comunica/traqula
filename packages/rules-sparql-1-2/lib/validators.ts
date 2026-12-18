@@ -187,10 +187,11 @@ export function selectExpressionAliasesNotInScope(
  * The in-scope variables include those of the preceding TriplesBlock,
  * also those within triple terms, reifiers, and annotations.
  */
-export function checkNote13(patterns: Pattern[]): void {
+export function checkNote13(patterns: Pattern[], groupVariables?: WeakMap<object, Set<string>>): void {
   sparql11CheckNote13(
     <T11.Pattern[]> patterns,
     <(pattern: T11.Pattern, boundedVars: Set<string>) => void> findPatternBoundedVars,
+    groupVariables,
   );
 }
 

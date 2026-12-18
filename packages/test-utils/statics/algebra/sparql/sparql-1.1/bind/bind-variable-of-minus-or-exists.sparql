@@ -1,0 +1,7 @@
+SELECT * WHERE {
+  ?s ?p ?o
+  MINUS { ?s ?q ?x }
+  FILTER EXISTS { ?s ?r ?y }
+  BIND(1 AS ?x)
+  BIND(2 AS ?y)
+}

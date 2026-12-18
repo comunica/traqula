@@ -497,23 +497,100 @@ export function findPatternBoundedVars(
  * @param patterns - The patterns of a group graph pattern.
  * @param findBoundedVars - Adds the variables a pattern binds to the given set,
  *   such as the SPARQL 1.2 findPatternBoundedVars, which also finds those in triple terms.
+ * @param groupVariables - The variables bound by the group graph patterns validated before, by their patterns,
+ *   which an enclosing group takes over; see {@link groupVariablesOfContext}.
  */
 export function checkNote13(
   patterns: Pattern[],
   findBoundedVars: (pattern: Pattern, boundedVars: Set<string>) => void = findPatternBoundedVars,
+  groupVariables: WeakMap<object, Set<string>> = new WeakMap(),
 ): void {
-  // Only a BIND can violate this note, so the variables bound after the last BIND are not needed:
-  // collecting those of a nested group visited it again for each enclosing group.
-  const lastBind = patterns.map(pattern => F.isPatternBind(pattern)).lastIndexOf(true);
-  // The variables of the immediately preceding TriplesBlock are also collected by findBoundedVars.
-  const boundedVars = new Set<string>();
-  for (const pattern of patterns.slice(0, lastBind + 1)) {
-    // A bind may not bind a variable in scope, after which its own variable is in scope too.
-    if (F.isPatternBind(pattern) && boundedVars.has(pattern.variable.value)) {
-      throw new Error(`Variable used to bind is already bound (?${pattern.variable.value})`);
-    }
-    findBoundedVars(pattern, boundedVars);
+  // Only a BIND can violate this note. An enclosing group with a BIND visits a group without one instead,
+  // so each pattern is visited by one group only.
+  if (!patterns.some(pattern => F.isPatternBind(pattern))) {
+    return;
   }
+  // The variables of the immediately preceding TriplesBlock are also collected by findBoundedVars.
+  let boundedVars = new Set<string>();
+  for (const pattern of patterns) {
+    if (F.isPatternBind(pattern)) {
+      // A bind may not bind a variable in scope, after which its own variable is in scope too.
+      if (boundedVars.has(pattern.variable.value)) {
+        throw new Error(`Variable used to bind is already bound (?${pattern.variable.value})`);
+      }
+      boundedVars.add(pattern.variable.value);
+    } else {
+      boundedVars = mergeVariables(boundedVars, collectBoundVariables(pattern, findBoundedVars, groupVariables));
+    }
+  }
+  // An enclosing group takes over these variables instead of visiting this group again
+  groupVariables.set(patterns, boundedVars);
+}
+
+/**
+ * Per parse context, the variables bound by each group graph pattern that {@link checkNote13} validated with it,
+ * by the list of patterns of the group.
+ */
+const contextGroupVariables = new WeakMap<object, WeakMap<object, Set<string>>>();
+
+/**
+ * Returns the variables bound by the group graph patterns {@link checkNote13} validated with the given parse context,
+ * so it checks a group without visiting the groups nested in it again,
+ * which took time proportional to the nesting depth times the size of the query.
+ */
+export function groupVariablesOfContext(context: object): WeakMap<object, Set<string>> {
+  let groupVariables = contextGroupVariables.get(context);
+  if (groupVariables === undefined) {
+    groupVariables = new WeakMap();
+    contextGroupVariables.set(context, groupVariables);
+  }
+  return groupVariables;
+}
+
+/**
+ * Adds the smaller set of variables to the larger one, which it returns, so each variable is added only a few times.
+ */
+function mergeVariables(left: Set<string>, right: Set<string>): Set<string> {
+  const [ larger, smaller ] = left.size < right.size ? [ right, left ] : [ left, right ];
+  for (const variable of smaller) {
+    larger.add(variable);
+  }
+  return larger;
+}
+
+/**
+ * Returns the variables a pattern binds, as findBoundedVars collects them,
+ * taking over the variables of the groups checkNote13 already validated instead of visiting those again.
+ */
+function collectBoundVariables(
+  pattern: Pattern,
+  findBoundedVars: (pattern: Pattern, boundedVars: Set<string>) => void,
+  groupVariables: WeakMap<object, Set<string>>,
+): Set<string> {
+  if (F.isPatternGroup(pattern) || F.isPatternUnion(pattern) || F.isPatternOptional(pattern) ||
+    F.isPatternGraph(pattern) || F.isPatternService(pattern)) {
+    let variables = groupVariables.get(pattern.patterns);
+    if (variables === undefined) {
+      variables = new Set();
+      for (const subPattern of pattern.patterns) {
+        variables = mergeVariables(variables, collectBoundVariables(subPattern, findBoundedVars, groupVariables));
+      }
+    } else {
+      groupVariables.delete(pattern.patterns);
+    }
+    if (F.isPatternGraph(pattern) || F.isPatternService(pattern)) {
+      findBoundedVars(<Pattern> <unknown> pattern.name, variables);
+    }
+    return variables;
+  }
+  const variables = new Set<string>();
+  if (F.isQuerySelect(pattern) && pattern.variables.some(variable => F.isWildcard(variable)) && pattern.where) {
+    // The grouping and VALUES of the subquery, then its group graph pattern
+    findBoundedVars(<Pattern> <unknown> { ...pattern, where: undefined }, variables);
+    return mergeVariables(variables, collectBoundVariables(pattern.where, findBoundedVars, groupVariables));
+  }
+  findBoundedVars(pattern, variables);
+  return variables;
 }
 
 /**

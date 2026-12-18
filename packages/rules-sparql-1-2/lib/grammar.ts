@@ -6,7 +6,14 @@
  */
 import type { RuleDefReturn, Wrap } from '@traqula/core';
 import { traqulaIndentation } from '@traqula/core';
-import { CommonIRIs, funcExpr1, funcExpr3, gram as S11, lex as l11 } from '@traqula/rules-sparql-1-1';
+import {
+  CommonIRIs,
+  funcExpr1,
+  funcExpr3,
+  gram as S11,
+  groupVariablesOfContext,
+  lex as l11,
+} from '@traqula/rules-sparql-1-1';
 import type * as T11 from '@traqula/rules-sparql-1-1';
 import * as l12 from './lexer.js';
 import { decodeUchar } from './parserUtils.js';
@@ -122,7 +129,7 @@ export const validateSubSelect: SparqlGrammarRule<'validateSubSelect', void, [Su
 export const validateGroupGraphPatternSub: SparqlGrammarRule<'validateGroupGraphPatternSub', void, [Pattern[]]> = {
   name: 'validateGroupGraphPatternSub',
   impl: ({ ACTION }) => (C, patterns) => {
-    ACTION(() => !C.skipValidation && checkNote13(patterns));
+    ACTION(() => !C.skipValidation && checkNote13(patterns, groupVariablesOfContext(C)));
   },
 };
 

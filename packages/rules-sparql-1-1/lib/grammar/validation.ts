@@ -11,6 +11,7 @@ import type {
 import {
   checkBlankNodeBGPScope,
   checkNote13,
+  groupVariablesOfContext,
   describeProjectionIsGood,
   functionCallIsGood,
   namedAggregatorTest,
@@ -111,7 +112,7 @@ export const validateGroupGraphPattern: SparqlGrammarRule<'validateGroupGraphPat
 export const validateGroupGraphPatternSub: SparqlGrammarRule<'validateGroupGraphPatternSub', void, [Pattern[]]> = {
   name: 'validateGroupGraphPatternSub',
   impl: ({ ACTION }) => (C, patterns) => {
-    ACTION(() => !C.skipValidation && checkNote13(patterns));
+    ACTION(() => !C.skipValidation && checkNote13(patterns, undefined, groupVariablesOfContext(C)));
   },
 };
 

@@ -1,0 +1,4 @@
+SELECT * WHERE {
+  { SELECT * WHERE { ?s ?p ?x } }
+  BIND(1 AS ?x)
+}

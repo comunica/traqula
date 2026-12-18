@@ -21,6 +21,18 @@ describe('parsing in linear time', () => {
     expect(performance.now() - start).toBeLessThan(3_000);
   });
 
+  it('checks BINDs after nested groups without visiting the nested groups again', ({ expect }) => {
+    // Four basic graph patterns, as source locations of one with 80,000 triples exceed the arguments of a call
+    let pattern = Array.from({ length: 4 }, (_, block) => Array.from({ length: 20_000 }, (_, index) =>
+      `?s ?p ?o${block}_${index} .`).join(' ')).join(' FILTER(true) ');
+    for (let index = 0; index < 100; index++) {
+      pattern = index % 2 === 0 ? `{ ${pattern} } BIND(1 AS ?b${index})` : `OPTIONAL { ${pattern} } BIND(1 AS ?b${index})`;
+    }
+    const start = performance.now();
+    parser.parse(`SELECT * WHERE { ${pattern} }`);
+    expect(performance.now() - start).toBeLessThan(3_000);
+  });
+
   it('collects the variables bound before a BIND by an object list that shares a long property path', ({ expect }) => {
     const path = Array.from({ length: 16_000 }, (_, index) => `<x:p${index}>`).join('/');
     const objects = Array.from({ length: 16_000 }, (_, index) => `?o${index}`).join(', ');

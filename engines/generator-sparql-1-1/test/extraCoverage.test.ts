@@ -1,6 +1,8 @@
-import { traqulaIndentation } from '@traqula/core';
+import type { GeneratorRule } from '@traqula/core';
+import { GeneratorBuilder, traqulaIndentation } from '@traqula/core';
 import { Parser } from '@traqula/parser-sparql-1-1';
-import { AstFactory, completeGeneratorContext } from '@traqula/rules-sparql-1-1';
+import type { SparqlGeneratorContext, TermVariable } from '@traqula/rules-sparql-1-1';
+import { AstFactory, completeGeneratorContext, gram } from '@traqula/rules-sparql-1-1';
 import { beforeEach, describe, it } from 'vitest';
 import { Generator, sparql11GeneratorBuilder } from '../lib/index.js';
 
@@ -159,5 +161,35 @@ SELECT * WHERE { VALUES ?x { ex:a ex:b ex:c } ?x ?x ?x }`);
     const ast = parser.parse(query);
     expect(generator.generate(ast)).toBe(query);
     expect(generator.generate(ast)).toBe(query);
+  });
+
+  // The grammar rules are other objects than the rules of the builder, but have the same gImpl
+  describe('merging the grammar rules into the builder', () => {
+    it('merges a custom rule along with the grammar rule it calls', ({ expect }) => {
+      const highlight = <const> {
+        name: 'highlight',
+        gImpl: ({ SUBRULE, PRINT_WORD }) => (ast) => {
+          PRINT_WORD('#!');
+          SUBRULE(gram.var_, ast);
+        },
+      } satisfies GeneratorRule<SparqlGeneratorContext, 'highlight', TermVariable>;
+
+      const rawGenerator = GeneratorBuilder.create(sparql11GeneratorBuilder)
+        .merge(GeneratorBuilder.create(<const> [ gram.var_, highlight ]), <const> [])
+        .build();
+      const result = rawGenerator.highlight(F.termVariable('x', F.gen()), completeGeneratorContext({ astFactory: F }));
+      expect(result.trim()).toBe('#! ?x');
+    });
+
+    it('has no conflict for any grammar rule', ({ expect }) => {
+      const rules = Object.values<any>(gram)
+        .filter(rule => rule.gImpl && sparql11GeneratorBuilder.getRule(rule.name));
+      expect(rules).not.toHaveLength(0);
+      for (const rule of rules) {
+        expect(() => GeneratorBuilder.create(sparql11GeneratorBuilder).addRuleRedundant(rule)).not.toThrow();
+        expect(() => GeneratorBuilder.create(sparql11GeneratorBuilder)
+          .merge(GeneratorBuilder.create(<const> [ rule ]), <const> [])).not.toThrow();
+      }
+    });
   });
 });

@@ -217,6 +217,17 @@ describe('core builders runtime coverage', () => {
       .toThrow('already exists');
   });
 
+  it('generatorBuilder does not conflict on different rule objects with the same gImpl', ({ expect }) => {
+    const sameEmit = { ...emit };
+    const context: GenerateContext = { origSource: '' };
+
+    const added = GeneratorBuilder.create(<const>[ emit ]).addRuleRedundant(sameEmit);
+    expect(added.build().emit({ value: 'x' }, context)).toBe('x');
+    const merged = GeneratorBuilder.create(<const>[ emit ])
+      .merge(GeneratorBuilder.create(<const>[ sameEmit ]), <const>[]);
+    expect(merged.build().emit({ value: 'x' }, context)).toBe('x');
+  });
+
   it('dynamicIndirected throws when calling a rule not found in the built indir', ({ expect }) => {
     // Build an indir where 'root' references 'leaf' via SUBRULE
     const badRoot: IndirDef<ParseContext, 'root', string, [string]> = {

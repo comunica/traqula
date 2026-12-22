@@ -69,7 +69,7 @@ export function datasetClauseUsingStar<RuleName extends string>(
         C.astFactory.sourceLocation(...clauses),
       ));
     },
-    gImpl: generatorRules.datasetClauseUsingStar(name, fromUsing).gImpl,
+    gImpl: (fromUsing === 'FROM' ? generatorRules.datasetClauseStar : generatorRules.usingClauseStar).gImpl,
   };
 }
 

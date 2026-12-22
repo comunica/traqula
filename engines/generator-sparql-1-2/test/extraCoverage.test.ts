@@ -1,6 +1,13 @@
-import { AstFactory, completeGeneratorContext } from '@traqula/rules-sparql-1-2';
+import type { GeneratorRule } from '@traqula/core';
+import { GeneratorBuilder } from '@traqula/core';
+import { gram as g11 } from '@traqula/rules-sparql-1-1';
+import { AstFactory, completeGeneratorContext, gram as g12 } from '@traqula/rules-sparql-1-2';
 import { beforeEach, describe, it } from 'vitest';
 import { Generator, sparql12GeneratorBuilder } from '../lib/index.js';
+
+function isGeneratorRule(value: unknown): value is GeneratorRule {
+  return typeof value === 'object' && value !== null && 'gImpl' in value;
+}
 
 // Prefer static fixtures in @traqula/test-utils over tests here.
 // Add a test here only when a static fixture cannot express it, such as an expected error.
@@ -80,6 +87,17 @@ describe('extra generator-sparql-1-2 coverage', () => {
 
       const result = generator.generate(query);
       expect(result).toContain(';');
+    });
+  });
+
+  // The grammar rules are other objects than the rules of the builder, but have the same gImpl
+  describe('merging the grammar rules into the builder', () => {
+    it('has no conflict for any grammar rule', ({ expect }) => {
+      const values: unknown[] = Object.values({ ...g11, ...g12 });
+      const rules = values.filter(isGeneratorRule);
+      expect(rules).not.toHaveLength(0);
+      expect(() => GeneratorBuilder.create(sparql12GeneratorBuilder).merge(GeneratorBuilder.create(rules), <const> []))
+        .not.toThrow();
     });
   });
 });

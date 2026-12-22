@@ -2,8 +2,10 @@
 
 [![npm version](https://badge.fury.io/js/@traqula%2Falgebra-transformations-1-1.svg)](https://www.npmjs.com/package/@traqula/algebra-transformations-1-1)
 
-Traqula algebra transformations contains translation functions for translating the [Traqula AST](../rules-sparql-1-1) into SPARQL Algebra.
+Traqula algebra transformations contains translation functions for translating the [Traqula AST](../ast-sparql-1-1) into SPARQL Algebra.
 The algebra rules and algebra definitions are derived from [SPARQLAlgebra.js](https://github.com/joachimvh/SPARQLAlgebra.js).
+
+This package re-exports the SPARQL 1.1 types of [`@traqula/algebra-types-sparql`](../algebra-types-sparql).
 
 ## Installation
 

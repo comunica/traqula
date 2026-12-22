@@ -7,7 +7,7 @@ Traqula does not form a drop in replacement on AST level.
 However, Traqula's AST started from SPARQL Algebras AST drifting away only where necessary.
 
 When you want to migrate from SPARQL.JS to Traqula,
-we suggest comparing the [SPARQL.js AST types](https://github.com/DefinitelyTyped/DefinitelyTyped/blob/982edf5d9655b7eca3825d113f90ebdbed4aaa39/types/sparqljs/index.d.ts#L51) to [Traqula AST types](../packages/rules-sparql-1-1/lib/Sparql11types.ts).
+we suggest comparing the [SPARQL.js AST types](https://github.com/DefinitelyTyped/DefinitelyTyped/blob/982edf5d9655b7eca3825d113f90ebdbed4aaa39/types/sparqljs/index.d.ts#L51) to [Traqula AST types](../packages/ast-types-sparql/lib/sparql-1-1.ts).
 
 In case you do not care about the AST generated, like when you use SparqlJS for query validation,
 Traqula _can_ be a drop in replacement.
@@ -299,7 +299,7 @@ The reason for changing this is to create an AST that is not too invasive and st
 By creating a more consistent AST, Traqula is able to provide an efficient yet generic transformer allowing you to visit or manipulate the AST. The code bellow aggregates the prefix entries into a similar object as that of SPARQL.js:
 
 ```typescript
-import { AstTransformer } from "@traqula/rules-sparql-1-1";
+import { AstTransformer } from "@traqula/ast-sparql-1-1";
 const transformer = new AstTransformer();
 const context: Record<string, string> = {};
 transformer.visitNodeSpecific(ast, {}, {
@@ -323,7 +323,7 @@ Meaning in Traqula you write:
 
 ```typescript
 import { Generator } from '@traqula/generator-sparql-1-1';
-import { AstTransformer, Astfactory, QuerySelect } from '@traqula/rules-sparql-1-1';
+import { AstTransformer, AstFactory, QuerySelect } from '@traqula/ast-sparql-1-1';
 const query: QuerySelect;
 const generator = new Generator();
 const F = new AstFactory();

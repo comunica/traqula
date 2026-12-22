@@ -1,4 +1,5 @@
 import type * as RDF from '@rdfjs/types';
+import type * as Algebra from '@traqula/algebra-types-sparql/sparql-1-1';
 import type {
   Expression,
   ExpressionAggregate,
@@ -9,10 +10,9 @@ import type {
   TermIri,
   TermVariable,
   Wildcard,
-} from '@traqula/rules-sparql-1-1';
-import { getGroupedVariables } from '@traqula/rules-sparql-1-1';
+} from '@traqula/ast-sparql-1-1';
+import { getGroupedVariables } from '@traqula/ast-sparql-1-1';
 import equal from 'fast-deep-equal';
-import type { Algebra } from '../index.js';
 import type { AlgebraIndir, FlattenedTriple } from './core.js';
 import {
   type AstToRdfTerm,

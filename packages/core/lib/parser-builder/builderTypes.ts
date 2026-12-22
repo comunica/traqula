@@ -1,10 +1,6 @@
 import type { ParserMethod } from '@traqula/chevrotain';
+import type { ParseNamesFromList } from '@traqula/core-ast';
 import type { ParserRule } from './ruleDefTypes.js';
-
-/**
- * Get union-type of names used in list of ruledefs.
- */
-export type ParseNamesFromList<T extends readonly { name: string }[]> = T[number]['name'];
 
 /**
  * Convert a list of ruledefs to a record that maps each rule name to its definition.

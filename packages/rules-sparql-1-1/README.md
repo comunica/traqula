@@ -6,6 +6,9 @@ Traqula rules SPARQL 1.1 contains the grammar rules, lexer tokens, AST types, an
 
 This package is the foundation that the [SPARQL 1.2 rules](../rules-sparql-1-2) and [SPARQL 1.1 + ADJUST rules](../rules-sparql-1-1-adjust) extend.
 
+This package re-exports [`@traqula/ast-sparql-1-1`](../ast-sparql-1-1), which contains the AST types, factory and validators.
+Its grammar rules use the generator rules of [`@traqula/generator-rules-sparql-1-1`](../generator-rules-sparql-1-1).
+
 ## Installation
 
 ```bash
@@ -40,7 +43,8 @@ This package provides the following main exports:
 | `sparqlCodepointEscape` | SPARQL codepoint escape preprocessor |
 | `AstTransformer` | Type-safe AST visitor/transformer |
 | `CommonIRIs` | Enum of commonly used IRI constants (XSD, RDF) |
-| `Sparql11types` | TypeScript types for all SPARQL 1.1 AST nodes |
+| `validation` | Validators of the SPARQL 1.1 AST |
+| Types | TypeScript types for all SPARQL 1.1 AST nodes |
 
 ## Usage
 

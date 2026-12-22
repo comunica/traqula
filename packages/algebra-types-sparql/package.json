@@ -1,0 +1,67 @@
+{
+  "name": "@traqula/algebra-types-sparql",
+  "type": "module",
+  "version": "1.6.0",
+  "description": "Types of the SPARQL 1.1 and SPARQL 1.2 algebra",
+  "lsd:module": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/comunica/traqula.git",
+    "directory": "packages/algebra-types-sparql"
+  },
+  "bugs": {
+    "url": "https://github.com/comunica/traqula/issues"
+  },
+  "sideEffects": false,
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "types": "./dist/esm/lib/index.d.ts",
+      "import": "./dist/esm/lib/index.js",
+      "require": "./dist/cjs/lib/index.js"
+    },
+    "./sparql-1-1": {
+      "types": "./dist/esm/lib/sparql-1-1.d.ts",
+      "import": "./dist/esm/lib/sparql-1-1.js",
+      "require": "./dist/cjs/lib/sparql-1-1.js"
+    },
+    "./sparql-1-2": {
+      "types": "./dist/esm/lib/sparql-1-2.d.ts",
+      "import": "./dist/esm/lib/sparql-1-2.js",
+      "require": "./dist/cjs/lib/sparql-1-2.js"
+    }
+  },
+  "main": "dist/esm/lib/index.js",
+  "typesVersions": {
+    "*": {
+      "sparql-1-1": [
+        "./dist/esm/lib/sparql-1-1.d.ts"
+      ],
+      "sparql-1-2": [
+        "./dist/esm/lib/sparql-1-2.d.ts"
+      ]
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist/*/lib/**/*.d.ts",
+    "dist/*/lib/**/*.js",
+    "dist/*/lib/**/*.js.map",
+    "dist/cjs/package.json"
+  ],
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "scripts": {
+    "build": "yarn build:ts && yarn build:cjs",
+    "build:ts": "node \"../../node_modules/typescript/bin/tsc\" -b",
+    "build:cjs": "node \"../../node_modules/typescript/bin/tsc\" -b tsconfig.cjs.json"
+  },
+  "dependencies": {
+    "@rdfjs/types": "^2.0.1",
+    "@traqula/core-ast": "^1.6.0"
+  }
+}

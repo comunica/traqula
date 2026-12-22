@@ -66,6 +66,13 @@ export default config([
     },
   },
   {
+    // Named after their package subpath, since componentsjs-generator resolves subpath imports by file name
+    files: [ 'packages/{algebra,ast}-types-sparql/lib/sparql-1-*.ts' ],
+    rules: {
+      'unicorn/filename-case': 'off',
+    },
+  },
+  {
     files: [
       '**/*.md',
       '**/*.md/*.ts',

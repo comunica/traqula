@@ -1,7 +1,3 @@
-import type { IToken } from '@traqula/chevrotain';
-import { appendAll, traqulaIndentation } from '@traqula/core';
-import * as l from '../lexer/index.js';
-import type { SparqlGrammarRule, SparqlRule } from '../sparql11HelperTypes.js';
 import type {
   BasicGraphPattern,
   GraphNode,
@@ -13,10 +9,15 @@ import type {
   TripleCollectionBlankNodeProperties,
   TripleCollectionList,
   TripleNesting,
-} from '../Sparql11types.js';
-import { CommonIRIs } from '../utils.js';
+} from '@traqula/ast-sparql-1-1';
+import { CommonIRIs } from '@traqula/ast-sparql-1-1';
+import type { IToken } from '@traqula/chevrotain';
+import { appendAll } from '@traqula/core';
+import { gram as generatorRules } from '@traqula/generator-rules-sparql-1-1';
+import * as l from '../lexer/index.js';
+import type { SparqlGrammarRule, SparqlRule } from '../sparql11HelperTypes.js';
 import { var_, varOrTerm, verb } from './general.js';
-import { path, pathGenerator } from './propertyPaths.js';
+import { path } from './propertyPaths.js';
 
 function triplesDotSeperated(triplesSameSubjectSubrule: SparqlGrammarRule<string, BasicGraphPattern>):
 SparqlGrammarRule<string, PatternBgp>['impl'] {
@@ -52,51 +53,7 @@ SparqlGrammarRule<string, PatternBgp>['impl'] {
 export const triplesBlock: SparqlRule<'triplesBlock', PatternBgp> = <const>{
   name: 'triplesBlock',
   impl: implArgs => C => triplesDotSeperated(triplesSameSubjectPath)(implArgs)(C),
-  gImpl: ({ SUBRULE, PRINT_WORD, HANDLE_LOC, NEW_LINE }) => (ast, { astFactory: F }) => {
-    for (const [ index, triple ] of ast.triples.entries()) {
-      HANDLE_LOC(triple, () => {
-        const nextTriple = ast.triples.at(index + 1);
-        if (F.isTripleCollection(triple)) {
-          SUBRULE(graphNodePath, triple);
-          // A top level tripleCollection block means that it is not used as the subject of another triple
-          // (if it were, the grammar would have set it as the subject of the next triple instead of a standalone item).
-          F.printFilter(triple, () => {
-            PRINT_WORD('.');
-            NEW_LINE();
-          });
-        } else {
-          // Subject
-          SUBRULE(graphNodePath, triple.subject);
-          F.printFilter(triple, () => PRINT_WORD(''));
-          // Predicate
-          if (F.isTerm(triple.predicate) && F.isTermVariable(triple.predicate)) {
-            SUBRULE(varOrTerm, triple.predicate);
-          } else {
-            SUBRULE(pathGenerator, triple.predicate, undefined);
-          }
-          F.printFilter(triple, () => PRINT_WORD(''));
-          // Object
-          SUBRULE(graphNodePath, triple.object);
-
-          // If no more things, or a top level collection (only possible if new block was part), or new subject: add DOT
-          if (nextTriple === undefined || F.isTripleCollection(nextTriple) ||
-            !F.isSourceLocationNoMaterialize(nextTriple.subject.loc)) {
-            F.printFilter(ast, () => {
-              PRINT_WORD('.');
-              NEW_LINE();
-            });
-          } else if (F.isSourceLocationNoMaterialize(nextTriple.predicate.loc)) {
-            F.printFilter(ast, () => PRINT_WORD(','));
-          } else {
-            F.printFilter(ast, () => {
-              PRINT_WORD(';');
-              NEW_LINE();
-            });
-          }
-        }
-      });
-    }
-  },
+  gImpl: generatorRules.triplesBlock.gImpl,
 };
 
 /**
@@ -329,18 +286,7 @@ function collectionImpl<T extends string>(name: T, allowPaths: boolean): SparqlR
         return F.tripleCollectionList(listHead, triples, F.sourceLocation(startToken, endToken));
       });
     },
-    gImpl: ({ SUBRULE, PRINT_WORD }) => (ast, { astFactory: F }) => {
-      F.printFilter(ast, () => PRINT_WORD('('));
-      // Only every 2 triple is relevant. The odd triples are linking triples.
-      for (const [ idx, triple ] of ast.triples.entries()) {
-        if (idx % 2 === 0) {
-          // Separate the items, otherwise `( ?a ex:b )` would be generated as `( ?aex:b )`
-          F.printFilter(ast, () => PRINT_WORD(''));
-          SUBRULE(graphNodePath, triple.object);
-        }
-      }
-      F.printFilter(ast, () => PRINT_WORD(')'));
-    },
+    gImpl: (allowPaths ? generatorRules.collectionPath : generatorRules.collection).gImpl,
   };
 }
 export const collection = collectionImpl('collection', false);
@@ -357,9 +303,7 @@ function triplesNodeImpl<T extends string>(name: T, allowPaths: boolean): Sparql
       { ALT: () => SUBRULE(allowPaths ? collectionPath : collection) },
       { ALT: () => SUBRULE(allowPaths ? blankNodePropertyListPath : blankNodePropertyList) },
     ]),
-    gImpl: ({ SUBRULE }) => ast => ast.subType === 'list' ?
-      SUBRULE(collectionPath, ast) :
-      SUBRULE(blankNodePropertyListPath, ast),
+    gImpl: (allowPaths ? generatorRules.triplesNodePath : generatorRules.triplesNode).gImpl,
   };
 }
 export const triplesNode = triplesNodeImpl('triplesNode', false);
@@ -389,36 +333,7 @@ SparqlRule<T, TripleCollectionBlankNodeProperties> {
         C.astFactory.sourceLocation(startToken, endToken),
       ));
     },
-    gImpl: ({ SUBRULE, PRINT, PRINT_WORD, HANDLE_LOC, PRINT_ON_EMPTY, NEW_LINE }) => (ast, c) => {
-      const { astFactory: F, indentInc } = c;
-      F.printFilter(ast, () => {
-        c[traqulaIndentation] += indentInc;
-        PRINT('[');
-        NEW_LINE();
-      });
-      for (const triple of ast.triples) {
-        HANDLE_LOC(triple, () => {
-          // Predicate
-          if (F.isTerm(triple.predicate) && F.isTermVariable(triple.predicate)) {
-            SUBRULE(varOrTerm, triple.predicate);
-          } else {
-            SUBRULE(pathGenerator, triple.predicate, undefined);
-          }
-          F.printFilter(triple, () => PRINT_WORD(''));
-          // Object
-          SUBRULE(graphNodePath, triple.object);
-
-          F.printFilter(ast, () => {
-            PRINT_WORD(';');
-            NEW_LINE();
-          });
-        });
-      }
-      F.printFilter(ast, () => {
-        c[traqulaIndentation] -= indentInc;
-        PRINT_ON_EMPTY(']');
-      });
-    },
+    gImpl: (allowPaths ? generatorRules.blankNodePropertyListPath : generatorRules.blankNodePropertyList).gImpl,
   };
 }
 export const blankNodePropertyList = blankNodePropertyListImpl('blankNodePropertyList', false);
@@ -439,13 +354,7 @@ function graphNodeImpl<T extends string>(name: T, allowPaths: boolean): SparqlRu
         ALT: () => SUBRULE(triplesNodeRule),
       },
     ]),
-    gImpl: ({ SUBRULE }) => (ast, { astFactory: F }) => {
-      if (F.isTerm(ast)) {
-        SUBRULE(varOrTerm, ast);
-      } else {
-        SUBRULE(triplesNodeRule, ast);
-      }
-    },
+    gImpl: (allowPaths ? generatorRules.graphNodePath : generatorRules.graphNode).gImpl,
   };
 }
 export const graphNode = graphNodeImpl('graphNode', false);

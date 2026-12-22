@@ -7,8 +7,10 @@
     "outDir": "dist/esm"
   },
   "references": [
+    { "path": "../../packages/ast-sparql-1-1" },
     { "path": "../../packages/core" },
     { "path": "../../packages/algebra-transformations-1-1" },
+    { "path": "../../packages/core-ast" },
     { "path": "../../packages/rules-sparql-1-1" },
     { "path": "../../packages/test-utils" },
     { "path": "../generator-sparql-1-1" },

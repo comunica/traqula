@@ -4,6 +4,9 @@
 
 Traqula rules SPARQL 1.2 contains additional grammar rules, tokens, and AST types required for creating a parser for [SPARQL 1.2](https://www.w3.org/TR/sparql12-query/#grammar), extending the [SPARQL 1.1 rules](../rules-sparql-1-1).
 
+This package re-exports [`@traqula/ast-sparql-1-2`](../ast-sparql-1-2), which contains the AST types, factory and validators.
+Its grammar rules use the generator rules of [`@traqula/generator-rules-sparql-1-2`](../generator-rules-sparql-1-2).
+
 ## Installation
 
 ```bash
@@ -38,9 +41,9 @@ This package adds grammar, lexer, and AST type definitions for SPARQL 1.2 featur
 | `gram.*` | SPARQL 1.2 grammar rule patches and additions |
 | `lex.*` | SPARQL 1.2 lexer tokens and `sparql12LexerBuilder` |
 | `AstFactory` | Extended factory supporting SPARQL 1.2 AST nodes |
-| `Sparql12types` | TypeScript types for all SPARQL 1.2 AST nodes |
+| Types | TypeScript types for all SPARQL 1.2 AST nodes |
 | `completeParseContext`, `copyParseContext` | Context helpers (SPARQL 1.2 version) |
-| `validators` | SPARQL 1.2 specific validation functions |
+| `validation` | Validators of the SPARQL 1.2 AST |
 
 ## Usage
 

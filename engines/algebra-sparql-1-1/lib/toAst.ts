@@ -95,8 +95,8 @@ import {
   reorderAlgQueryChain,
   wrapAlgInSubquery,
 } from '@traqula/algebra-transformations-1-1';
-import { IndirBuilder } from '@traqula/core';
-import type { SparqlQuery } from '@traqula/rules-sparql-1-1';
+import type { SparqlQuery } from '@traqula/ast-sparql-1-1';
+import { IndirBuilder } from '@traqula/core-ast';
 
 /**
  * Pre-configured {@link IndirBuilder} for translating SPARQL 1.1 Algebra back to SPARQL 1.1 AST.

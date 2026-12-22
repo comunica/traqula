@@ -1,4 +1,5 @@
 import type * as RDF from '@rdfjs/types';
+import type * as Algebra from '@traqula/algebra-types-sparql/sparql-1-1';
 import type {
   Expression,
   PathPure,
@@ -7,8 +8,7 @@ import type {
   PatternFilter,
   PatternGroup,
   Wildcard,
-} from '@traqula/rules-sparql-1-1';
-import type { Algebra } from '../index.js';
+} from '@traqula/ast-sparql-1-1';
 import type { AlgebraIndir, FlattenedTriple } from './core.js';
 import { types } from './core.js';
 import type { AstToRdfTerm } from './general.js';

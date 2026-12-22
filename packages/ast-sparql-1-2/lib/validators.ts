@@ -4,6 +4,7 @@
 //  The SPARQL 1.2 queryProjectionIsGood, selectExpressionAliasesNotInScope and checkNote13
 //  only exist (and partially copy the SPARQL 1.1 logic) to call the SPARQL 1.2 findPatternBoundedVars.
 import {
+  checkNote13 as sparql11CheckNote13,
   getGroupKeyVariables,
   isGroupedQuery,
   namedAggregatorTest,
@@ -93,9 +94,8 @@ export function findPatternBoundedVars(
       );
     }
   } else if (F.isPath(iter)) {
-    for (const item of iter.items) {
-      findPatternBoundedVars(item, boundedVars);
-    }
+    // A property path holds only IRIs. The triples of an object list share their path,
+    // which was otherwise visited once per triple: quadratic time for a long path and object list.
   } else if (F.isTripleCollection(iter) || F.isPatternBgp(iter)) {
     if (F.isTripleCollection(iter)) {
       // The reifier of a reified triple is only stored as its identifier
@@ -187,18 +187,12 @@ export function selectExpressionAliasesNotInScope(
  * The in-scope variables include those of the preceding TriplesBlock,
  * also those within triple terms, reifiers, and annotations.
  */
-export function checkNote13(patterns: Pattern[]): void {
-  // Only a BIND can violate this note, so there is no need to collect the bounded variables without one.
-  if (!patterns.some(pattern => F.isPatternBind(pattern))) {
-    return;
-  }
-  const boundedVars = new Set<string>();
-  for (const pattern of patterns) {
-    if (F.isPatternBind(pattern) && boundedVars.has(pattern.variable.value)) {
-      throw new Error(`Variable used to bind is already bound (?${pattern.variable.value})`);
-    }
-    findPatternBoundedVars(pattern, boundedVars);
-  }
+export function checkNote13(patterns: Pattern[], groupVariables?: WeakMap<object, Set<string>>): void {
+  sparql11CheckNote13(
+    <T11.Pattern[]> patterns,
+    <(pattern: T11.Pattern, boundedVars: Set<string>) => void> findPatternBoundedVars,
+    groupVariables,
+  );
 }
 
 /**

@@ -1,0 +1,4 @@
+SELECT * WHERE {
+  { ?s ?p ?x } UNION { ?s ?p ?y }
+  BIND(1 AS ?y)
+}

@@ -1,0 +1,15 @@
+SELECT ?g ?x WHERE {
+  SELECT ?x ?g WHERE {
+    GRAPH ?g {
+      ?x ?p ?o .
+      {
+        SELECT ?var0 ?x ?g WHERE {
+          GRAPH ?g {
+            ?x ?p ?var0 .
+          }
+        }
+        GROUP BY ?var0 ?x ?var0 ?g
+      }
+    }
+  }
+}

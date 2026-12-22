@@ -460,7 +460,8 @@ export function findPatternBoundedVars(
   } else if (F.isTriple(op)) {
     recurse([ op.subject, op.predicate, op.object ]);
   } else if (F.isPathPure(op)) {
-    recurse(op.items);
+    // A property path holds only IRIs. The triples of an object list share their path,
+    // which was otherwise visited once per triple: quadratic time for a long path and object list.
   } else if (F.isTripleCollection(op)) {
     recurse([ op.identifier, ...op.triples ]);
   } else if (F.isSolutionModifierGroup(op)) {
@@ -493,21 +494,103 @@ export function findPatternBoundedVars(
  * See also https://www.w3.org/TR/sparql12-query/#variableScope
  * > In BIND (expr AS v) requires that the variable v is not in-scope from the preceeding elements in the
  *    group graph pattern in which it is used.
+ * @param patterns - The patterns of a group graph pattern.
+ * @param findBoundedVars - Adds the variables a pattern binds to the given set,
+ *   such as the SPARQL 1.2 findPatternBoundedVars, which also finds those in triple terms.
+ * @param groupVariables - The variables bound by the group graph patterns validated before, by their patterns,
+ *   which an enclosing group takes over; see {@link groupVariablesOfContext}.
  */
-export function checkNote13(patterns: Pattern[]): void {
-  // Only a BIND can violate this note, so there is no need to collect the bounded variables without one.
+export function checkNote13(
+  patterns: Pattern[],
+  findBoundedVars: (pattern: Pattern, boundedVars: Set<string>) => void = findPatternBoundedVars,
+  groupVariables: WeakMap<object, Set<string>> = new WeakMap(),
+): void {
+  // Only a BIND can violate this note. An enclosing group with a BIND visits a group without one instead,
+  // so each pattern is visited by one group only.
   if (!patterns.some(pattern => F.isPatternBind(pattern))) {
     return;
   }
-  // The variables of the immediately preceding TriplesBlock are also collected by findPatternBoundedVars.
-  const boundedVars = new Set<string>();
+  // The variables of the immediately preceding TriplesBlock are also collected by findBoundedVars.
+  let boundedVars = new Set<string>();
   for (const pattern of patterns) {
-    // A bind may not bind a variable in scope, after which its own variable is in scope too.
-    if (F.isPatternBind(pattern) && boundedVars.has(pattern.variable.value)) {
-      throw new Error(`Variable used to bind is already bound (?${pattern.variable.value})`);
+    if (F.isPatternBind(pattern)) {
+      // A bind may not bind a variable in scope, after which its own variable is in scope too.
+      if (boundedVars.has(pattern.variable.value)) {
+        throw new Error(`Variable used to bind is already bound (?${pattern.variable.value})`);
+      }
+      boundedVars.add(pattern.variable.value);
+    } else {
+      boundedVars = mergeVariables(boundedVars, collectBoundVariables(pattern, findBoundedVars, groupVariables));
     }
-    findPatternBoundedVars(pattern, boundedVars);
   }
+  // An enclosing group takes over these variables instead of visiting this group again
+  groupVariables.set(patterns, boundedVars);
+}
+
+/**
+ * Per parse context, the variables bound by each group graph pattern that {@link checkNote13} validated with it,
+ * by the list of patterns of the group.
+ */
+const contextGroupVariables = new WeakMap<object, WeakMap<object, Set<string>>>();
+
+/**
+ * Returns the variables bound by the group graph patterns {@link checkNote13} validated with the given parse context,
+ * so it checks a group without visiting the groups nested in it again,
+ * which took time proportional to the nesting depth times the size of the query.
+ */
+export function groupVariablesOfContext(context: object): WeakMap<object, Set<string>> {
+  let groupVariables = contextGroupVariables.get(context);
+  if (groupVariables === undefined) {
+    groupVariables = new WeakMap();
+    contextGroupVariables.set(context, groupVariables);
+  }
+  return groupVariables;
+}
+
+/**
+ * Adds the smaller set of variables to the larger one, which it returns, so each variable is added only a few times.
+ */
+function mergeVariables(left: Set<string>, right: Set<string>): Set<string> {
+  const [ larger, smaller ] = left.size < right.size ? [ right, left ] : [ left, right ];
+  for (const variable of smaller) {
+    larger.add(variable);
+  }
+  return larger;
+}
+
+/**
+ * Returns the variables a pattern binds, as findBoundedVars collects them,
+ * taking over the variables of the groups checkNote13 already validated instead of visiting those again.
+ */
+function collectBoundVariables(
+  pattern: Pattern,
+  findBoundedVars: (pattern: Pattern, boundedVars: Set<string>) => void,
+  groupVariables: WeakMap<object, Set<string>>,
+): Set<string> {
+  if (F.isPatternGroup(pattern) || F.isPatternUnion(pattern) || F.isPatternOptional(pattern) ||
+    F.isPatternGraph(pattern) || F.isPatternService(pattern)) {
+    let variables = groupVariables.get(pattern.patterns);
+    if (variables === undefined) {
+      variables = new Set();
+      for (const subPattern of pattern.patterns) {
+        variables = mergeVariables(variables, collectBoundVariables(subPattern, findBoundedVars, groupVariables));
+      }
+    } else {
+      groupVariables.delete(pattern.patterns);
+    }
+    if (F.isPatternGraph(pattern) || F.isPatternService(pattern)) {
+      findBoundedVars(<Pattern> <unknown> pattern.name, variables);
+    }
+    return variables;
+  }
+  const variables = new Set<string>();
+  if (F.isQuerySelect(pattern) && pattern.variables.some(variable => F.isWildcard(variable)) && pattern.where) {
+    // The grouping and VALUES of the subquery, then its group graph pattern
+    findBoundedVars(<Pattern> <unknown> { ...pattern, where: undefined }, variables);
+    return mergeVariables(variables, collectBoundVariables(pattern.where, findBoundedVars, groupVariables));
+  }
+  findBoundedVars(pattern, variables);
+  return variables;
 }
 
 /**
@@ -553,9 +636,15 @@ export function checkBlankNodeBGPScope(patterns: Pattern[], astTransformer: AstT
 
   function collectBlankNodeLabels(bgp: PatternBgp): Set<string> {
     const labels = new Set<string>();
-    astTransformer.visitNodeSpecific(bgp, {}, { term: { blankNode: { visitor: (blankNode) => {
-      labels.add(blankNode.label);
-    } }}});
+    astTransformer.visitNodeSpecific(
+      bgp,
+      // A property path holds only IRIs. The triples of an object list share their path,
+      // which was otherwise visited once per triple: quadratic time for a long path and object list.
+      { path: { preVisitor: () => ({ continue: false }) }},
+      { term: { blankNode: { visitor: (blankNode) => {
+        labels.add(blankNode.label);
+      } }}},
+    );
     return labels;
   }
 

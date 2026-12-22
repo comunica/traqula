@@ -149,6 +149,19 @@ GROUP BY ?s`);
     expect(algebraUtils.inScopeVariables(group).map(variable => variable.value)).toEqual([ 'var0', 's' ]);
   });
 
+  it('binds an aggregate to the first equal one a record of aggregates already holds', ({ expect }) => {
+    const transformer = toAlgebra11Builder.build();
+    const sum = (<any> parser.parse('SELECT (SUM(?o) AS ?a) { ?s ?p ?o }')).variables[0].expression;
+    const registered: Record<string, any> = {};
+    transformer.mapAggregate(createAlgebraContext({}), sum, registered);
+    const [ canonical ] = Object.values(registered);
+    // Enough aggregates to index them by key
+    const aggregates = Object.fromEntries(Array.from({ length: 16 }, (_, index) =>
+      [ `var${index + 7}`, structuredClone(canonical) ]));
+    expect(transformer.mapAggregate(createAlgebraContext({}), sum, aggregates)).toMatchObject({ value: 'var7' });
+    expect(Object.keys(aggregates)).toHaveLength(16);
+  });
+
   describe('variable collision in blank-to-variable translation', () => {
     it('generates unique vars when blank node name collides with existing variable', ({ expect }) => {
       const ast = parser.parse('SELECT ?e_b0 WHERE { _:b0 ?p ?e_b0 }');
@@ -202,6 +215,15 @@ GROUP BY ?s`);
   }
 }`);
     });
+  });
+
+  it('recurseGraph does not change a variable list it did not create', ({ expect }) => {
+    const transformer = toAlgebra11Builder.build();
+    const variables = [ AF.dataFactory.variable!('x') ];
+    const project = AF.createProject(AF.createBgp([]), variables);
+    transformer.recurseGraph(createAlgebraContext({}), project, AF.dataFactory.variable!('g'), undefined);
+    expect(project.variables.map(variable => variable.value)).toEqual([ 'x', 'g' ]);
+    expect(variables.map(variable => variable.value)).toEqual([ 'x' ]);
   });
 
   describe('algebraUtils.inScopeVariables with PATH', () => {

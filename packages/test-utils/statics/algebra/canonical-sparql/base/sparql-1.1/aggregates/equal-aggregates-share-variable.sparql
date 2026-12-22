@@ -1,0 +1,6 @@
+SELECT ( SUM( ?o ) AS ?a ) ( SUM( ?o ) AS ?b ) ( COUNT( ?o ) AS ?c ) ( SUM( <http://example.org/f> ( ?o ) ) AS ?d ) WHERE {
+  ?s ?p ?o .
+}
+GROUP BY ?s
+HAVING ( SUM( <http://example.org/f> ( ?o ) ) > "1"^^<http://www.w3.org/2001/XMLSchema#integer> )
+ORDER BY ASC ( COUNT( ?o ) )

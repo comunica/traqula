@@ -78,6 +78,16 @@ export function PathFactoryMixin<TBase extends Constructor<AstCoreFactory>>(Base
       throw new Error('Invalid path type');
     }
 
+    /**
+     * Lists the IRIs and inverse IRIs a negated property set negates, unwrapping the alternative in `!(x|y)`.
+     * @param path - the negated property set.
+     * @return the negated IRIs and inverse IRIs.
+     */
+    public pathNegatedElements(path: PathNegated): (TermIri | PathNegatedElt)[] {
+      const [ item ] = path.items;
+      return item.subType === '|' ? item.items : [ item ];
+    }
+
     public isPathOfType<T extends U[], U extends string>(obj: object, subTypes: T): obj is SubTyped<NodeType, U> {
       return this.isOfType(obj, nodeType) && subTypes.includes(<any>(<{ subType?: unknown }>obj).subType);
     }

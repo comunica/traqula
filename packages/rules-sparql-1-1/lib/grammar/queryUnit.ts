@@ -192,16 +192,16 @@ export const selectClause: SparqlRule<'selectClause', Wrap<Pick<QuerySelect, 'va
         });
       } },
       { ALT: () => {
-        const usedVars: TermVariable[] = [];
+        const usedVars = new Set<string>();
         const variables: (TermVariable | PatternBind)[] = [];
         AT_LEAST_ONE(() => OR3([
           { ALT: () => {
             const raw = SUBRULE1(var_);
             ACTION(() => {
-              if (!C.skipValidation && usedVars.some(v => v.value === raw.value)) {
+              if (!C.skipValidation && usedVars.has(raw.value)) {
                 throw new Error(`Variable ${raw.value} used more than once in SELECT clause`);
               }
-              usedVars.push(raw);
+              usedVars.add(raw.value);
               variables.push(raw);
               last = raw;
             });
@@ -214,10 +214,10 @@ export const selectClause: SparqlRule<'selectClause', Wrap<Pick<QuerySelect, 'va
             const close = CONSUME(l.symbols.RParen);
             ACTION(() => {
               last = close;
-              if (!C.skipValidation && usedVars.some(v => v.value === variable.value)) {
+              if (!C.skipValidation && usedVars.has(variable.value)) {
                 throw new Error(`Variable ${variable.value} used more than once in SELECT clause`);
               }
-              usedVars.push(variable);
+              usedVars.add(variable.value);
               variables.push(C.astFactory.patternBind(expr, variable, C.astFactory.sourceLocation(open, last)));
             });
           } },

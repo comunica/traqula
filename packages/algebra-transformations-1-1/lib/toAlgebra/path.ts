@@ -1,6 +1,6 @@
 import type * as RDF from '@rdfjs/types';
 import { Types } from '@traqula/algebra-types-sparql/sparql-1-1';
-import type { Path, PathNegatedElt, PathPure, TermIri } from '@traqula/ast-sparql-1-1';
+import type { Path, PathPure, TermIri } from '@traqula/ast-sparql-1-1';
 import type { Algebra } from '../index.js';
 import type { AlgebraIndir, FlattenedTriple } from './core.js';
 import { isTerm } from './core.js';
@@ -46,16 +46,7 @@ AlgebraIndir<'translatePathPredicate', Algebra.PropertyPathSymbol, [RDF.NamedNod
       // Negation is either over a single predicate or a list of disjuncted properties - that can only have modifier '^'
       const normals: TermIri[] = [];
       const inverted: TermIri[] = [];
-      // Either the item of this one is an `|`, `^` or `iri`
-      const contained = predicate.items[0];
-      let items: (TermIri | PathNegatedElt)[];
-      if (F.isPathPure(contained) && contained.subType === '|') {
-        items = contained.items;
-      } else {
-        items = [ contained ];
-      }
-
-      for (const item of items) {
+      for (const item of F.pathNegatedElements(predicate)) {
         if (F.isTerm(item)) {
           normals.push(item);
         } else if (item.subType === '^') {

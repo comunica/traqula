@@ -1,0 +1,14 @@
+SELECT ?o ?p ?s ?x ?y WHERE {
+  {
+    ?s ?p ?o .
+    MINUS {
+      ?s ?q ?x .
+    }
+    BIND( "1"^^<http://www.w3.org/2001/XMLSchema#integer> AS ?x )
+    BIND( "2"^^<http://www.w3.org/2001/XMLSchema#integer> AS ?y )
+  }
+  FILTER ( EXISTS {
+    ?s ?r ?y .
+  }
+  )
+}

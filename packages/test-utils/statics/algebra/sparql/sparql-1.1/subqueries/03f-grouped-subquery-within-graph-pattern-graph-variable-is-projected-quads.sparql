@@ -1,0 +1,5 @@
+SELECT * WHERE {
+  GRAPH ?g {
+    SELECT ?g (COUNT(*) AS ?c) WHERE { ?s ?p ?o } GROUP BY ?g
+  }
+}

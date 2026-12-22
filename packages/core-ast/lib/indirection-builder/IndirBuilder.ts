@@ -94,7 +94,7 @@ export class IndirBuilder<Context, Names extends string, RuleDefs extends Indire
   }
 
   /**
-   * Add an indirection function. If the rule already exists, but the implementation differs, an error will be thrown.
+   * Add an indirection function. If the rule already exists, but its `fun` differs, an error will be thrown.
    */
   public addRuleRedundant<U extends string, RET, ARGS extends any[]>(rule: IndirDef<Context, U, RET, ARGS>):
   IndirBuilder<Context, Names | U, {[K in Names | U]: K extends U ?
@@ -106,7 +106,7 @@ export class IndirBuilder<Context, Names extends string, RuleDefs extends Indire
         (K extends Names ? (RuleDefs[K] extends IndirDef<Context, K> ? RuleDefs[K] : never) : never) }>>
       <unknown> this;
     const rules = <Record<string, IndirDef<Context>>> self.rules;
-    if (rules[rule.name] !== undefined && rules[rule.name] !== rule) {
+    if (rules[rule.name] !== undefined && rules[rule.name].fun !== rule.fun) {
       throw new Error(`Function ${rule.name} already exists in the builder`);
     }
     rules[rule.name] = rule;
@@ -187,8 +187,8 @@ export class IndirBuilder<Context, Names extends string, RuleDefs extends Indire
   /**
    * Merge this indirection builder with another.
    * If the two builders both have a definition with the same name,
-   * no error will be thrown in case they map to the same object (by reference).
-   * If they map to a different object, an error will be thrown.
+   * no error will be thrown in case they have the same `fun`.
+   * If they have a different `fun`, an error will be thrown.
    * To fix this problem, the overridingRules array should contain a definition with the same conflicting name,
    * whose implementation will be used.
    */
@@ -221,8 +221,8 @@ export class IndirBuilder<Context, Names extends string, RuleDefs extends Indire
         otherRules[rule.name] = rule;
       } else {
         const existingRule = otherRules[rule.name];
-        // If same rule, no issue, move on. Else
-        if (existingRule !== rule) {
+        // If same implementation, no issue, move on. Else
+        if (existingRule.fun !== rule.fun) {
           const override = overridingRules.find(x => x.name === rule.name);
           // If override specified, take override, else, inform user that there is a conflict
           if (override) {

@@ -128,7 +128,7 @@ Names,
   }
 
   /**
-   * Add a rule to the grammar. If the rule already exists, but the implementation differs, an error will be thrown.
+   * Add a rule to the grammar. If the rule already exists, but its `impl` differs, an error will be thrown.
    */
   public addRuleRedundant<U extends string, RET, ARGS extends any[]>(rule: ParserRule<Context, U, RET, ARGS>):
   ParserBuilder<Context, Names | U, {[K in Names | U]: K extends U ?
@@ -140,7 +140,7 @@ Names,
         (K extends Names ? (RuleDefs[K] extends ParserRule<Context, K> ? RuleDefs[K] : never) : never) }>>
       <unknown> this;
     const rules = <Record<string, ParserRule<Context>>> self.rules;
-    if (rules[rule.name] !== undefined && rules[rule.name] !== rule) {
+    if (rules[rule.name] !== undefined && rules[rule.name].impl !== rule.impl) {
       throw new Error(`Rule ${rule.name} already exists in the builder`);
     }
     rules[rule.name] = rule;
@@ -222,8 +222,8 @@ Names,
    * Merge this grammar builder with another.
    * It is best to merge the bigger grammar with the smaller one.
    * If the two builders both have a grammar rule with the same name,
-   * no error will be thrown case they map to the same ruledef object.
-   * If they map to a different object, an error will be thrown.
+   * no error will be thrown in case they have the same `impl`.
+   * If they have a different `impl`, an error will be thrown.
    * To fix this problem, the overridingRules array should contain a rule with the same conflicting name,
    * this rule implementation will be used.
    */
@@ -256,8 +256,8 @@ Names,
         otherRules[rule.name] = rule;
       } else {
         const existingRule = otherRules[rule.name];
-        // If same rule, no issue, move on. Else
-        if (existingRule !== rule) {
+        // If same implementation, no issue, move on. Else
+        if (existingRule.impl !== rule.impl) {
           const override = overridingRules.find(x => x.name === rule.name);
           // If override specified, take override, else, inform user that there is a conflict
           if (override) {

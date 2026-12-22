@@ -293,7 +293,7 @@ The `onConflict` parameter controls what happens when both builders define the s
 - `'override'` — the merged-in builder's rule takes precedence
 - `'throw'` — an error is thrown on conflict (default behavior)
 
-If both builders share the exact same reference for a rule, the merge proceeds without conflict.
+If both builders have a rule with the same implementation (`fun`), the merge proceeds without conflict.
 
 For more details on creating transformers, see [create a transformer](modifications/create-transformer.md)
 and [modify a transformer](modifications/modify-transformer.md).

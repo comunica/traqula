@@ -21,7 +21,12 @@ describe('parserBuilder', () => {
       expect(() => builder.addRuleRedundant(numRule)).not.toThrow();
     });
 
-    it('throws when a different rule object shares the same name', ({ expect }) => {
+    it('is idempotent when another rule object with the same impl is added', ({ expect }) => {
+      const builder = ParserBuilder.create(<const>[ numRule ]);
+      expect(() => builder.addRuleRedundant({ ...numRule })).not.toThrow();
+    });
+
+    it('throws when a rule with a different impl shares the same name', ({ expect }) => {
       const numRuleDup: ParserRule<Record<string, never>, 'num', string, []> = {
         name: 'num',
         impl: ({ CONSUME }) => _ctx => `${CONSUME(Num).image}-dup`,
@@ -58,6 +63,14 @@ describe('parserBuilder', () => {
   });
 
   describe('merge', () => {
+    it('merges without error when both builders have a rule with the same impl', ({ expect }) => {
+      const builder1 = ParserBuilder.create(<const>[ numRule ]);
+      const builder2 = ParserBuilder.create(<const>[{ ...numRule }, numRuleA ]);
+      const merged = builder1.merge(builder2, <const>[]);
+      expect(merged.getRule('num').impl).toBe(numRule.impl);
+      expect(merged.getRule('numA')).toBe(numRuleA);
+    });
+
     it('throws when two builders share a rule name with different implementations', ({ expect }) => {
       const numRuleAlt: ParserRule<Record<string, never>, 'num', string, []> = {
         name: 'num',

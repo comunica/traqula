@@ -460,7 +460,8 @@ export function findPatternBoundedVars(
   } else if (F.isTriple(op)) {
     recurse([ op.subject, op.predicate, op.object ]);
   } else if (F.isPathPure(op)) {
-    recurse(op.items);
+    // A property path holds only IRIs. The triples of an object list share their path,
+    // which was otherwise visited once per triple: quadratic time for a long path and object list.
   } else if (F.isTripleCollection(op)) {
     recurse([ op.identifier, ...op.triples ]);
   } else if (F.isSolutionModifierGroup(op)) {
@@ -493,20 +494,25 @@ export function findPatternBoundedVars(
  * See also https://www.w3.org/TR/sparql12-query/#variableScope
  * > In BIND (expr AS v) requires that the variable v is not in-scope from the preceeding elements in the
  *    group graph pattern in which it is used.
+ * @param patterns - The patterns of a group graph pattern.
+ * @param findBoundedVars - Adds the variables a pattern binds to the given set,
+ *   such as the SPARQL 1.2 findPatternBoundedVars, which also finds those in triple terms.
  */
-export function checkNote13(patterns: Pattern[]): void {
-  // Only a BIND can violate this note, so there is no need to collect the bounded variables without one.
-  if (!patterns.some(pattern => F.isPatternBind(pattern))) {
-    return;
-  }
-  // The variables of the immediately preceding TriplesBlock are also collected by findPatternBoundedVars.
+export function checkNote13(
+  patterns: Pattern[],
+  findBoundedVars: (pattern: Pattern, boundedVars: Set<string>) => void = findPatternBoundedVars,
+): void {
+  // Only a BIND can violate this note, so the variables bound after the last BIND are not needed:
+  // collecting those of a nested group visited it again for each enclosing group.
+  const lastBind = patterns.map(pattern => F.isPatternBind(pattern)).lastIndexOf(true);
+  // The variables of the immediately preceding TriplesBlock are also collected by findBoundedVars.
   const boundedVars = new Set<string>();
-  for (const pattern of patterns) {
+  for (const pattern of patterns.slice(0, lastBind + 1)) {
     // A bind may not bind a variable in scope, after which its own variable is in scope too.
     if (F.isPatternBind(pattern) && boundedVars.has(pattern.variable.value)) {
       throw new Error(`Variable used to bind is already bound (?${pattern.variable.value})`);
     }
-    findPatternBoundedVars(pattern, boundedVars);
+    findBoundedVars(pattern, boundedVars);
   }
 }
 
@@ -553,9 +559,15 @@ export function checkBlankNodeBGPScope(patterns: Pattern[], astTransformer: AstT
 
   function collectBlankNodeLabels(bgp: PatternBgp): Set<string> {
     const labels = new Set<string>();
-    astTransformer.visitNodeSpecific(bgp, {}, { term: { blankNode: { visitor: (blankNode) => {
-      labels.add(blankNode.label);
-    } }}});
+    astTransformer.visitNodeSpecific(
+      bgp,
+      // A property path holds only IRIs. The triples of an object list share their path,
+      // which was otherwise visited once per triple: quadratic time for a long path and object list.
+      { path: { preVisitor: () => ({ continue: false }) }},
+      { term: { blankNode: { visitor: (blankNode) => {
+        labels.add(blankNode.label);
+      } }}},
+    );
     return labels;
   }
 

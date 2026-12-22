@@ -1,0 +1,120 @@
+{
+  "type": "project",
+  "input": {
+    "type": "project",
+    "input": {
+      "type": "join",
+      "input": [
+        {
+          "type": "bgp",
+          "patterns": [
+            {
+              "type": "pattern",
+              "termType": "Quad",
+              "subject": {
+                "termType": "Variable",
+                "value": "x"
+              },
+              "predicate": {
+                "termType": "Variable",
+                "value": "p"
+              },
+              "object": {
+                "termType": "Variable",
+                "value": "o"
+              },
+              "graph": {
+                "termType": "Variable",
+                "value": "g"
+              }
+            }
+          ]
+        },
+        {
+          "type": "project",
+          "input": {
+            "type": "group",
+            "input": {
+              "type": "bgp",
+              "patterns": [
+                {
+                  "type": "pattern",
+                  "termType": "Quad",
+                  "subject": {
+                    "termType": "Variable",
+                    "value": "x"
+                  },
+                  "predicate": {
+                    "termType": "Variable",
+                    "value": "p"
+                  },
+                  "object": {
+                    "termType": "Variable",
+                    "value": "var0"
+                  },
+                  "graph": {
+                    "termType": "Variable",
+                    "value": "g"
+                  }
+                }
+              ]
+            },
+            "variables": [
+              {
+                "termType": "Variable",
+                "value": "var0"
+              },
+              {
+                "termType": "Variable",
+                "value": "x"
+              },
+              {
+                "termType": "Variable",
+                "value": "var0"
+              },
+              {
+                "termType": "Variable",
+                "value": "g"
+              }
+            ],
+            "aggregates": []
+          },
+          "variables": [
+            {
+              "termType": "Variable",
+              "value": "var0"
+            },
+            {
+              "termType": "Variable",
+              "value": "x"
+            },
+            {
+              "termType": "Variable",
+              "value": "g"
+            }
+          ]
+        }
+      ]
+    },
+    "variables": [
+      {
+        "termType": "Variable",
+        "value": "x"
+      },
+      {
+        "termType": "Variable",
+        "value": "g"
+      }
+    ]
+  },
+  "variables": [
+    {
+      "termType": "Variable",
+      "value": "g"
+    },
+    {
+      "termType": "Variable",
+      "value": "x"
+    }
+  ]
+}

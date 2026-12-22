@@ -119,38 +119,46 @@ const relativeIriComponentsRegex = /^(?:\/\/([^/?#]*))?([^?#]*)(?:\?([^#]*))?(?:
 
 /**
  * [RFC 3986, section 5.2.4](https://www.rfc-editor.org/rfc/rfc3986#section-5.2.4)
+ *
+ * Reads the path from an index and keeps the output as a list of segments, which all start with '/' but a first one,
+ * so removing the last segment and its preceding '/' takes constant time,
+ * where removing it from an output string took time linear in the output.
  */
 function removeDotSegments(path: string): string {
-  let input = path;
-  let output = '';
-  const removeLastOutputSegment = (): void => {
-    const pos = output.lastIndexOf('/');
-    output = output.slice(0, pos > 0 ? pos : 0);
-  };
-  while (input.length > 0) {
-    if (input.startsWith('../')) {
-      input = input.slice(3);
-    } else if (input.startsWith('./') || input.startsWith('/./')) {
-      input = input.slice(2);
-    } else if (input === '/.') {
-      input = '/';
-    } else if (input.startsWith('/../')) {
-      input = input.slice(3);
-      removeLastOutputSegment();
-    } else if (input === '/..') {
-      input = '/';
-      removeLastOutputSegment();
-    } else if (input === '.' || input === '..') {
-      input = '';
+  // Only a segment that starts with a dot can be removed, so a path without one is returned as is
+  if (!path.startsWith('.') && !path.includes('/.')) {
+    return path;
+  }
+  const output: string[] = [];
+  let index = 0;
+  const isRest = (rest: string): boolean => path.length - index === rest.length && path.startsWith(rest, index);
+  while (index < path.length) {
+    if (path.startsWith('../', index)) {
+      index += 3;
+    } else if (path.startsWith('./', index) || path.startsWith('/./', index)) {
+      index += 2;
+    } else if (isRest('/.')) {
+      // The input becomes '/', which is moved to the output
+      output.push('/');
+      index = path.length;
+    } else if (path.startsWith('/../', index)) {
+      index += 3;
+      output.pop();
+    } else if (isRest('/..')) {
+      output.pop();
+      output.push('/');
+      index = path.length;
+    } else if (isRest('.') || isRest('..')) {
+      index = path.length;
     } else {
       // Move the first path segment (including its leading '/', if any) to the output
-      const segmentEnd = input.indexOf('/', 1);
-      const segment = segmentEnd === -1 ? input : input.slice(0, segmentEnd);
-      output += segment;
-      input = input.slice(segment.length);
+      const segmentEnd = path.indexOf('/', index + 1);
+      const end = segmentEnd === -1 ? path.length : segmentEnd;
+      output.push(path.slice(index, end));
+      index = end;
     }
   }
-  return output;
+  return output.join('');
 }
 
 /**

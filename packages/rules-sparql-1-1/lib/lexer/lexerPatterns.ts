@@ -5,7 +5,12 @@ export const pnCharsUPattern = new RegExp(`(?:${pnCharsBasePattern.source})|_`);
 export const varNamePattern = new RegExp(`(?:(?:${pnCharsUPattern.source})|[0-9])(?:(?:${pnCharsUPattern.source})|[0-9]|[\u00B7\u0300-\u036F\u203F-\u2040])*`);
 export const iriRefPattern = /<[^\u0000-\u0020"<>\\^`{|}]*>/;
 export const pnCharsPattern = new RegExp(`(?:${pnCharsUPattern.source})|[\\-0-9\u00B7\u0300-\u036F\u203F-\u2040]`);
-export const pnPrefixPattern = new RegExp(`(?:${pnCharsBasePattern.source})(?:(?:(?:${pnCharsPattern.source})|\\.)*(?:${pnCharsPattern.source}))?`);
+const pnPrefixCharPattern = new RegExp(`(?:${pnCharsPattern.source})|\\.`);
+export const pnPrefixPattern = new RegExp(`(?:${pnCharsBasePattern.source})(?:(?:${pnPrefixCharPattern.source})*(?:${pnCharsPattern.source}))?`);
+/**
+ * The longest run of characters that a PN_PREFIX starting at the same offset can be taken from.
+ */
+export const pnPrefixRunPattern = new RegExp(`(?:${pnCharsBasePattern.source})(?:${pnPrefixCharPattern.source})*`);
 export const pNameNsPattern = new RegExp(`(?:${pnPrefixPattern.source})?:`);
 export const percentPattern = /%[\dA-Fa-f]{2}/;
 // "A reserved character escape sequence consists of a \ followed by one of these characters ~.-!$&'()*+,;=/?#@%_,
@@ -38,5 +43,10 @@ export const wsPattern = /[\u0009\u000A\u000D ]/;
 export const nilPattern = new RegExp(`\\((?:${wsPattern.source})*\\)`);
 export const anonPattern = new RegExp(`\\[(?:${wsPattern.source})*\\]`);
 export const commentPattern = /#[^\n\r]*/;
-// Need to ensure the blank closes
-export const atLeastOneBlankPattern = new RegExp(`(?:(?:(?:${wsPattern.source})+)|(?:(?:${commentPattern.source})(?:\r\n|\r|\n)))+`);
+/**
+ * One or more white space characters and comments, where a comment must end in a line break.
+ * Every repetition consumes a single white space character or a comment with a single line break character,
+ * so a run of blanks can be split in only one way:
+ * the \n of a \r\n is matched as white space, and a failing match takes linear time instead of exponential time.
+ */
+export const atLeastOneBlankPattern = new RegExp(`(?:(?:${wsPattern.source})|(?:(?:${commentPattern.source})[\\n\\r]))+`);

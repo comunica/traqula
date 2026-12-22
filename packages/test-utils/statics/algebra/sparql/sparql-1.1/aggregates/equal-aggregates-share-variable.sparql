@@ -1,0 +1,6 @@
+PREFIX ex: <http://example.org/>
+SELECT (SUM(?o) AS ?a) (SUM(?o) AS ?b) (COUNT(?o) AS ?c) (SUM(<http://example.org/f>(?o)) AS ?d)
+WHERE { ?s ?p ?o }
+GROUP BY ?s
+HAVING (SUM(ex:f(?o)) > 1)
+ORDER BY COUNT(?o)

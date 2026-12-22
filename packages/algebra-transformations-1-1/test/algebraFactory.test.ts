@@ -298,6 +298,23 @@ describe('algebraUtils utility functions', () => {
     }
   });
 
+  it('resolveIRI removes dot segments from the start and end of a path', ({ expect }) => {
+    expect(algebraUtils.resolveIRI('a/..', 'urn:x')).toBe('urn:/');
+    expect(algebraUtils.resolveIRI('a/../..', 'urn:x')).toBe('urn:/');
+    expect(algebraUtils.resolveIRI('../a/./b/..', 'urn:x')).toBe('urn:a/');
+    expect(algebraUtils.resolveIRI('/a/b/..', 'http://h')).toBe('http://h/a/');
+    expect(algebraUtils.resolveIRI('/a//..', 'http://h')).toBe('http://h/a/');
+    expect(algebraUtils.resolveIRI('/a/b/.', 'http://h')).toBe('http://h/a/b/');
+  });
+
+  it('resolveIRI removes many dot segments in linear time', ({ expect }) => {
+    const start = performance.now();
+    const result = algebraUtils.resolveIRI(`${'x/'.repeat(100_000)}${'y/../'.repeat(100_000)}z`, 'http://h/');
+    // Removing each segment from an output string took about 10 seconds
+    expect(performance.now() - start).toBeLessThan(1_000);
+    expect(result).toBe(`http://h/${'x/'.repeat(100_000)}z`);
+  });
+
   it('resolveIRI resolves against a base IRI whose path does not end in a slash', ({ expect }) => {
     // https://github.com/w3c/rdf-tests/pull/373
     const base = 'http://example.com/xxx/abc';

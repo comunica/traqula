@@ -1,0 +1,8 @@
+SELECT * WHERE {
+  GRAPH ?g {
+    SELECT ?x WHERE {
+      ?x ?p ?o
+      { SELECT ?g ?x WHERE { ?x ?p ?g } GROUP BY ?g ?x ?g }
+    }
+  }
+}

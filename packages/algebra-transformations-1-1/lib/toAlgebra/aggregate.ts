@@ -185,9 +185,89 @@ export const translateAggregates: AlgebraIndir<'translateAggregates', Algebra.Op
 export type MapAggregateType = Wildcard | Expression | Ordering | PatternBind;
 
 /**
+ * Below this number of aggregates in a record, an aggregate is compared to each of them,
+ * which is faster than computing its key. From this number on, the aggregates are indexed by key.
+ */
+const indexedAggregatesMinimum = 16;
+
+/**
+ * Per record of aggregates that {@link mapAggregate} fills, the variables of its aggregates by {@link aggregateKey},
+ * so an aggregate is only compared to those with the same key,
+ * where comparing it to every registered aggregate took quadratic time in the number of aggregates.
+ * The index holds the aggregates the record held when first indexed and those {@link mapAggregate} added since:
+ * an aggregate added to the record otherwise is not found, so an equal aggregate gets a variable of its own.
+ */
+const aggregateIndexes = new WeakMap<Record<string, ExpressionAggregate>, Map<string, string[]>>();
+
+/**
+ * A key that is the same for deeply equal aggregates, whatever the order of their object keys.
+ */
+function aggregateKey(value: unknown): string {
+  if (value === null || typeof value !== 'object') {
+    return String(JSON.stringify(value));
+  }
+  if (Array.isArray(value)) {
+    return `[${value.map(aggregateKey).join(',')}]`;
+  }
+  const record = <Record<string, unknown>> value;
+  return `{${Object.keys(record).sort().map(key => `${JSON.stringify(key)}:${aggregateKey(record[key])}`).join(',')}}`;
+}
+
+/**
+ * Adds a variable to an index of aggregates, under the key of its aggregate.
+ */
+function indexVariable(index: Map<string, string[]>, key: string, variable: string): void {
+  const variables = index.get(key);
+  if (variables === undefined) {
+    index.set(key, [ variable ]);
+  } else {
+    variables.push(variable);
+  }
+}
+
+/**
+ * Returns the variable of the first aggregate in the record that is deeply equal to the given one,
+ * or registers the aggregate in the record under a variable it creates.
+ */
+function aggregateVariable(
+  aggregates: Record<string, ExpressionAggregate>,
+  aggregate: ExpressionAggregate,
+  createVariable: () => string,
+): string {
+  let index = aggregateIndexes.get(aggregates);
+  if (index === undefined) {
+    const entries = Object.entries(aggregates);
+    if (entries.length < indexedAggregatesMinimum) {
+      const match = entries.find(([ , registered ]) => equal(registered, aggregate));
+      if (match !== undefined) {
+        return match[0];
+      }
+      const variable = createVariable();
+      aggregates[variable] = aggregate;
+      return variable;
+    }
+    index = new Map();
+    for (const [ variable, registered ] of entries) {
+      indexVariable(index, aggregateKey(registered), variable);
+    }
+    aggregateIndexes.set(aggregates, index);
+  }
+  const key = aggregateKey(aggregate);
+  const match = index.get(key)?.find(variable => equal(aggregates[variable], aggregate));
+  if (match !== undefined) {
+    return match;
+  }
+  const variable = createVariable();
+  aggregates[variable] = aggregate;
+  indexVariable(index, key, variable);
+  return variable;
+}
+
+/**
  * Rewrites some of the input sparql object to make use of aggregate variables
  * It thus replaces aggregates by their representative variable and registers the mapping.
  * Custom aggregates are registered as their function call.
+ * Add aggregates to the record only through this function once it was called with the record, see aggregateIndexes.
  * TODO(major): include ExpressionFunctionCall in the type of the registered aggregates.
  */
 export const mapAggregate:
@@ -209,20 +289,8 @@ AlgebraIndir<'mapAggregate', MapAggregateType, [MapAggregateType, Record<string,
         { term: { namedNode: { transform: iri =>
           F.termNamed(F.gen(), SUBRULE(translateNamed, <TermIri> iri).value) }}},
       );
-      let val: TermVariable | undefined;
-      // Look for the matching aggregate
-      for (const [ key, aggregate ] of Object.entries(aggregates)) {
-        if (equal(aggregate, canonicalAggregate)) {
-          val = F.termVariable(key, F.sourceLocation());
-          break;
-        }
-      }
-      if (val !== undefined) {
-        return val;
-      }
-      const freshVar = SUBRULE(generateFreshVar);
-      aggregates[freshVar.value] = canonicalAggregate;
-      return F.termVariable(freshVar.value, F.sourceLocation());
+      const variable = aggregateVariable(aggregates, canonicalAggregate, () => SUBRULE(generateFreshVar).value);
+      return F.termVariable(variable, F.sourceLocation());
     }
 
     if (F.isExpressionPure(thingy) && !F.isExpressionPatternOperation(thingy)) {

@@ -1,0 +1,7 @@
+SELECT * WHERE {
+  GRAPH <http://example.org/g> {
+    SELECT ?x WHERE {
+      { SELECT ?x (COUNT(*) AS ?c) WHERE { ?x ?p ?o } GROUP BY ?x }
+    }
+  }
+}

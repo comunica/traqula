@@ -1,0 +1,224 @@
+{
+  "type": "project",
+  "input": {
+    "type": "orderby",
+    "input": {
+      "type": "extend",
+      "input": {
+        "type": "extend",
+        "input": {
+          "type": "extend",
+          "input": {
+            "type": "extend",
+            "input": {
+              "type": "filter",
+              "input": {
+                "type": "group",
+                "input": {
+                  "type": "bgp",
+                  "patterns": [
+                    {
+                      "type": "pattern",
+                      "termType": "Quad",
+                      "subject": {
+                        "termType": "Variable",
+                        "value": "s"
+                      },
+                      "predicate": {
+                        "termType": "Variable",
+                        "value": "p"
+                      },
+                      "object": {
+                        "termType": "Variable",
+                        "value": "o"
+                      },
+                      "graph": {
+                        "termType": "DefaultGraph",
+                        "value": ""
+                      }
+                    }
+                  ]
+                },
+                "variables": [
+                  {
+                    "termType": "Variable",
+                    "value": "s"
+                  }
+                ],
+                "aggregates": [
+                  {
+                    "type": "expression",
+                    "subType": "aggregate",
+                    "aggregator": "sum",
+                    "expression": {
+                      "type": "expression",
+                      "subType": "term",
+                      "term": {
+                        "termType": "Variable",
+                        "value": "o"
+                      }
+                    },
+                    "distinct": false,
+                    "variable": {
+                      "termType": "Variable",
+                      "value": "var0"
+                    }
+                  },
+                  {
+                    "type": "expression",
+                    "subType": "aggregate",
+                    "aggregator": "count",
+                    "expression": {
+                      "type": "expression",
+                      "subType": "term",
+                      "term": {
+                        "termType": "Variable",
+                        "value": "o"
+                      }
+                    },
+                    "distinct": false,
+                    "variable": {
+                      "termType": "Variable",
+                      "value": "var1"
+                    }
+                  },
+                  {
+                    "type": "expression",
+                    "subType": "aggregate",
+                    "aggregator": "sum",
+                    "expression": {
+                      "type": "expression",
+                      "subType": "named",
+                      "name": {
+                        "termType": "NamedNode",
+                        "value": "http://example.org/f"
+                      },
+                      "args": [
+                        {
+                          "type": "expression",
+                          "subType": "term",
+                          "term": {
+                            "termType": "Variable",
+                            "value": "o"
+                          }
+                        }
+                      ]
+                    },
+                    "distinct": false,
+                    "variable": {
+                      "termType": "Variable",
+                      "value": "var2"
+                    }
+                  }
+                ]
+              },
+              "expression": {
+                "type": "expression",
+                "subType": "operator",
+                "operator": ">",
+                "args": [
+                  {
+                    "type": "expression",
+                    "subType": "term",
+                    "term": {
+                      "termType": "Variable",
+                      "value": "var2"
+                    }
+                  },
+                  {
+                    "type": "expression",
+                    "subType": "term",
+                    "term": {
+                      "termType": "Literal",
+                      "value": "1",
+                      "datatype": {
+                        "termType": "NamedNode",
+                        "value": "http://www.w3.org/2001/XMLSchema#integer"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "variable": {
+              "termType": "Variable",
+              "value": "a"
+            },
+            "expression": {
+              "type": "expression",
+              "subType": "term",
+              "term": {
+                "termType": "Variable",
+                "value": "var0"
+              }
+            }
+          },
+          "variable": {
+            "termType": "Variable",
+            "value": "b"
+          },
+          "expression": {
+            "type": "expression",
+            "subType": "term",
+            "term": {
+              "termType": "Variable",
+              "value": "var0"
+            }
+          }
+        },
+        "variable": {
+          "termType": "Variable",
+          "value": "c"
+        },
+        "expression": {
+          "type": "expression",
+          "subType": "term",
+          "term": {
+            "termType": "Variable",
+            "value": "var1"
+          }
+        }
+      },
+      "variable": {
+        "termType": "Variable",
+        "value": "d"
+      },
+      "expression": {
+        "type": "expression",
+        "subType": "term",
+        "term": {
+          "termType": "Variable",
+          "value": "var2"
+        }
+      }
+    },
+    "expressions": [
+      {
+        "type": "expression",
+        "subType": "term",
+        "term": {
+          "termType": "Variable",
+          "value": "var1"
+        }
+      }
+    ]
+  },
+  "variables": [
+    {
+      "termType": "Variable",
+      "value": "a"
+    },
+    {
+      "termType": "Variable",
+      "value": "b"
+    },
+    {
+      "termType": "Variable",
+      "value": "c"
+    },
+    {
+      "termType": "Variable",
+      "value": "d"
+    }
+  ]
+}

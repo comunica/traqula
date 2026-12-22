@@ -1,0 +1,10 @@
+SELECT ?x WHERE {
+  SELECT ?x WHERE {
+    SELECT ?x ( COUNT( * ) AS ?c ) WHERE {
+      GRAPH <http://example.org/g> {
+        ?x ?p ?o .
+      }
+    }
+    GROUP BY ?x
+  }
+}

@@ -3,7 +3,8 @@ import { describe, it } from 'vitest';
 import { toAlgebra } from '../lib/index.js';
 
 // Queries that once took super-linear time to translate. Static fixtures cannot express a bound on the time.
-// The bounds leave a wide margin: each query took ten seconds or more.
+// Bounds in milliseconds leave a wide margin: those queries took ten seconds or more. Queries that take long on a slow
+// machine regardless are compared to a similar query instead.
 describe('translating to algebra in linear time', () => {
   const parser = new Parser();
 
@@ -27,15 +28,20 @@ describe('translating to algebra in linear time', () => {
   });
 
   it('translates GRAPH patterns around nested subqueries', ({ expect }) => {
-    const triples = Array.from({ length: 4_000 }, (_, index) => `?s ?p ?o${index} .`).join(' ');
+    const triples = Array.from({ length: 2_000 }, (_, index) => `?s ?p ?o${index} .`).join(' ');
+    function translateTime(pattern: string): number {
+      const ast = parser.parse(`SELECT * WHERE { ${pattern} }`);
+      const start = performance.now();
+      toAlgebra(ast, { quads: true });
+      return performance.now() - start;
+    }
+    // Visiting the nested subqueries for every GRAPH took over 10 times as long as translating them without GRAPHs.
+    const withoutGraphs = translateTime(nest(() => '{ SELECT * WHERE {', 100, triples));
     const distinct = nest(index => `GRAPH ?g${index} { SELECT * WHERE {`, 100, triples);
     const projectAll = nest(() => 'GRAPH ?g { SELECT * WHERE {', 50, triples);
     const shadowed = nest(() => 'GRAPH ?g { SELECT ?x WHERE {', 50, projectAll);
-    for (const query of [ distinct, shadowed ]) {
-      const ast = parser.parse(`SELECT * WHERE { ${query} }`);
-      const start = performance.now();
-      toAlgebra(ast, { quads: true });
-      expect(performance.now() - start).toBeLessThan(2_000);
+    for (const pattern of [ distinct, shadowed ]) {
+      expect(translateTime(pattern)).toBeLessThan(5 * withoutGraphs);
     }
   });
 });

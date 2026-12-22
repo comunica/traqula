@@ -286,14 +286,15 @@ Use `merge()` to combine independent transformation sets:
 
 ```typescript
 const combined = IndirBuilder.create(builderA)
-  .merge(builderB, { onConflict: 'override' });
+  .merge(builderB, <const> [ myTransform ]);
 ```
 
-The `onConflict` parameter controls what happens when both builders define the same rule:
-- `'override'` — the merged-in builder's rule takes precedence
-- `'throw'` — an error is thrown on conflict (default behavior)
+The second argument lists the rules to use when both builders define a rule with the same name:
+- A conflicting rule in this list replaces the rule of both builders.
+- A conflicting rule that is not in this list causes an error to be thrown.
 
-If both builders have a rule with the same implementation (`fun`), the merge proceeds without conflict.
+If both builders have a rule with the same implementation (`fun`), there is no conflict.
+Provide an empty list when you do not expect conflicts.
 
 For more details on creating transformers, see [create a transformer](modifications/create-transformer.md)
 and [modify a transformer](modifications/modify-transformer.md).

@@ -8,7 +8,8 @@
   "references": [
     { "path": "../ast-sparql-1-1" },
     { "path": "../ast-types-sparql" },
-    { "path": "../core-ast" }
+    { "path": "../core-ast" },
+    { "path": "../rules-sparql-1-1" }
   ],
   "include": ["lib/**/*.ts", "test/**/*.ts"],
   "exclude": ["dist/**"]

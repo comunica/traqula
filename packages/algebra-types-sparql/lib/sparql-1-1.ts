@@ -97,7 +97,7 @@ export type TypedExpression<T extends ExpressionTypes> = Extract<Expression, { s
 // ----------------------- ABSTRACTS -----------------------
 
 /**
- * All SPARQL operations are typed nodes, allowing them to be altered using the transformers in @traqula/core
+ * All SPARQL operations are typed nodes, allowing them to be altered using the transformers in @traqula/core-ast
  */
 export interface BaseOperation extends Typed { }
 

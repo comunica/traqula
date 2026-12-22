@@ -1,4 +1,4 @@
-export * from './Sparql11types.js';
+export * from './sparql11Types.js';
 export * from './sparql11HelperTypes.js';
 export * from './astFactory.js';
 export * from './contexts.js';

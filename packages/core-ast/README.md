@@ -18,6 +18,13 @@ or
 yarn add @traqula/core-ast
 ```
 
+> [!note]
+> The API of the builders and transformers in this package only breaks in major versions.
+> In minor versions, the Traqula packages that ship rules for these builders keep the name, signature and behavior of their rules,
+> but can add rules or change how existing rules are implemented, such as which rules they call.
+> This only affects projects that patch, delete or individually register rules.
+> See [versioning](https://github.com/comunica/traqula#versioning).
+
 ## Usage
 
 Import from this package instead of `@traqula/core` when you do not need the lexer or parser builders:
@@ -26,4 +33,6 @@ Import from this package instead of `@traqula/core` when you do not need the lex
 import { TransformerSubTyped, IndirBuilder, GeneratorBuilder } from '@traqula/core-ast';
 ```
 
-See the [core package](../core) for documentation of the builders and transformers.
+See [create a generator](../../docs/modifications/create-generator.md) for documentation of the generator builder,
+[create a transformer](../../docs/modifications/create-transformer.md) for the indirection builder,
+and [AST structure](../../docs/usage/AST-structure.md) for the transformers.

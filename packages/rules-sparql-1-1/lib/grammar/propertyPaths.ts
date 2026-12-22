@@ -14,6 +14,7 @@ export const path: SparqlGrammarRule<'path', Path> = <const> {
   impl: ({ SUBRULE }) => () => SUBRULE(pathAlternative),
 };
 
+/** Re-export of {@link generatorRules.pathGenerator}. */
 export const pathGenerator = generatorRules.pathGenerator;
 
 export function pathChainHelper<T extends string>(

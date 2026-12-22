@@ -299,7 +299,7 @@ The reason for changing this is to create an AST that is not too invasive and st
 By creating a more consistent AST, Traqula is able to provide an efficient yet generic transformer allowing you to visit or manipulate the AST. The code bellow aggregates the prefix entries into a similar object as that of SPARQL.js:
 
 ```typescript
-import { AstTransformer } from "@traqula/rules-sparql-1-1";
+import { AstTransformer } from "@traqula/ast-sparql-1-1";
 const transformer = new AstTransformer();
 const context: Record<string, string> = {};
 transformer.visitNodeSpecific(ast, {}, {
@@ -323,7 +323,7 @@ Meaning in Traqula you write:
 
 ```typescript
 import { Generator } from '@traqula/generator-sparql-1-1';
-import { AstTransformer, Astfactory, QuerySelect } from '@traqula/rules-sparql-1-1';
+import { AstTransformer, AstFactory, QuerySelect } from '@traqula/ast-sparql-1-1';
 const query: QuerySelect;
 const generator = new Generator();
 const F = new AstFactory();

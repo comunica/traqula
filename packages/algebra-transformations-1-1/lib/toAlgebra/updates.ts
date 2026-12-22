@@ -1,4 +1,5 @@
 import type * as RDF from '@rdfjs/types';
+import type * as Algebra from '@traqula/algebra-types-sparql/sparql-1-1';
 import type {
   GraphQuads,
   GraphRef,
@@ -13,7 +14,6 @@ import type {
   UpdateOperationLoad,
   UpdateOperationModify,
 } from '@traqula/ast-sparql-1-1';
-import type { Algebra } from '../index.js';
 import type { AlgebraIndir, FlattenedTriple } from './core.js';
 import { registerContextDefinitions, translateDatasetClause, translateNamed, translateTerm } from './general.js';
 import { translateGraphPattern } from './patterns.js';

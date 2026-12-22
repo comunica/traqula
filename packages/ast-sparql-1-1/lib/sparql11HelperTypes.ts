@@ -1,6 +1,6 @@
 import type { GeneratorRule, traqulaIndentation, traqulaNewlineAlternative } from '@traqula/core-ast';
 import type { AstFactory } from './astFactory.js';
-import type { Expression } from './Sparql11types.js';
+import type { Expression } from './sparql11Types.js';
 import type { AstTransformer } from './utils.js';
 
 export interface SparqlContext {

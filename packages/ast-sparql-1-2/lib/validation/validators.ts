@@ -13,7 +13,7 @@ import {
   selectExpressionAliasesNotUsedEarlier,
 } from '@traqula/ast-sparql-1-1';
 import type * as T11 from '@traqula/ast-sparql-1-1';
-import { AstFactory } from './AstFactory.js';
+import { AstFactory } from '../astFactory.js';
 import type {
   Path,
   Pattern,
@@ -26,7 +26,7 @@ import type {
   TripleCollection,
   TripleNesting,
   Wildcard,
-} from './sparql12Types.js';
+} from '../sparql12Types.js';
 
 const F = new AstFactory();
 

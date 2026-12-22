@@ -1,6 +1,6 @@
 import { toAst11Builder } from '@traqula/algebra-sparql-1-1';
-import type { Algebra, algToSparql } from '@traqula/algebra-transformations-1-1';
-import type { AstContext, TransformerConfigs } from '@traqula/algebra-transformations-1-2';
+import type { algToSparql } from '@traqula/algebra-transformations-1-1';
+import type { Algebra, AstContext, TransformerConfigs } from '@traqula/algebra-transformations-1-2';
 import { algTermMentionsVariable12, createAstContext, translateAlgTerm12 } from '@traqula/algebra-transformations-1-2';
 import type { SparqlQuery } from '@traqula/ast-sparql-1-2';
 import { IndirBuilder } from '@traqula/core-ast';

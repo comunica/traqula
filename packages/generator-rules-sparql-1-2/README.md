@@ -33,3 +33,4 @@ yarn add @traqula/generator-rules-sparql-1-2
 ## Usage
 
 For end-user generation, use the engine package [`@traqula/generator-sparql-1-2`](../../engines/generator-sparql-1-2).
+To build your own generator, see [create a generator](../../docs/modifications/create-generator.md).

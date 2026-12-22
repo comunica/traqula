@@ -43,12 +43,12 @@ export const groupClause: SparqlGeneratorRule<'groupClause', SolutionModifierGro
       PRINT_ON_EMPTY('GROUP BY ');
     });
     for (const grouping of ast.groupings) {
-    // Separate the conditions, otherwise `GROUP BY ?a ex:f(?b)` would be generated as `GROUP BY ?aex:f(?b)`
+      // Separate the conditions, otherwise `GROUP BY ?a ex:f(?b)` would be generated as `GROUP BY ?aex:f(?b)`
       F.printFilter(ast, () => PRINT_WORDS(''));
       if (F.isExpression(grouping)) {
-      // `GROUP BY (!?a)`, not `GROUP BY ! ?a`
+        // `GROUP BY (!?a)`, not `GROUP BY ! ?a`
         const addBrackets = (F.isTerm(grouping) && !F.isTermVariable(grouping)) ||
-        (F.isExpressionOperator(grouping) && prefixOperators.has(grouping.operator));
+          (F.isExpressionOperator(grouping) && prefixOperators.has(grouping.operator));
         if (addBrackets) {
           F.printFilter(grouping, () => PRINT_WORDS('('));
         }
@@ -77,9 +77,9 @@ export const havingClause: SparqlGeneratorRule<'havingClause', SolutionModifierH
       PRINT_ON_EMPTY('HAVING ');
     });
     for (const having of ast.having) {
-    // `HAVING (!BOUND(?o))`, not `HAVING ! BOUND( ?o )`
+      // `HAVING (!BOUND(?o))`, not `HAVING ! BOUND( ?o )`
       const addBrackets = F.isTerm(having) ||
-      (F.isExpressionOperator(having) && prefixOperators.has(having.operator));
+        (F.isExpressionOperator(having) && prefixOperators.has(having.operator));
       if (addBrackets) {
         F.printFilter(having, () => PRINT_WORD('('));
       }
@@ -114,7 +114,6 @@ export const orderClause: SparqlGeneratorRule<'orderClause', SolutionModifierOrd
 };
 
 /**
- * Parses limit and or offset in any order.
  * [[25]](https://www.w3.org/TR/sparql11-query/#rLimitOffsetClauses)
  */
 export const limitOffsetClauses: SparqlGeneratorRule<'limitOffsetClauses', SolutionModifierLimitOffset> = <const> {

@@ -29,3 +29,13 @@ yarn add @traqula/ast-sparql-1-2
 | `copyParseContext` | Helper to shallow-copy a parse context |
 | `validation` | Validators of the SPARQL 1.2 AST |
 | Types | TypeScript types for all SPARQL 1.2 AST nodes |
+
+## Usage
+
+Import from this package instead of `@traqula/rules-sparql-1-2` when you do not need the grammar rules or lexer:
+
+```typescript
+import { AstFactory, AstTransformer } from '@traqula/ast-sparql-1-2';
+```
+
+See [AST structure](../../docs/usage/AST-structure.md) for documentation of the AST and its transformers.

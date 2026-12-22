@@ -81,6 +81,7 @@ export const groupGraphPattern: SparqlRule<'groupGraphPattern', PatternGroup> = 
   gImpl: generatorRules.groupGraphPattern.gImpl,
 };
 
+/** Re-export of {@link generatorRules.generatePattern}. */
 export const generatePattern = generatorRules.generatePattern;
 
 /**

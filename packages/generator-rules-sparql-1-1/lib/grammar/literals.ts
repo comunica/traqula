@@ -34,7 +34,7 @@ export const rdfLiteral: SparqlGeneratorRule<'rdfLiteral', TermLiteral> = <const
   name: 'rdfLiteral',
   gImpl: ({ SUBRULE, PRINT, PRINT_WORD }) => (ast, { astFactory }) => {
     if (!ast.langOrIri || typeof ast.langOrIri === 'string') {
-    // String or langdir string - no sub loc.
+      // String or langdir string - no sub loc.
       astFactory.printFilter(ast, () => {
         PRINT_WORD('');
         PRINT(stringEscapedLexical(ast.value));
@@ -43,7 +43,7 @@ export const rdfLiteral: SparqlGeneratorRule<'rdfLiteral', TermLiteral> = <const
         astFactory.printFilter(ast, () => PRINT('@', ast.langOrIri));
       }
     } else if (astFactory.isSourceLocationNoMaterialize(ast.langOrIri.loc)) {
-    // You have a typed literal. -- If type is not materialized, print raw
+      // You have a typed literal. -- If type is not materialized, print raw
       astFactory.printFilter(ast, () => {
         PRINT_WORD(ast.value);
       });
@@ -58,7 +58,6 @@ export const rdfLiteral: SparqlGeneratorRule<'rdfLiteral', TermLiteral> = <const
 };
 
 /**
- * Parses a named node, either as an IRI or as a prefixed name.
  * [[136]](https://www.w3.org/TR/sparql11-query/#riri)
  */
 export const iri: SparqlGeneratorRule<'iri', TermIri> = <const> {
@@ -75,7 +74,6 @@ export const iriFull: SparqlGeneratorRule<'iriFull', TermIriFull> = <const> {
 };
 
 /**
- * Parses a named node with a prefix. Looks up the prefix in the context and returns the full IRI.
  * [[137]](https://www.w3.org/TR/sparql11-query/#rPrefixedName)
  */
 export const prefixedName: SparqlGeneratorRule<'prefixedName', TermIriPrefixed> = <const> {
@@ -86,7 +84,6 @@ export const prefixedName: SparqlGeneratorRule<'prefixedName', TermIriPrefixed> 
 };
 
 /**
- * Parses blank note and throws an error if 'canCreateBlankNodes' is not in the current parserMode.
  * [[138]](https://www.w3.org/TR/sparql11-query/#rBlankNode)
  */
 export const blankNode: SparqlGeneratorRule<'blankNode', TermBlank> = <const> {

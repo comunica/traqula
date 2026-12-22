@@ -41,9 +41,9 @@ This package adds grammar, lexer, and AST type definitions for SPARQL 1.2 featur
 | `gram.*` | SPARQL 1.2 grammar rule patches and additions |
 | `lex.*` | SPARQL 1.2 lexer tokens and `sparql12LexerBuilder` |
 | `AstFactory` | Extended factory supporting SPARQL 1.2 AST nodes |
-| `Sparql12types` | TypeScript types for all SPARQL 1.2 AST nodes |
+| Types | TypeScript types for all SPARQL 1.2 AST nodes |
 | `completeParseContext`, `copyParseContext` | Context helpers (SPARQL 1.2 version) |
-| `validators` | SPARQL 1.2 specific validation functions |
+| `validation` | Validators of the SPARQL 1.2 AST |
 
 ## Usage
 

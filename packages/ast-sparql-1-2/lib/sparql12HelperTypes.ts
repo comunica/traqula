@@ -1,6 +1,6 @@
 import type * as T11 from '@traqula/ast-sparql-1-1';
 import type { GeneratorRule } from '@traqula/core-ast';
-import type { AstFactory } from './AstFactory.js';
+import type { AstFactory } from './astFactory.js';
 import type { AstTransformer } from './utils.js';
 
 export type SparqlGeneratorRule<

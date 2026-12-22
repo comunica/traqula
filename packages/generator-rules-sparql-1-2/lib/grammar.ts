@@ -1,5 +1,4 @@
 import type * as T11 from '@traqula/ast-sparql-1-1';
-
 import type {
   Annotation,
   ContextDefinition,

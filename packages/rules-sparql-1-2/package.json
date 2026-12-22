@@ -41,6 +41,7 @@
     "build:cjs": "node \"../../node_modules/typescript/bin/tsc\" -b tsconfig.cjs.json"
   },
   "dependencies": {
+    "@traqula/ast-sparql-1-1": "^1.6.0",
     "@traqula/ast-sparql-1-2": "^1.6.0",
     "@traqula/core": "^1.6.0",
     "@traqula/generator-rules-sparql-1-2": "^1.6.0",

@@ -2,13 +2,9 @@ import { astKnownKeys as astKnownKeys11, astTransformerDefaults } from '@traqula
 import type { DefaultNodePreVisitor, KnownNodeKeys, TransformContext } from '@traqula/core-ast';
 import {
   TransformerSubTyped,
-  traqulaIndentation,
-  traqulaNewlineAlternative,
   visitElementKeys,
   visitOnlyKnownKeys,
 } from '@traqula/core-ast';
-import { AstFactory } from './AstFactory.js';
-import type { SparqlContext, SparqlGeneratorContext } from './sparql12HelperTypes.js';
 import type { Sparql12Nodes } from './sparql12Types.js';
 
 /**
@@ -33,49 +29,6 @@ export function decodeUchar(hex: string): string {
     throw new Error(`Illegal codepoint escape: surrogate code point U+${hex.toUpperCase()}`);
   }
   return String.fromCodePoint(codePoint);
-}
-
-export function completeParseContext(
-  context: Partial<SparqlContext>,
-): SparqlContext {
-  return {
-    astFactory: context.astFactory ?? new AstFactory({ tracksSourceLocation: false }),
-    baseIRI: context.baseIRI,
-    prefixes: Object.assign(Object.create(null), context.prefixes),
-    parseMode: context.parseMode ? new Set(context.parseMode) : new Set([ 'canParseVars', 'canCreateBlankNodes' ]),
-    skipValidation: context.skipValidation ?? false,
-    rejectGroupedSelectAliasReuse: context.rejectGroupedSelectAliasReuse ?? false,
-    namedAggregatorCallback: context.namedAggregatorCallback,
-    astTransformer: context.astTransformer,
-    /**
-     * @deprecated since it cannot be used for string decoding.
-     */
-    codepointEscape: context.codepointEscape ?? sparql12CodepointEscape,
-  };
-}
-
-export function completeGeneratorContext(
-  context: Partial<SparqlGeneratorContext & { offset?: number }>,
-): SparqlGeneratorContext & { offset?: number } {
-  return {
-    astFactory: context.astFactory ?? new AstFactory(),
-    origSource: context.origSource ?? '',
-    offset: context.offset,
-    indentInc: context.indentInc ?? 2,
-    [traqulaIndentation]: context[traqulaIndentation] ?? 0,
-    [traqulaNewlineAlternative]: context[traqulaNewlineAlternative] ?? ' ',
-  };
-}
-
-export function copyParseContext<T extends
-Partial<SparqlContext & SparqlGeneratorContext & { origSource: string; offset?: number }>>(
-  context: T,
-): T {
-  return {
-    ...context,
-    prefixes: Object.assign(Object.create(null), context.prefixes),
-    parseMode: new Set(context.parseMode),
-  };
 }
 
 /**

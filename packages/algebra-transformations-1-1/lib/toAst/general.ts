@@ -1,4 +1,5 @@
 import type * as RDF from '@rdfjs/types';
+import * as Algebra from '@traqula/algebra-types-sparql/sparql-1-1';
 import type {
   DatasetClauses,
   Pattern,
@@ -11,7 +12,6 @@ import type {
   TermVariable,
   TripleNesting,
 } from '@traqula/ast-sparql-1-1';
-import { Algebra } from '../index.js';
 import type { AstIndir } from './core.js';
 import { translateAlgPureExpression } from './expression.js';
 import { translateAlgInOwnSubquery, translateAlgModifiedQuery, translateAlgPatternNew } from './pattern.js';

@@ -2,7 +2,7 @@
   "name": "@traqula/algebra-types-sparql",
   "type": "module",
   "version": "1.6.0",
-  "description": "Types of the SPARQL algebra",
+  "description": "Types of the SPARQL 1.1 and SPARQL 1.2 algebra",
   "lsd:module": true,
   "license": "MIT",
   "repository": {

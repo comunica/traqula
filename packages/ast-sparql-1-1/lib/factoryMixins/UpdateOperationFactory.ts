@@ -18,7 +18,7 @@ import type {
   UpdateOperationLoad,
   UpdateOperationModify,
   UpdateOperationMove,
-} from '../Sparql11types.js';
+} from '../sparql11Types.js';
 import type { Constructor } from './mixins.js';
 
 type NodeType = 'updateOperation';

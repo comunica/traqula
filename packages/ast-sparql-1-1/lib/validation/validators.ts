@@ -21,7 +21,7 @@ import type {
   Update,
   PatternBind,
   Sparql11Nodes,
-} from '../Sparql11types.js';
+} from '../sparql11Types.js';
 import { AstTransformer, resolveTermIri } from '../utils.js';
 
 const F = new AstFactory();

@@ -15,7 +15,7 @@ Traqula provides a framework to create a generator through `@traqula/core`, furt
 
 A generator is constructed similarly to a parser by defining may GeneratorRules and linking them together through a builder.
 A generatorRule is an object having a `name` and an implementation `gImpl`.
-When you want to create both a parser and a generator, we advise you to create objects that contain both `impl` (from ParserRule) and `gImpl` (from GeneratorRule) such as done for [our SPARQL parser here rules](../../packages/rules-sparql-1-1/lib/grammar/general.ts#L18-L39).
+When you want to create both a parser and a generator, we advise you to create objects that contain both `impl` (from ParserRule) and `gImpl` (from GeneratorRule) such as done for [our SPARQL parser rules](../../packages/rules-sparql-1-1/lib/grammar/general.ts#L19-L32), which take their `gImpl` from [our SPARQL generator rules](../../packages/generator-rules-sparql-1-1/lib/grammar/general.ts).
 
 `gImpl` is a function that gets helper functions (e.g. SUBRULE) and returns a function that receives:
 1. the ast node to transform now,

@@ -28,7 +28,7 @@ export const triplesBlock: SparqlGeneratorRule<'triplesBlock', PatternBgp> = <co
             NEW_LINE();
           });
         } else {
-        // Subject
+          // Subject
           SUBRULE(graphNodePath, triple.subject);
           F.printFilter(triple, () => PRINT_WORD(''));
           // Predicate
@@ -43,7 +43,7 @@ export const triplesBlock: SparqlGeneratorRule<'triplesBlock', PatternBgp> = <co
 
           // If no more things, or a top level collection (only possible if new block was part), or new subject: add DOT
           if (nextTriple === undefined || F.isTripleCollection(nextTriple) ||
-          !F.isSourceLocationNoMaterialize(nextTriple.subject.loc)) {
+            !F.isSourceLocationNoMaterialize(nextTriple.subject.loc)) {
             F.printFilter(ast, () => {
               PRINT_WORD('.');
               NEW_LINE();

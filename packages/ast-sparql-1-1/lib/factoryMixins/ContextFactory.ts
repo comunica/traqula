@@ -3,7 +3,7 @@ import type {
   ContextDefinitionBase,
   ContextDefinitionPrefix,
   TermIriFull,
-} from '../Sparql11types.js';
+} from '../sparql11Types.js';
 import type { Constructor } from './mixins.js';
 
 type NodeType = 'contextDef';

@@ -5,7 +5,7 @@ import type {
   GraphRefNamed,
   GraphRefSpecific,
   TermIri,
-} from '../Sparql11types.js';
+} from '../sparql11Types.js';
 import type { Constructor } from './mixins.js';
 
 type NodeType = 'graphRef';

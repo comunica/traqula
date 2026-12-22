@@ -5,7 +5,7 @@ import type { TransformContext, VisitContext } from '@traqula/core-ast';
 import { TransformerSubTyped, visitOnlyKnownKeys } from '@traqula/core-ast';
 
 /**
- * @deprecated Moved to @traqula/rules-sparql-1-1 so the parser can resolve IRIs too, re-exported to keep this API.
+ * @deprecated Import it from @traqula/ast-sparql-1-1 instead.
  * TODO(major): remove the re-export.
  */
 export { resolveIRI } from '@traqula/ast-sparql-1-1';

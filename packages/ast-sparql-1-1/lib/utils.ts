@@ -7,7 +7,7 @@ import type {
 } from '@traqula/core-ast';
 import { TransformerSubTyped, visitElementKeys, visitOnlyKnownKeys } from '@traqula/core-ast';
 import { AstFactory } from './astFactory.js';
-import type { Sparql11Nodes, TermIri, ValuePatternRow } from './Sparql11types.js';
+import type { Sparql11Nodes, TermIri, ValuePatternRow } from './sparql11Types.js';
 
 /**
  * Transform input in accordance to [19.2](https://www.w3.org/TR/sparql11-query/#codepointEscape)

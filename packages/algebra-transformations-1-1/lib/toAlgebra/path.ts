@@ -1,7 +1,7 @@
 import type * as RDF from '@rdfjs/types';
 import { Types } from '@traqula/algebra-types-sparql/sparql-1-1';
+import type * as Algebra from '@traqula/algebra-types-sparql/sparql-1-1';
 import type { Path, PathPure, TermIri } from '@traqula/ast-sparql-1-1';
-import type { Algebra } from '../index.js';
 import type { AlgebraIndir, FlattenedTriple } from './core.js';
 import { isTerm } from './core.js';
 import { generateFreshVar, translateNamed } from './general.js';

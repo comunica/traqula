@@ -5,7 +5,7 @@ import { ExpressionFactoryMixin } from './factoryMixins/ExpressionFactory.js';
 import { GraphRefFactoryMixin } from './factoryMixins/GraphRefFactory.js';
 import { asArg } from './factoryMixins/mixins.js';
 import { PathFactoryMixin } from './factoryMixins/PathFactory.js';
-import { PatternFactoryMixin } from './factoryMixins/Patternfactory.js';
+import { PatternFactoryMixin } from './factoryMixins/PatternFactory.js';
 import { QueryFactoryMixin } from './factoryMixins/QueryFactory.js';
 import { SolutionModifiersFactoryMixin } from './factoryMixins/SolutionModifiersFactory.js';
 import { TermFactoryMixin } from './factoryMixins/TermFactory.js';
@@ -25,7 +25,7 @@ import type {
   TripleNesting,
   Update,
   Wildcard,
-} from './Sparql11types.js';
+} from './sparql11Types.js';
 
 /**
  * A factory that helps you create, and check types for AST nodes for SPARQL 1.1

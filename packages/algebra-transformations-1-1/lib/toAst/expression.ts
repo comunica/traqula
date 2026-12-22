@@ -1,3 +1,4 @@
+import type * as Algebra from '@traqula/algebra-types-sparql/sparql-1-1';
 import type {
   Expression,
   ExpressionAggregate,
@@ -7,7 +8,6 @@ import type {
   Ordering,
   Wildcard,
 } from '@traqula/ast-sparql-1-1';
-import type { Algebra } from '../index.js';
 import type { AstIndir } from './core.js';
 import { eTypes } from './core.js';
 import { type RdfTermToAst, translateAlgTerm } from './general.js';

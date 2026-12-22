@@ -16,7 +16,7 @@ function listToRuleDefMap<T extends readonly GeneratorRule[]>(rules: T): GenRule
 
 /**
  * Builder for composing modular code generators from rule definitions.
- * Mirrors the {@link ParserBuilder} API but targets code generation (AST → string)
+ * Mirrors the `ParserBuilder` API of `@traqula/core` but targets code generation (AST → string)
  * instead of parsing (string → AST).
  *
  * Builders mutate internal state and return `this`.

@@ -4,6 +4,8 @@
  * Rules in this module redefine the return type of core grammar rules.
  * It is therefore essential that the parser retypes the rules from the core grammar.
  */
+import { CommonIRIs, groupVariablesOfContext } from '@traqula/ast-sparql-1-1';
+import type * as T11 from '@traqula/ast-sparql-1-1';
 import type {
   Annotation,
   ContextDefinition,
@@ -34,15 +36,7 @@ import {
 } from '@traqula/ast-sparql-1-2';
 import type { RuleDefReturn, Wrap } from '@traqula/core';
 import { gram as generatorRules12 } from '@traqula/generator-rules-sparql-1-2';
-import {
-  CommonIRIs,
-  funcExpr1,
-  funcExpr3,
-  gram as S11,
-  groupVariablesOfContext,
-  lex as l11,
-} from '@traqula/rules-sparql-1-1';
-import type * as T11 from '@traqula/rules-sparql-1-1';
+import { funcExpr1, funcExpr3, gram as S11, lex as l11 } from '@traqula/rules-sparql-1-1';
 import * as l12 from './lexer.js';
 import type { SparqlGrammarRule, SparqlRule } from './sparql12HelperTypes.js';
 

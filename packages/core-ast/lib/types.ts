@@ -1,5 +1,5 @@
 /**
- * Type that is used by the Traqula core package to type raw objects/ Data Transfer Objects (DTO).
+ * Type that is used by the Traqula core packages to type raw objects/ Data Transfer Objects (DTO).
  * Enforces the presence of a type string, and that in case the subType key is present, it also be a string.
  */
 export interface Typed<Type extends string = string> {
@@ -15,7 +15,7 @@ export interface SubTyped<Type extends string = string, SubType extends string =
 }
 
 /**
- * Type used by the parser and generator builders of the core Traqula package to annotate
+ * Type used by the parser and generator builders of the Traqula core packages to annotate
  * the relation between AST objects and the source string.
  */
 export interface Localized {

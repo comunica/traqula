@@ -43,7 +43,8 @@ This package provides the following main exports:
 | `sparqlCodepointEscape` | SPARQL codepoint escape preprocessor |
 | `AstTransformer` | Type-safe AST visitor/transformer |
 | `CommonIRIs` | Enum of commonly used IRI constants (XSD, RDF) |
-| `Sparql11types` | TypeScript types for all SPARQL 1.1 AST nodes |
+| `validation` | Validators of the SPARQL 1.1 AST |
+| Types | TypeScript types for all SPARQL 1.1 AST nodes |
 
 ## Usage
 

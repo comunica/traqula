@@ -8,7 +8,7 @@ import type {
   QueryConstruct,
   QuerySelect,
   SolutionModifiers,
-} from '../Sparql11types.js';
+} from '../sparql11Types.js';
 import type { Constructor } from './mixins.js';
 
 type NodeType = 'query';

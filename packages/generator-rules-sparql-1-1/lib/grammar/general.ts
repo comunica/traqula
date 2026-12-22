@@ -26,7 +26,6 @@ export const prologue: SparqlGeneratorRule<'prologue', ContextDefinition[]> = <c
 };
 
 /**
- * Registers base IRI in the context and returns it.
  * [[5]](https://www.w3.org/TR/sparql11-query/#rBaseDecl)
  */
 export const baseDecl: SparqlGeneratorRule<'baseDecl', ContextDefinitionBase> = <const> {
@@ -39,7 +38,6 @@ export const baseDecl: SparqlGeneratorRule<'baseDecl', ContextDefinitionBase> = 
 };
 
 /**
- * Registers prefix in the context and returns registered key-value-pair.
  * [[6]](https://www.w3.org/TR/sparql11-query/#rPrefixDecl)
  */
 export const prefixDecl: SparqlGeneratorRule<'prefixDecl', ContextDefinitionPrefix> = <const> {

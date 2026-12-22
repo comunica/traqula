@@ -1,7 +1,7 @@
 import type { ParseNamesFromList } from '../utils.js';
 
 /**
- * Definition of an indirection function, analogous to {@link ParserRule} for parsers
+ * Definition of an indirection function, analogous to `ParserRule` of `@traqula/core` for parsers
  * and {@link GeneratorRule} for generators.
  *
  * An indirection definition has a `name` and a `fun` function.

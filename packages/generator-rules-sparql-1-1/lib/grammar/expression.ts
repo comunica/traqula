@@ -15,6 +15,9 @@ import {
 } from './literals.js';
 import { groupGraphPattern } from './whereClause.js';
 
+/**
+ * [[71]](https://www.w3.org/TR/sparql11-query/#rArgList)
+ */
 export const argList: SparqlGeneratorRule<'argList', Wrap<IArgList>> = <const> {
   name: 'argList',
   gImpl: ({ SUBRULE, PRINT_WORD }) => (ast, { astFactory: F }) => {
@@ -66,7 +69,7 @@ export const expression: SparqlGeneratorRule<'expression', Expression> = <const>
     } else if (F.isExpressionAggregate(ast)) {
       SUBRULE(aggregate, ast);
     } else if (ast.operator === 'in' || ast.operator === 'notin') {
-    // Always bracketed: HAVING and GROUP BY generation relies on this
+      // Always bracketed: HAVING and GROUP BY generation relies on this
       const [ left, ...right ] = ast.args;
       F.printFilter(ast, () => PRINT_WORD('('));
       SUBRULE(expression, left);
@@ -74,7 +77,7 @@ export const expression: SparqlGeneratorRule<'expression', Expression> = <const>
       SUBRULE(argList, F.wrap({ args: right, distinct: false }, ast.loc));
       F.printFilter(ast, () => PRINT_WORD(')'));
     } else if (binaryInfixOperators.has(ast.operator)) {
-    // Always bracketed. More than two operands are chained, which parses left-deep: ( ?a || ?b || ?c )
+      // Always bracketed. More than two operands are chained, which parses left-deep: ( ?a || ?b || ?c )
       const [ firstOperand, ...otherOperands ] = ast.args;
       F.printFilter(ast, () => PRINT_WORD('('));
       SUBRULE(expression, firstOperand);

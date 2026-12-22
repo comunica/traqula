@@ -43,10 +43,6 @@ export const query: SparqlGeneratorRule<'query', Query> = <const> {
 
 /**
  * [[7]](https://www.w3.org/TR/sparql11-query/#rSelectQuery)
- * Does not validate the projection: that depends on the trailing VALUES clause (18.2.4.3),
- * so {@link query} and `queryOrUpdate` validate it once that clause is parsed, see {@link validateQuery}.
- * Callers that invoke this rule directly should invoke `validateSelectQuery` on its result,
- * including the trailing VALUES clause, themselves.
  */
 export const selectQuery: SparqlGeneratorRule<'selectQuery', Omit<QuerySelect, HandledByBase>> = <const> {
   name: 'selectQuery',
@@ -106,7 +102,7 @@ export const constructQuery: SparqlGeneratorRule<'constructQuery', Omit<QueryCon
     const { astFactory: F, indentInc } = C;
     F.printFilter(ast, () => PRINT_ON_EMPTY('CONSTRUCT '));
     if (!F.isSourceLocationNoMaterialize(ast.where.loc)) {
-    // You are NOT in second case construct
+      // You are NOT in second case construct
       F.printFilter(ast, () => {
         C[traqulaIndentation] += indentInc;
         PRINT_WORD('{');
@@ -139,7 +135,7 @@ export const describeQuery: SparqlGeneratorRule<'describeQuery', Omit<QueryDescr
       F.printFilter(ast, () => PRINT_WORD('*'));
     } else {
       for (const variable of (<Exclude<QueryDescribe['variables'], [Wildcard]>> ast.variables)) {
-      // Separate the targets, otherwise `DESCRIBE ?s ex:a` would be generated as `DESCRIBE ?sex:a`
+        // Separate the targets, otherwise `DESCRIBE ?s ex:a` would be generated as `DESCRIBE ?sex:a`
         F.printFilter(ast, () => PRINT_WORD(''));
         SUBRULE(varOrTerm, variable);
       }

@@ -2,7 +2,6 @@ import type {
   ExpressionAggregate,
   SparqlGeneratorRule,
 } from '@traqula/ast-sparql-1-1';
-
 import { expression } from './expression.js';
 import { stringEscapedLexical } from './literals.js';
 

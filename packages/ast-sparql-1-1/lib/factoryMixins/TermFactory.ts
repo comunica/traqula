@@ -9,7 +9,7 @@ import type {
   TermLiteralStr,
   TermLiteralTyped,
   TermVariable,
-} from '../Sparql11types.js';
+} from '../sparql11Types.js';
 import type { Constructor } from './mixins.js';
 
 type NodeType = 'term';

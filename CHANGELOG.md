@@ -1,6 +1,13 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+<a name="v1.7.0"></a>
+## [v1.7.0](https://github.com/comunica/traqula/compare/v1.6.0...v1.7.0) - 2026-12-22
+
+* [Check BINDs without visiting nested groups again](https://github.com/comunica/traqula/commit/023567707e31cccb259bdea92ceadfcfdff50bfa)
+* [Merge commit from fork](https://github.com/comunica/traqula/commit/4029d35a0c870debefc318baaac699e9342e79f8)
+* [Translate negated property sets with several IRIs per direction in toAst (#285)](https://github.com/comunica/traqula/commit/6b67dccc3a90809b2eed5cde71a07ce9f075b468)
+
 <a name="v1.6.0"></a>
 ## [v1.6.0](https://github.com/comunica/traqula/compare/v1.5.0...v1.6.0) - 2026-12-15
 

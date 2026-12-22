@@ -7,7 +7,7 @@ This documentation page goes into detail on the AST structure used by Traqula an
 
 ## AST Structure
 
-The AST structure is declared using TypeScript types as a [tree](https://en.wikipedia.org/wiki/Tree_(abstract_data_type)) of [@traqula/core Nodes](../../packages/core/lib/types.ts#L37).
+The AST structure is declared using TypeScript types as a [tree](https://en.wikipedia.org/wiki/Tree_(abstract_data_type)) of [@traqula/core-ast Nodes](../../packages/core-ast/lib/types.ts#L37).
 The AST nodes contain the information to identify the _type_ and _subType_ of the AST-node, and also contain information to round-trip the node through the _SourceLocation information_.
 
 ### Source Location
@@ -40,9 +40,9 @@ This is what happens for Traqula's SPARQL parsers, and it's why you need to [ena
 ### SPARQL AST
 
 The SPARQL AST is declared as union type `Sparql11Nodes`
-[within @traqula/rules-sparql-1-1](../../packages/rules-sparql-1-1/lib/Sparql11types.ts).
+[within @traqula/ast-types-sparql](../../packages/ast-types-sparql/lib/sparql-1-1.ts).
 Additionally,
-the package contains [a factory](../../packages/rules-sparql-1-1/lib/astFactory.ts) simplifying the creation of AST nodes.
+`@traqula/ast-sparql-1-1` contains [a factory](../../packages/ast-sparql-1-1/lib/astFactory.ts) simplifying the creation of AST nodes.
 
 In the example bellow we parse a SPARQL query and append the prefix `ex:` to the list of prefixes:
 

@@ -22,24 +22,24 @@
       "require": "./dist/cjs/lib/index.js"
     },
     "./sparql-1-1": {
-      "types": "./dist/esm/lib/Sparql11types.d.ts",
-      "import": "./dist/esm/lib/Sparql11types.js",
-      "require": "./dist/cjs/lib/Sparql11types.js"
+      "types": "./dist/esm/lib/sparql-1-1.d.ts",
+      "import": "./dist/esm/lib/sparql-1-1.js",
+      "require": "./dist/cjs/lib/sparql-1-1.js"
     },
     "./sparql-1-2": {
-      "types": "./dist/esm/lib/sparql12Types.d.ts",
-      "import": "./dist/esm/lib/sparql12Types.js",
-      "require": "./dist/cjs/lib/sparql12Types.js"
+      "types": "./dist/esm/lib/sparql-1-2.d.ts",
+      "import": "./dist/esm/lib/sparql-1-2.js",
+      "require": "./dist/cjs/lib/sparql-1-2.js"
     }
   },
   "main": "dist/esm/lib/index.js",
   "typesVersions": {
     "*": {
       "sparql-1-1": [
-        "./dist/esm/lib/Sparql11types.d.ts"
+        "./dist/esm/lib/sparql-1-1.d.ts"
       ],
       "sparql-1-2": [
-        "./dist/esm/lib/sparql12Types.d.ts"
+        "./dist/esm/lib/sparql-1-2.d.ts"
       ]
     }
   },

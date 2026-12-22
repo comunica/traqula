@@ -3,7 +3,7 @@
 [![npm version](https://badge.fury.io/js/@traqula%2Fcore.svg)](https://www.npmjs.com/package/@traqula/core)
 
 Traqula core contains core components of Traqula.
-Most importantly, its [lexer builder](./lib/lexer-builder/LexerBuilder.ts), [parser builder](./lib/parser-builder/parserBuilder.ts), and [generator builder](./lib/generator-builder/generatorBuilder.ts);
+Most importantly, its [lexer builder](./lib/lexer-builder/LexerBuilder.ts), [parser builder](./lib/parser-builder/parserBuilder.ts), and [generator builder](../core-ast/lib/generator-builder/generatorBuilder.ts);
  as well as providing generic DAG transformers/ visitors.
 This library heavily relies on the amazing [Chevrotain package](https://chevrotain.io/docs/).
 Knowing the basics of that package will allow you to quickly generate your own grammars.
@@ -147,7 +147,7 @@ it might be good to test your parser by setting `skipValidations: false` in the 
 ### Generator Builder
 
 The generator builder function in much the same as the [parser builder](#parser-builder).
-Your builder expects objects of type [GeneratorRule](lib/generator-builder/generatorTypes.ts),
+Your builder expects objects of type [GeneratorRule](../core-ast/lib/generator-builder/generatorTypes.ts),
 containing the implementation of the generator in the `gImpl` member.
 The `gImpl` function gets essential functions to create a generator rule (capitalized members),
 returning a function that will get the AST and context, returning a string.

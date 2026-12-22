@@ -1,5 +1,5 @@
 import type { Localized, Node, Patch, Wrap } from '@traqula/core-ast';
-import type * as T11 from './Sparql11types.js';
+import type * as T11 from './sparql-1-1.js';
 
 export type Sparql12Nodes =
   | GraphRef

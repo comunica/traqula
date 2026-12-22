@@ -81,6 +81,11 @@ describe('algebraFactory edge cases', () => {
       // Child's input should be inlined into outer
       expect(result.input).toHaveLength(0);
     });
+
+    it('flattens a child with more inputs than fit in a single call', ({ expect }) => {
+      const child = AF.createUnion(Array.from({ length: 150_000 }, () => AF.createBgp([])));
+      expect(AF.createUnion([ child, AF.createBgp([]) ]).input).toHaveLength(150_001);
+    });
   });
 
   describe('algebraUtils.inScopeVariables with PATTERN graph as Variable', () => {

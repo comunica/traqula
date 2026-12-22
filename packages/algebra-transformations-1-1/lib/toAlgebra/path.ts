@@ -1,4 +1,5 @@
 import type * as RDF from '@rdfjs/types';
+import { appendAll } from '@traqula/core';
 import type { Path, PathPure, TermIri } from '@traqula/rules-sparql-1-1';
 import { Types } from '../algebra.js';
 import type { Algebra } from '../index.js';
@@ -120,10 +121,10 @@ AlgebraIndir<'simplifyPath', (Algebra.Pattern | Algebra.Path)[], [RDF.Term, Alge
       const result: (Algebra.Pattern | Algebra.Path)[] = [];
       for (const pathOfSeq of predicate.input.slice(0, -1)) {
         const joinVar = SUBRULE(generateFreshVar);
-        result.push(...SUBRULE(simplifyPath, iter, pathOfSeq, joinVar));
+        appendAll(result, SUBRULE(simplifyPath, iter, pathOfSeq, joinVar));
         iter = joinVar;
       }
-      result.push(...SUBRULE(simplifyPath, iter, predicate.input.at(-1)!, object));
+      appendAll(result, SUBRULE(simplifyPath, iter, predicate.input.at(-1)!, object));
       return result;
     }
 

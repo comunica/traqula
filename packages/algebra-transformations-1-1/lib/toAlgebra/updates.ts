@@ -5,6 +5,7 @@ import type {
   GraphRefDefault,
   GraphRefSpecific,
   PatternBgp,
+  Quads,
   Update,
   UpdateOperation,
   UpdateOperationDeleteData,
@@ -93,21 +94,22 @@ Algebra.Update,
       throw new Error('INSERT/DELETE operations are only supported with quads option enabled');
     }
 
-    const deleteTriples: Algebra.Pattern[] = [];
-    const insertTriples: Algebra.Pattern[] = [];
+    let deleteTriples: Algebra.Pattern[] = [];
+    let insertTriples: Algebra.Pattern[] = [];
     let where: Algebra.Operation | undefined;
+    const translateQuads = (quads: Quads[], graph?: RDF.NamedNode): Algebra.Pattern[] =>
+      quads.flatMap(quad => SUBRULE(translateUpdateTriplesBlock, quad, graph));
     if (F.isUpdateOperationDeleteData(op) || F.isUpdateOperationDeleteWhere(op)) {
-      deleteTriples.push(...op.data.flatMap(quad => SUBRULE(translateUpdateTriplesBlock, quad, undefined)));
+      deleteTriples = translateQuads(op.data);
       if (F.isUpdateOperationDeleteWhere(op)) {
         where = AF.createBgp(deleteTriples);
       }
     } else if (F.isUpdateOperationInsertData(op)) {
-      insertTriples.push(...op.data.flatMap(quad => SUBRULE(translateUpdateTriplesBlock, quad, undefined)));
+      insertTriples = translateQuads(op.data);
     } else {
-      deleteTriples.push(...op.delete.flatMap(quad =>
-        SUBRULE(translateUpdateTriplesBlock, quad, op.graph ? SUBRULE(translateNamed, op.graph) : op.graph)));
-      insertTriples.push(...op.insert.flatMap(quad =>
-        SUBRULE(translateUpdateTriplesBlock, quad, op.graph ? SUBRULE(translateNamed, op.graph) : op.graph)));
+      const graph = op.graph && SUBRULE(translateNamed, op.graph);
+      deleteTriples = translateQuads(op.delete, graph);
+      insertTriples = translateQuads(op.insert, graph);
       // An empty WHERE yields one empty solution, unlike the absent WHERE of DATA operations
       where = AF.createBgp([]);
       if (op.where.patterns.length > 0) {
@@ -115,9 +117,9 @@ Algebra.Update,
         const use: { default: RDF.NamedNode[]; named: RDF.NamedNode[] } = SUBRULE(translateDatasetClause, op.from);
         if (use.default.length > 0 || use.named.length > 0) {
           where = AF.createFrom(where, use.default, use.named);
-        } else if (F.isUpdateOperationModify(op) && op.graph) {
+        } else if (graph) {
           // This is equivalent
-          where = SUBRULE(recurseGraph, where, SUBRULE(translateNamed, op.graph), undefined);
+          where = SUBRULE(recurseGraph, where, graph, undefined);
         }
       }
     }

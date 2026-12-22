@@ -16,6 +16,14 @@ describe('astCoreFactory', () => {
       expect(loc).toMatchObject({ start: 10, end: 20 });
     });
 
+    it('sourceLocationOfElements spans the located elements of a list', ({ expect }) => {
+      const factory = new AstCoreFactory();
+      const hidden = factory.wrap('hidden', factory.sourceLocationNoMaterialize());
+      const located = [ 10, 20, 30 ].map(start => factory.wrap(start, factory.sourceLocationSource(start, start + 5)));
+      expect(factory.sourceLocationOfElements([ hidden, ...located, undefined, hidden ]))
+        .toEqual({ sourceLocationType: 'source', start: 10, end: 35 });
+    });
+
     it('sourceLocationStringReplace creates stringReplace location', ({ expect }) => {
       const factory = new AstCoreFactory({ tracksSourceLocation: true });
       const loc = factory.sourceLocationStringReplace('new content', 5, 15);

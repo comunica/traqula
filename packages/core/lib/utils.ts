@@ -24,6 +24,17 @@ export function createToken<Name extends string>(config: ITokenConfig & { name: 
 }
 
 /**
+ * Append items to an array. Spreading many items in a `push` call exceeds the maximum call stack size.
+ * @param target - The array to append to.
+ * @param items - The items to append.
+ */
+export function appendAll<T>(target: T[], items: readonly T[]): void {
+  for (const item of items) {
+    target.push(item);
+  }
+}
+
+/**
  * Patch a given type by changing the value-type of a specific key in the given object type.
  */
 export type Patch<T extends object, Patch extends {[Key in keyof T ]?: unknown }> =

@@ -106,7 +106,7 @@ export class AstFactory extends Sparql11Factory {
       predicate,
       object,
       annotations: annotations ?? [],
-      loc: loc ?? this.sourceLocation(subject, predicate, object, ...annotations ?? []),
+      loc: loc ?? this.sourceLocationOfElements([ subject, predicate, object, ...annotations ?? [] ]),
     };
   }
 

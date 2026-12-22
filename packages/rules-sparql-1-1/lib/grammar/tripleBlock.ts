@@ -1,5 +1,5 @@
 import type { IToken } from '@traqula/chevrotain';
-import { traqulaIndentation } from '@traqula/core';
+import { appendAll, traqulaIndentation } from '@traqula/core';
 import * as l from '../lexer/index.js';
 import type { SparqlGrammarRule, SparqlRule } from '../sparql11HelperTypes.js';
 import type {
@@ -31,7 +31,7 @@ SparqlGrammarRule<string, PatternBgp>['impl'] {
         parsedDot = false;
         const template = SUBRULE(triplesSameSubjectSubrule);
         ACTION(() => {
-          triples.push(...template);
+          appendAll(triples, template);
         });
         OPTION(() => {
           dotToken = CONSUME(l.symbols.dot);
@@ -39,7 +39,10 @@ SparqlGrammarRule<string, PatternBgp>['impl'] {
         });
       },
     });
-    return ACTION(() => C.astFactory.patternBgp(triples, C.astFactory.sourceLocation(...triples, dotToken)));
+    return ACTION(() => C.astFactory.patternBgp(
+      triples,
+      C.astFactory.sourceLocationOfElements([ ...triples, dotToken ]),
+    ));
   };
 }
 
@@ -202,7 +205,7 @@ function propertyListNotEmptyImplementation<T extends string>(
           });
 
           ACTION(() => {
-            result.push(...triples);
+            appendAll(result, triples);
           });
         },
       });

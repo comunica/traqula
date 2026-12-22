@@ -65,7 +65,7 @@ export function datasetClauseUsingStar<RuleName extends string>(
 
       return ACTION(() => C.astFactory.datasetClauses(
         clauses.map(clause => clause.val),
-        C.astFactory.sourceLocation(...clauses),
+        C.astFactory.sourceLocationOfElements(clauses),
       ));
     },
     gImpl: ({ SUBRULE, PRINT_WORD }) => (ast, { astFactory: F }) => {

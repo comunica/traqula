@@ -126,7 +126,7 @@ export const selectQuery: SparqlRule<'selectQuery', Omit<QuerySelect, HandledByB
       variables: ast.variables,
       distinct: ast.distinct,
       reduced: ast.reduced,
-    }, F.sourceLocation(...ast.variables)));
+    }, F.sourceLocationOfElements(ast.variables)));
     SUBRULE(datasetClauseStar, ast.datasets);
     SUBRULE(whereClause, F.wrap(ast.where, ast.where.loc));
     SUBRULE(solutionModifier, ast.solutionModifiers);
@@ -388,7 +388,7 @@ export const describeQuery: SparqlRule<'describeQuery', Omit<QueryDescribe, Hand
       datasets: from,
       ...(where && { where: where.val }),
       solutionModifiers: modifiers,
-      loc: C.astFactory.sourceLocation(
+      loc: C.astFactory.sourceLocationOfElements([
         describe,
         ...variables,
         from,
@@ -397,7 +397,7 @@ export const describeQuery: SparqlRule<'describeQuery', Omit<QueryDescribe, Hand
         modifiers.having,
         modifiers.order,
         modifiers.limitOffset,
-      ),
+      ]),
     }));
   },
   gImpl: ({ SUBRULE, PRINT_WORD, PRINT_ON_EMPTY }) => (ast, { astFactory: F }) => {

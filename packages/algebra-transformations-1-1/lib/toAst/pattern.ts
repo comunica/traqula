@@ -1,3 +1,4 @@
+import { appendAll } from '@traqula/core';
 import type {
   Pattern,
   PatternBgp,
@@ -247,9 +248,8 @@ export const translateAlgGroup: AstIndir<'translateGroup', Pattern | Pattern[], 
       input = input.input;
     }
     const pattern = SUBRULE(translateAlgPatternNew, input);
-    const aggs = op.aggregates.map(x => SUBRULE(translateAlgBoundAggregate, x));
-    aggregates.push(...aggs);
-    group.push(...op.variables);
+    appendAll(aggregates, op.aggregates.map(x => SUBRULE(translateAlgBoundAggregate, x)));
+    appendAll(group, op.variables);
     return pattern;
   },
 };
@@ -285,7 +285,7 @@ export const translateAlgJoin: AstIndir<'translateJoin', Pattern[], [Algebra.Joi
       if (!F.isPatternBgp(val) || result.length === 0 || !F.isPatternBgp(lastResult!)) {
         result.push(val);
       } else {
-        lastResult.triples.push(...val.triples);
+        appendAll(lastResult.triples, val.triples);
       }
     }
     return result;

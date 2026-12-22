@@ -1,5 +1,6 @@
 import type * as RDF from '@rdfjs/types';
 import type { PreOrderMappingReturn } from '@traqula/core';
+import { appendAll } from '@traqula/core';
 import type {
   BasicGraphPattern,
   Expression,
@@ -201,7 +202,7 @@ export const findAlgSubqueryCut: AstIndir<'findSubqueryCut', AlgSubqueryCut | un
       if (input.type === types.EXTEND) {
         chainExtends.push(input);
       } else {
-        orderingExpressions.push(...input.expressions);
+        appendAll(orderingExpressions, input.expressions);
       }
       input = input.input;
     }

@@ -1,4 +1,5 @@
 import type * as RDF from '@rdfjs/types';
+import { appendAll } from '@traqula/core';
 import { DataFactory } from 'rdf-data-factory';
 import { stringToTerm } from 'rdf-string';
 import * as A from './algebra.js';
@@ -392,7 +393,7 @@ export class AlgebraFactory {
     const newChildren: A.Operation[] = [];
     for (const child of children) {
       if (child.type === type && (!subType || subType === child.subType)) {
-        newChildren.push(...(<A.Multi> child).input);
+        appendAll(newChildren, (<A.Multi> child).input);
       } else {
         newChildren.push(child);
       }

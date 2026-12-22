@@ -74,9 +74,7 @@ export const queryOrUpdate: SparqlRule<'queryOrUpdate', SparqlQuery> = {
         const update = ACTION(() => ({
           type: 'update',
           updates,
-          loc: C.astFactory.sourceLocation(
-            ...updates.flatMap(x => [ ...x.context, x.operation ]),
-          ),
+          loc: C.astFactory.sourceLocationOfElements(updates.flatMap(x => [ ...x.context, x.operation ])),
         } satisfies Update));
         SUBRULE(validateUpdate, update);
         return update;

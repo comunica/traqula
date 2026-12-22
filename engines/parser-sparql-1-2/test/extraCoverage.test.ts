@@ -130,6 +130,17 @@ describe('extra parser-sparql-1-2 coverage', () => {
     });
   });
 
+  it('locates a triple with more annotations than fit in a single call', ({ expect }) => {
+    const triple = `?s ?p ?o${' ~ ?r'.repeat(150_000)}`;
+    const locatingParser = new Parser({
+      lexerConfig: { positionTracking: 'full' },
+      defaultContext: { astFactory: new AstFactory() },
+    });
+    const query = <any> locatingParser.parse(`SELECT * { ${triple} }`);
+    expect(query.where.patterns[0].triples[0].loc)
+      .toMatchObject({ sourceLocationType: 'source', start: 11, end: 11 + triple.length });
+  });
+
   describe('prototype-key reserved-name bypass (security fix)', () => {
     // Object.prototype property names like 'constructor', 'toString', '__proto__', etc.
     // must not bypass the "Unknown prefix" guard even though they exist on plain {}.

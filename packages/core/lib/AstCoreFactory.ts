@@ -58,6 +58,16 @@ export class AstCoreFactory implements AstCoreFactoryArgs {
    * The provided arguments should be in order of occurrence in the string.
    */
   public sourceLocation(...elements: (undefined | IToken | Localized)[]): SourceLocation {
+    return this.sourceLocationOfElements(elements);
+  }
+
+  /**
+   * Like {@link sourceLocation}, for lists of any length:
+   * spreading many elements in a call exceeds the maximum call stack size.
+   * @param elements - The contained elements, in order of occurrence in the string.
+   * @return the source location that spans the elements.
+   */
+  public sourceLocationOfElements(elements: readonly (undefined | IToken | Localized)[]): SourceLocation {
     if (!this.tracksSourceLocation) {
       return this.gen();
     }

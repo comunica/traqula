@@ -1,4 +1,5 @@
 import type * as RDF from '@rdfjs/types';
+import { appendAll } from '@traqula/core';
 import type {
   DatasetClauses,
   Pattern,
@@ -104,7 +105,7 @@ export const translateAlgOrderBy: AstIndir<'translateOrderBy', Pattern | Pattern
     if (!project) {
       return SUBRULE(translateAlgInOwnSubquery, op);
     }
-    order.push(...op.expressions);
+    appendAll(order, op.expressions);
     return SUBRULE(translateAlgPatternNew, op.input);
   },
 };

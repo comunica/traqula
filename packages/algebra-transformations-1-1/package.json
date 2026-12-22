@@ -39,8 +39,9 @@
     "build:cjs": "node \"../../node_modules/typescript/bin/tsc\" -b tsconfig.cjs.json"
   },
   "dependencies": {
-    "@traqula/core": "^1.6.0",
-    "@traqula/rules-sparql-1-1": "^1.7.0",
+    "@traqula/algebra-types-sparql": "^1.6.0",
+    "@traqula/ast-sparql-1-1": "^1.6.0",
+    "@traqula/core-ast": "^1.6.0",
     "fast-deep-equal": "^3.1.3",
     "rdf-data-factory": "^2.0.1",
     "rdf-string": "^2.0.0"

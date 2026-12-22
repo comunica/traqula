@@ -4,31 +4,18 @@
  * Rules in this module redefine the return type of core grammar rules.
  * It is therefore essential that the parser retypes the rules from the core grammar.
  */
-import type { RuleDefReturn, Wrap } from '@traqula/core';
-import { traqulaIndentation } from '@traqula/core';
-import {
-  CommonIRIs,
-  funcExpr1,
-  funcExpr3,
-  gram as S11,
-  groupVariablesOfContext,
-  lex as l11,
-} from '@traqula/rules-sparql-1-1';
-import type * as T11 from '@traqula/rules-sparql-1-1';
-import * as l12 from './lexer.js';
-import { decodeUchar } from './parserUtils.js';
-import type { SparqlGeneratorRule, SparqlGrammarRule, SparqlRule } from './sparql12HelperTypes.js';
+import { CommonIRIs, groupVariablesOfContext } from '@traqula/ast-sparql-1-1';
+import type * as T11 from '@traqula/ast-sparql-1-1';
 import type {
   Annotation,
   ContextDefinition,
   ContextDefinitionVersion,
   Expression,
   GraphNode,
-  GraphTerm,
   Pattern,
-  PatternBgp,
   PatternValues,
   QuerySelect,
+  SparqlGeneratorRule,
   SubSelect,
   Term,
   TermBlank,
@@ -39,13 +26,19 @@ import type {
   TripleCollectionBlankNodeProperties,
   TripleCollectionReifiedTriple,
   TripleNesting,
-} from './sparql12Types.js';
+} from '@traqula/ast-sparql-1-2';
 import {
+  decodeUchar,
   checkNote13,
   langTagHasCorrectRange,
   queryProjectionIsGood,
   valuesVariablesAreUnique,
-} from './validators.js';
+} from '@traqula/ast-sparql-1-2';
+import type { RuleDefReturn, Wrap } from '@traqula/core';
+import { gram as generatorRules12 } from '@traqula/generator-rules-sparql-1-2';
+import { funcExpr1, funcExpr3, gram as S11, lex as l11 } from '@traqula/rules-sparql-1-1';
+import * as l12 from './lexer.js';
+import type { SparqlGrammarRule, SparqlRule } from './sparql12HelperTypes.js';
 
 /**
  *[[7]](https://www.w3.org/TR/sparql12-query/#rVersionDecl)
@@ -58,11 +51,7 @@ export const versionDecl: SparqlRule<'versionDecl', ContextDefinitionVersion> = 
     return ACTION(() =>
       C.astFactory.contextDefinitionVersion(identifier.val, C.astFactory.sourceLocation(versionToken, identifier)));
   },
-  gImpl: ({ PRINT_ON_OWN_LINE }) => (ast, { astFactory: F }) => {
-    F.printFilter(ast, () => {
-      PRINT_ON_OWN_LINE('VERSION ', `${S11.stringEscapedLexical(ast.version)}`);
-    });
-  },
+  gImpl: generatorRules12.versionDecl.gImpl,
 };
 
 /**
@@ -178,17 +167,7 @@ export const prologue: SparqlRule<'prologue', ContextDefinition[]> = {
     ]));
     return result;
   },
-  gImpl: ({ SUBRULE }) => (ast, { astFactory: F }) => {
-    for (const context of ast) {
-      if (F.isContextDefinitionBase(context)) {
-        SUBRULE(S11.baseDecl, context);
-      } else if (F.isContextDefinitionPrefix(context)) {
-        SUBRULE(S11.prefixDecl, context);
-      } else {
-        SUBRULE(versionDecl, context);
-      }
-    }
-  },
+  gImpl: generatorRules12.prologue.gImpl,
 };
 
 function reifiedTripleBlockImpl<T extends string>(name: T, allowPath: boolean):
@@ -352,16 +331,7 @@ function annotationImpl<T extends string>(name: T, allowPaths: boolean): SparqlR
       });
       return annotations;
     },
-    gImpl: ({ SUBRULE, PRINT_WORD }) => (ast, { astFactory: F }) => {
-      for (const annotation of ast) {
-        if (F.isTripleCollectionBlankNodeProperties(annotation)) {
-          SUBRULE(annotationBlockPath, annotation);
-        } else {
-          F.printFilter(annotation, () => PRINT_WORD('~'));
-          SUBRULE(graphNodePath, annotation.val);
-        }
-      }
-    },
+    gImpl: (allowPaths ? generatorRules12.annotationPath : generatorRules12.annotation).gImpl,
   };
 }
 /**
@@ -392,46 +362,7 @@ function annotationBlockImpl<T extends string>(name: T, allowPaths: boolean):
         C.astFactory.sourceLocation(open, close),
       ));
     },
-    gImpl: ({ SUBRULE, PRINT_WORD, HANDLE_LOC, NEW_LINE, PRINT_ON_OWN_LINE }) => (ast, C) => {
-      const { astFactory: F, indentInc } = C;
-      F.printFilter(ast, () => {
-        PRINT_WORD('{|');
-        if (ast.triples.length > 1) {
-          C[traqulaIndentation] += indentInc;
-          NEW_LINE();
-        }
-      });
-
-      function printTriple(triple: TripleNesting): void {
-        HANDLE_LOC(triple, () => {
-          if (F.isTerm(triple.predicate)) {
-            SUBRULE(graphNodePath, triple.predicate);
-          } else {
-            SUBRULE(S11.pathGenerator, triple.predicate, undefined);
-          }
-          F.printFilter(triple, () => PRINT_WORD(''));
-          SUBRULE(graphNodePath, triple.object);
-        });
-      }
-
-      const [ head, ...tail ] = ast.triples;
-      printTriple(head);
-      for (const triple of tail) {
-        F.printFilter(ast, () => {
-          PRINT_WORD(';');
-          NEW_LINE();
-        });
-        printTriple(triple);
-      }
-
-      F.printFilter(ast, () => {
-        if (ast.triples.length > 1) {
-          PRINT_ON_OWN_LINE('|}');
-        } else {
-          PRINT_WORD('|}');
-        }
-      });
-    },
+    gImpl: (allowPaths ? generatorRules12.annotationBlockPath : generatorRules12.annotationBlock).gImpl,
   };
 }
 /**
@@ -464,16 +395,7 @@ export const graphNodePath: SparqlRule<'graphNodePath', GraphNode> = <const> {
     { ALT: () => S11.graphNodePath.impl($)(C) },
     { ALT: () => $.SUBRULE(reifiedTriple) },
   ]),
-  gImpl: ($) => {
-    const graphNodePath11 = S11.graphNodePath.gImpl($);
-    return (ast, C) => {
-      if (C.astFactory.isTripleCollectionReifiedTriple(ast)) {
-        $.SUBRULE(reifiedTriple, ast);
-      } else {
-        graphNodePath11(<T11.Term | T11.TripleCollection> ast, C);
-      }
-    };
-  },
+  gImpl: generatorRules12.graphNodePath.gImpl,
 };
 
 /**
@@ -525,24 +447,7 @@ export const reifiedTriple: SparqlRule<'reifiedTriple', TripleCollectionReifiedT
       );
     });
   },
-  gImpl: ({ SUBRULE, PRINT_WORD }) => (ast, { astFactory: F }) => {
-    F.printFilter(ast, () => PRINT_WORD('<<'));
-    const triple = ast.triples[0];
-    SUBRULE(graphNodePath, triple.subject);
-
-    F.printFilter(ast, () => PRINT_WORD(''));
-    if (F.isPathPure(triple.predicate)) {
-      SUBRULE(S11.pathGenerator, triple.predicate, undefined);
-    } else {
-      SUBRULE(graphNodePath, triple.predicate);
-    }
-
-    F.printFilter(ast, () => PRINT_WORD(''));
-    SUBRULE(graphNodePath, triple.object);
-
-    SUBRULE(annotationPath, [ F.wrap(ast.identifier, ast.identifier.loc) ]);
-    F.printFilter(ast, () => PRINT_WORD('>>'));
-  },
+  gImpl: generatorRules12.reifiedTriple.gImpl,
 };
 
 /**
@@ -586,15 +491,7 @@ export const tripleTerm: SparqlRule<'tripleTerm', TermTriple> = <const> {
     const close = CONSUME(l12.tripleTermClose);
     return ACTION(() => C.astFactory.termTriple(subject, predicate, object, C.astFactory.sourceLocation(open, close)));
   },
-  gImpl: ({ SUBRULE, PRINT_WORD }) => (ast, { astFactory: F }) => {
-    F.printFilter(ast, () => PRINT_WORD('<<('));
-    SUBRULE(graphNodePath, ast.subject);
-    F.printFilter(ast, () => PRINT_WORD(''));
-    SUBRULE(graphNodePath, ast.predicate);
-    F.printFilter(ast, () => PRINT_WORD(''));
-    SUBRULE(graphNodePath, ast.object);
-    F.printFilter(ast, () => PRINT_WORD(')>>'));
-  },
+  gImpl: generatorRules12.tripleTerm.gImpl,
 };
 
 /**
@@ -917,76 +814,11 @@ export const unaryExpression: SparqlGrammarRule<(typeof S11.unaryExpression)['na
 /**
  * OVERRIDING RULE: {@link S11.triplesBlock}.
  */
-export const generateTriplesBlock: SparqlGeneratorRule<'triplesBlock', PatternBgp> = {
-  name: 'triplesBlock',
-  gImpl: ({ SUBRULE, PRINT_WORD, NEW_LINE, HANDLE_LOC }) => (ast, { astFactory: F }) => {
-    for (const [ index, triple ] of ast.triples.entries()) {
-      HANDLE_LOC(triple, () => {
-        const nextTriple = ast.triples.at(index + 1);
-        if (F.isTripleCollection(triple)) {
-          SUBRULE(graphNodePath, triple);
-          // A top level tripleCollection block means that it is either not used in a triple
-          //   - or is the subject of a triple. In case it is the subject,
-          //   the identifier of the block will be the subject of the next triple and that subject is not materialized.
-          const isSubjectOfTriple = nextTriple?.type === 'triple' &&
-            F.isSourceLocationNoMaterialize(nextTriple.subject.loc);
-          if (!isSubjectOfTriple) {
-            F.printFilter(triple, () => {
-              PRINT_WORD('.');
-              NEW_LINE();
-            });
-          }
-        } else {
-          // Subject
-          SUBRULE(graphNodePath, triple.subject);
-          F.printFilter(ast, () => PRINT_WORD(''));
-          // Predicate
-          if (F.isPathPure(triple.predicate)) {
-            SUBRULE(S11.pathGenerator, triple.predicate, undefined);
-          } else {
-            SUBRULE(graphNodePath, triple.predicate);
-          }
-          F.printFilter(ast, () => PRINT_WORD(''));
-          // Object
-          SUBRULE(graphNodePath, triple.object);
-          SUBRULE(annotationPath, triple.annotations ?? []);
-
-          // If no more things, or a top level collection (only possible if new block was part), or new subject: add DOT
-          if (nextTriple === undefined || F.isTripleCollection(nextTriple) ||
-            !F.isSourceLocationNoMaterialize(nextTriple.subject.loc)) {
-            F.printFilter(ast, () => {
-              PRINT_WORD('.');
-              NEW_LINE();
-            });
-          } else if (F.isSourceLocationNoMaterialize(nextTriple.predicate.loc)) {
-            F.printFilter(ast, () => PRINT_WORD(','));
-          } else {
-            F.printFilter(ast, () => {
-              PRINT_WORD(';');
-              NEW_LINE();
-            });
-          }
-        }
-      });
-    }
-  },
-};
+export const generateTriplesBlock = generatorRules12.generateTriplesBlock;
 
 /**
  * OVERRIDING RULE: {@link S11.graphTerm}.
  * No retyping is needed since the return type is the same
  * [[149]](https://www.w3.org/TR/sparql12-query/#rRDFLiteral)
  */
-export const generateGraphTerm: SparqlGeneratorRule<'graphTerm', GraphTerm> = {
-  name: 'graphTerm',
-  gImpl: ($) => {
-    const graphTerm11 = S11.graphTerm.gImpl($);
-    return (ast, C) => {
-      if (C.astFactory.isTermTriple(ast)) {
-        $.SUBRULE(tripleTerm, ast);
-      } else {
-        graphTerm11(ast, C);
-      }
-    };
-  },
-};
+export const generateGraphTerm = generatorRules12.generateGraphTerm;

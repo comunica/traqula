@@ -1,9 +1,5 @@
-import type { IToken } from '@traqula/chevrotain';
-import type { Localized, RuleDefReturn, Wrap } from '@traqula/core';
-import { traqulaIndentation } from '@traqula/core';
-import * as l from '../lexer/index.js';
-import type { SparqlGrammarRule, SparqlRule } from '../sparql11HelperTypes.js';
 import type {
+  HandledByBase,
   PatternBgp,
   PatternBind,
   PatternValues,
@@ -15,13 +11,17 @@ import type {
   SubSelect,
   TermIri,
   TermVariable,
-  Wildcard,
-} from '../Sparql11types.js';
+} from '@traqula/ast-sparql-1-1';
+import type { IToken } from '@traqula/chevrotain';
+import type { Localized, RuleDefReturn, Wrap } from '@traqula/core';
+import { gram as generatorRules } from '@traqula/generator-rules-sparql-1-1';
+import * as l from '../lexer/index.js';
+import type { SparqlGrammarRule, SparqlRule } from '../sparql11HelperTypes.js';
 import { datasetClauseStar } from './dataSetClause.js';
 import { expression } from './expression.js';
-import { prologue, var_, varOrIri, varOrTerm } from './general.js';
+import { prologue, var_, varOrIri } from './general.js';
 import { solutionModifier } from './solutionModifier.js';
-import { triplesBlock, triplesTemplate } from './tripleBlock.js';
+import { triplesTemplate } from './tripleBlock.js';
 import { validateQuery, validateSubSelect } from './validation.js';
 import { inlineData, whereClause } from './whereClause.js';
 
@@ -33,7 +33,7 @@ export const queryUnit: SparqlGrammarRule<'queryUnit', Query> = <const> {
   impl: ({ SUBRULE }) => () => SUBRULE(query),
 };
 
-export type HandledByBase = 'type' | 'context' | 'values';
+export type { HandledByBase } from '@traqula/ast-sparql-1-1';
 
 /**
  * [[2]](https://www.w3.org/TR/sparql11-query/#rQuery)
@@ -69,21 +69,7 @@ export const query: SparqlRule<'query', Query> = <const> {
     SUBRULE(validateQuery, result);
     return result;
   },
-  gImpl: ({ SUBRULE }) => (ast, { astFactory: F }) => {
-    SUBRULE(prologue, ast.context);
-    if (F.isQuerySelect(ast)) {
-      SUBRULE(selectQuery, ast);
-    } else if (F.isQueryConstruct(ast)) {
-      SUBRULE(constructQuery, ast);
-    } else if (F.isQueryDescribe(ast)) {
-      SUBRULE(describeQuery, ast);
-    } else {
-      SUBRULE(askQuery, ast);
-    }
-    if (ast.values) {
-      SUBRULE(inlineData, ast.values);
-    }
-  },
+  gImpl: generatorRules.query.gImpl,
 };
 
 /**
@@ -121,16 +107,7 @@ export const selectQuery: SparqlRule<'selectQuery', Omit<QuerySelect, HandledByB
     });
     return result;
   },
-  gImpl: ({ SUBRULE }) => (ast, { astFactory: F }) => {
-    SUBRULE(selectClause, F.wrap({
-      variables: ast.variables,
-      distinct: ast.distinct,
-      reduced: ast.reduced,
-    }, F.sourceLocation(...ast.variables)));
-    SUBRULE(datasetClauseStar, ast.datasets);
-    SUBRULE(whereClause, F.wrap(ast.where, ast.where.loc));
-    SUBRULE(solutionModifier, ast.solutionModifiers);
-  },
+  gImpl: generatorRules.selectQuery.gImpl,
 };
 
 /**
@@ -251,31 +228,7 @@ export const selectClause: SparqlRule<'selectClause', Wrap<Pick<QuerySelect, 'va
     ACTION(() => !couldParseAgg && C.parseMode.delete('canParseAggregate'));
     return ACTION(() => C.astFactory.wrap(val, C.astFactory.sourceLocation(select, last)));
   },
-  gImpl: ({ SUBRULE, PRINT_WORD, PRINT_ON_EMPTY }) => (ast, { astFactory: F }) => {
-    F.printFilter(ast, () => {
-      PRINT_ON_EMPTY('SELECT ');
-      if (ast.val.distinct) {
-        PRINT_WORD('DISTINCT');
-      } else if (ast.val.reduced) {
-        PRINT_WORD('REDUCED');
-      }
-    });
-    for (const variable of ast.val.variables) {
-      if (F.isWildcard(variable)) {
-        F.printFilter(ast, () => PRINT_WORD('*'));
-      } else if (F.isTerm(variable)) {
-        SUBRULE(var_, variable);
-      } else {
-        F.printFilter(ast, () => PRINT_WORD('('));
-        SUBRULE(expression, variable.expression);
-        F.printFilter(ast, () => PRINT_WORD('AS'));
-        SUBRULE(var_, variable.variable);
-        F.printFilter(ast, () => PRINT_WORD(')'));
-      }
-      F.printFilter(ast, () => PRINT_WORD(''));
-    }
-    F.printFilter(ast, () => PRINT_WORD(''));
-  },
+  gImpl: generatorRules.selectClause.gImpl,
 
 };
 
@@ -333,30 +286,7 @@ export const constructQuery: SparqlRule<'constructQuery', Omit<QueryConstruct, H
       } },
     ]);
   },
-  gImpl: ({ SUBRULE, PRINT_WORD, PRINT_ON_EMPTY, PRINT_ON_OWN_LINE, NEW_LINE }) => (ast, C) => {
-    const { astFactory: F, indentInc } = C;
-    F.printFilter(ast, () => PRINT_ON_EMPTY('CONSTRUCT '));
-    if (!F.isSourceLocationNoMaterialize(ast.where.loc)) {
-      // You are NOT in second case construct
-      F.printFilter(ast, () => {
-        C[traqulaIndentation] += indentInc;
-        PRINT_WORD('{');
-        NEW_LINE();
-      });
-      SUBRULE(triplesBlock, ast.template);
-      F.printFilter(ast, () => {
-        C[traqulaIndentation] -= indentInc;
-        PRINT_ON_OWN_LINE('}');
-      });
-    }
-    SUBRULE(datasetClauseStar, ast.datasets);
-    if (F.isSourceLocationNoMaterialize(ast.where.loc)) {
-      SUBRULE(whereClause, F.wrap(F.patternGroup([ ast.template ], ast.template.loc), ast.template.loc));
-    } else {
-      SUBRULE(whereClause, F.wrap(ast.where, ast.where.loc));
-    }
-    SUBRULE(solutionModifier, ast.solutionModifiers);
-  },
+  gImpl: generatorRules.constructQuery.gImpl,
 };
 
 /**
@@ -400,23 +330,7 @@ export const describeQuery: SparqlRule<'describeQuery', Omit<QueryDescribe, Hand
       ),
     }));
   },
-  gImpl: ({ SUBRULE, PRINT_WORD, PRINT_ON_EMPTY }) => (ast, { astFactory: F }) => {
-    F.printFilter(ast, () => PRINT_ON_EMPTY('DESCRIBE '));
-    if (F.isWildcard(ast.variables[0])) {
-      F.printFilter(ast, () => PRINT_WORD('*'));
-    } else {
-      for (const variable of (<Exclude<QueryDescribe['variables'], [Wildcard]>> ast.variables)) {
-        // Separate the targets, otherwise `DESCRIBE ?s ex:a` would be generated as `DESCRIBE ?sex:a`
-        F.printFilter(ast, () => PRINT_WORD(''));
-        SUBRULE(varOrTerm, variable);
-      }
-    }
-    SUBRULE(datasetClauseStar, ast.datasets);
-    if (ast.where) {
-      SUBRULE(whereClause, F.wrap(ast.where, ast.loc));
-    }
-    SUBRULE(solutionModifier, ast.solutionModifiers);
-  },
+  gImpl: generatorRules.describeQuery.gImpl,
 };
 
 /**
@@ -446,12 +360,7 @@ export const askQuery: SparqlRule<'askQuery', Omit<QueryAsk, HandledByBase>> = <
       ),
     } satisfies RuleDefReturn<typeof askQuery>));
   },
-  gImpl: ({ SUBRULE, PRINT_ON_EMPTY }) => (ast, { astFactory: F }) => {
-    F.printFilter(ast, () => PRINT_ON_EMPTY('ASK '));
-    SUBRULE(datasetClauseStar, ast.datasets);
-    SUBRULE(whereClause, F.wrap(ast.where, ast.loc));
-    SUBRULE(solutionModifier, ast.solutionModifiers);
-  },
+  gImpl: generatorRules.askQuery.gImpl,
 };
 
 /**

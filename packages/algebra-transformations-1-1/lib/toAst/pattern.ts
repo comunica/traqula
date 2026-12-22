@@ -1,3 +1,4 @@
+import type * as Algebra from '@traqula/algebra-types-sparql/sparql-1-1';
 import type {
   Pattern,
   PatternBgp,
@@ -8,8 +9,7 @@ import type {
   PatternValues,
   QueryBase,
   ValuePatternRow,
-} from '@traqula/rules-sparql-1-1';
-import type * as Algebra from '../algebra.js';
+} from '@traqula/ast-sparql-1-1';
 import { defaultAlgebraTransformer, types } from '../toAlgebra/index.js';
 import { inScopeVariables } from '../util.js';
 import type { AstIndir } from './core.js';

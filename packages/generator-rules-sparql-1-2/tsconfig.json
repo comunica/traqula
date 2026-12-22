@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "rootDir": ".",
+    "outDir": "dist/esm"
+  },
+  "references": [
+    { "path": "../ast-sparql-1-1" },
+    { "path": "../ast-sparql-1-2" },
+    { "path": "../core-ast" },
+    { "path": "../generator-rules-sparql-1-1" }
+  ],
+  "include": ["lib/**/*.ts", "test/**/*.ts"],
+  "exclude": ["dist/**"]
+}

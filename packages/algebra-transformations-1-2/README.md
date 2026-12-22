@@ -2,7 +2,9 @@
 
 [![npm version](https://badge.fury.io/js/@traqula%2Falgebra-transformations-1-2.svg)](https://www.npmjs.com/package/@traqula/algebra-transformations-1-2)
 
-Traqula algebra transformations 1.2 contains transformation functions for translating the [Traqula AST for SPARQL 1.2](../rules-sparql-1-2) into SPARQL Algebra. These transformation definitions extend the [SPARQL 1.1 transformations](../algebra-transformations-1-1) with support for SPARQL 1.2 features such as reified triples and triple terms.
+Traqula algebra transformations 1.2 contains transformation functions for translating the [Traqula AST for SPARQL 1.2](../ast-sparql-1-2) into SPARQL Algebra. These transformation definitions extend the [SPARQL 1.1 transformations](../algebra-transformations-1-1) with support for SPARQL 1.2 features such as reified triples and triple terms.
+
+This package re-exports the SPARQL 1.2 types of [`@traqula/algebra-types-sparql`](../algebra-types-sparql).
 
 ## Installation
 

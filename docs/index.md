@@ -6,16 +6,26 @@ Traqula does currently NOT support streaming parsing, making it ill-suited for c
 
 ## Architecture Overview
 
-Traqula is organized as a monorepo with two categories of packages:
+Traqula is organized as a monorepo with the following packages:
 
 ```
-@traqula/core                  ← Builder pattern framework (ParserBuilder,
-│                                 GeneratorBuilder, IndirBuilder, LexerBuilder,
-│                                 Transformers, AST types)
+@traqula/core-ast              ← Core AST types, transformers,
+│                                 GeneratorBuilder and IndirBuilder
 │
-├─ @traqula/chevrotain          ← Chevrotain wrapper (ESM + CJS)
+├─ @traqula/core               ← Builder pattern framework: re-exports core-ast,
+│   │                             adds ParserBuilder and LexerBuilder
+│   └─ @traqula/chevrotain      ← Chevrotain wrapper (ESM + CJS)
 │
-├─ @traqula/rules-sparql-1-1    ← SPARQL 1.1 grammar rules, AST types, factory
+├─ @traqula/ast-types-sparql   ← SPARQL 1.1 and 1.2 AST types
+│   └─ @traqula/ast-sparql-1-1     ← SPARQL 1.1 AST factory, transformer, validators
+│       └─ @traqula/ast-sparql-1-2
+│
+├─ @traqula/algebra-types-sparql  ← SPARQL 1.1 and 1.2 algebra types
+│
+├─ @traqula/generator-rules-sparql-1-1  ← SPARQL 1.1 generator rules
+│   └─ @traqula/generator-rules-sparql-1-2
+│
+├─ @traqula/rules-sparql-1-1   ← SPARQL 1.1 grammar rules and lexer; re-exports ast-sparql-1-1
 │   ├─ @traqula/rules-sparql-1-2     ← Extends 1.1 for SPARQL 1.2
 │   └─ @traqula/rules-sparql-1-1-adjust  ← Extends 1.1 with ADJUST function
 │
@@ -28,7 +38,9 @@ Traqula is organized as a monorepo with two categories of packages:
     └─ @traqula/algebra-sparql-1-1, 1-2
 ```
 
-**Core** provides the builder infrastructure. **Rules packages** define grammar rules and AST types for specific languages. **Engines** are ready-to-use parser/generator/transformer configurations built from those rules.
+**Core** provides the builder infrastructure. **AST** and **algebra packages** define the types of specific languages, and the factories, validators and transformations for them. **Rules packages** define their grammar and generator rules. **Engines** are ready-to-use parser/generator/transformer configurations built from those packages.
+
+Only the parser packages (`@traqula/core`, `@traqula/rules-*` and `@traqula/parser-*`) depend on [Chevrotain](https://chevrotain.io/docs/).
 
 Dependent projects typically import an engine's builder (e.g., `sparql12ParserBuilder`) and extend it with custom rules using `addRule()`, `patchRule()`, and `deleteRule()`.
 

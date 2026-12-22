@@ -1,6 +1,7 @@
 import type { ILexerConfig, TokenType } from '@traqula/chevrotain';
 import { Lexer } from '@traqula/chevrotain';
-import type { CheckOverlap, NamedToken } from '../utils.js';
+import type { CheckOverlap } from '@traqula/core-ast';
+import type { NamedToken } from '../utils.js';
 
 /**
  * Builder for constructing Chevrotain lexers with type-safe token management.

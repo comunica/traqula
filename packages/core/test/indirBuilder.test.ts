@@ -13,7 +13,16 @@ describe('indirBuilder', () => {
       expect(() => builder.addRuleRedundant(ruleA)).not.toThrow();
     });
 
-    it('throws when a different rule object has the same name', ({ expect }) => {
+    it('is idempotent when another rule object with the same fun is added', ({ expect }) => {
+      const ruleA: IndirDef<Record<string, never>, 'ruleA', string, []> = {
+        name: 'ruleA',
+        fun: () => _ctx => 'a',
+      };
+      const builder = IndirBuilder.create([ ruleA ]);
+      expect(() => builder.addRuleRedundant({ ...ruleA })).not.toThrow();
+    });
+
+    it('throws when a rule with a different fun has the same name', ({ expect }) => {
       const ruleA: IndirDef<Record<string, never>, 'ruleA', string, []> = {
         name: 'ruleA',
         fun: () => _ctx => 'a',
@@ -108,6 +117,17 @@ describe('indirBuilder', () => {
       const merged = builderA.merge(builderB, <const> []);
       const built = <any>merged.build();
       expect(built.ruleA({})).toBe('a');
+    });
+
+    it('merges without error when both builders have a rule with the same fun', ({ expect }) => {
+      const ruleA: IndirDef<Record<string, never>, 'ruleA', string, []> = {
+        name: 'ruleA',
+        fun: () => _ctx => 'a',
+      };
+      const builderA = IndirBuilder.create([ ruleA ]);
+      const builderB = IndirBuilder.create([{ ...ruleA }]);
+      const merged = builderA.merge(builderB, <const> []);
+      expect(merged.build().ruleA({})).toBe('a');
     });
 
     it('uses the override when conflicting rules are provided', ({ expect }) => {

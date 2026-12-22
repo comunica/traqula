@@ -1,0 +1,60 @@
+import { astKnownKeys as astKnownKeys11, astTransformerDefaults } from '@traqula/ast-sparql-1-1';
+import type { DefaultNodePreVisitor, KnownNodeKeys, TransformContext } from '@traqula/core-ast';
+import {
+  TransformerSubTyped,
+  visitElementKeys,
+  visitOnlyKnownKeys,
+} from '@traqula/core-ast';
+import type { Sparql12Nodes } from './sparql12Types.js';
+
+/**
+ * Decode UCHAR codepoint escapes (\\uXXXX / \\UXXXXXXXX) within a string according to
+ * [SPARQL 1.2 §19.2](https://www.w3.org/TR/sparql12-query/#sec-escapes).
+ *
+ * Unlike the SPARQL 1.1 variant, this function rejects surrogate code points (U+D800–U+DFFF)
+ * even when they would form a valid surrogate pair.
+ * @deprecated will be removed in next MAJOR in favor of the less usecase dependent {@link decodeUchar}.
+ */
+export function sparql12CodepointEscape(input: string): string {
+  return input.replaceAll(
+    /\\u([0-9a-fA-F]{4})|\\U([0-9a-fA-F]{8})/gu,
+    (_, unicode4: string | undefined, unicode8: string | undefined) =>
+      decodeUchar((unicode4 ?? unicode8)!),
+  );
+}
+
+export function decodeUchar(hex: string): string {
+  const codePoint = Number.parseInt(hex, 16);
+  if (codePoint >= 0xD800 && codePoint <= 0xDFFF) {
+    throw new Error(`Illegal codepoint escape: surrogate code point U+${hex.toUpperCase()}`);
+  }
+  return String.fromCodePoint(codePoint);
+}
+
+/**
+ * A {@link TransformerSubTyped} specialized for the SPARQL 1.2 AST node types.
+ * Source locations hold no nodes, so it ignores the `loc` of nodes, unless the default context gives ignoreKeys.
+ */
+export class AstTransformer extends TransformerSubTyped<Sparql12Nodes> {
+  public constructor(
+    defaultContext: TransformContext = {},
+    defaultNodePreVisitor: DefaultNodePreVisitor<Sparql12Nodes> = {},
+  ) {
+    super(...astTransformerDefaults(astKnownKeys, defaultContext, defaultNodePreVisitor));
+  }
+}
+
+/**
+ * Per node type, the known keys that can hold nodes: those of SPARQL 1.1, plus annotations and triple terms.
+ */
+export const astKnownKeys = {
+  ...astKnownKeys11,
+  // An annotation is a node, or a wrapped term without a type
+  triple: { ...astKnownKeys11.triple, annotations: visitElementKeys('val') },
+  term: { ...astKnownKeys11.term, object: true, subject: true, predicate: true },
+} satisfies KnownNodeKeys<Sparql12Nodes>;
+
+/**
+ * Contexts per node type that only visit the {@link astKnownKeys}.
+ */
+export const astKnownKeysAllowlist = visitOnlyKnownKeys<Sparql12Nodes>(astKnownKeys);

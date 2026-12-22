@@ -1,9 +1,10 @@
-import { GeneratorBuilder } from '@traqula/core';
-import type { Wrap, Patch } from '@traqula/core';
+import { completeGeneratorContext } from '@traqula/ast-sparql-1-2';
+import type * as T12 from '@traqula/ast-sparql-1-2';
+import { GeneratorBuilder } from '@traqula/core-ast';
+import type { Wrap, Patch } from '@traqula/core-ast';
+import type { gram as g11 } from '@traqula/generator-rules-sparql-1-1';
+import { gram as g12 } from '@traqula/generator-rules-sparql-1-2';
 import { sparql11GeneratorBuilder } from '@traqula/generator-sparql-1-1';
-import type { gram as g11 } from '@traqula/rules-sparql-1-1';
-import { gram as g12, completeGeneratorContext } from '@traqula/rules-sparql-1-2';
-import type * as T12 from '@traqula/rules-sparql-1-2';
 
 /**
  * Pre-configured {@link GeneratorBuilder} for SPARQL 1.2, extending the SPARQL 1.1 generator builder

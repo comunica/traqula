@@ -7,7 +7,7 @@ This documentation page goes into detail on the AST structure used by Traqula an
 
 ## AST Structure
 
-The AST structure is declared using TypeScript types as a [tree](https://en.wikipedia.org/wiki/Tree_(abstract_data_type)) of [@traqula/core Nodes](../../packages/core/lib/types.ts#L37).
+The AST structure is declared using TypeScript types as a [tree](https://en.wikipedia.org/wiki/Tree_(abstract_data_type)) of [@traqula/core-ast Nodes](../../packages/core-ast/lib/types.ts#L37).
 The AST nodes contain the information to identify the _type_ and _subType_ of the AST-node, and also contain information to round-trip the node through the _SourceLocation information_.
 
 ### Source Location
@@ -40,16 +40,16 @@ This is what happens for Traqula's SPARQL parsers, and it's why you need to [ena
 ### SPARQL AST
 
 The SPARQL AST is declared as union type `Sparql11Nodes`
-[within @traqula/rules-sparql-1-1](../../packages/rules-sparql-1-1/lib/Sparql11types.ts).
+[within @traqula/ast-types-sparql](../../packages/ast-types-sparql/lib/sparql-1-1.ts).
 Additionally,
-the package contains [a factory](../../packages/rules-sparql-1-1/lib/astFactory.ts) simplifying the creation of AST nodes.
+`@traqula/ast-sparql-1-1` contains [a factory](../../packages/ast-sparql-1-1/lib/astFactory.ts) simplifying the creation of AST nodes.
 
 In the example bellow we parse a SPARQL query and append the prefix `ex:` to the list of prefixes:
 
 ```typescript
 import { Parser } from '@traqula/parser-sparql-1-1'
 import { Generator } from '@traqula/generator-sparql-1-1'
-import { AstFactory, type QuerySelect } from '@traqula/rules-sparql-1-1'
+import { AstFactory, type QuerySelect } from '@traqula/ast-sparql-1-1'
 const parser = new Parser();
 const generator = new Generator();
 const F = new AstFactory();
@@ -81,7 +81,7 @@ Traqula provides a generic transformer that uses the `type` and `subType` of the
 The example below shows how the transformer can capitalize all string literals in a SPARQL query:
 
 ```typescript
-import { AstTransformer, AstFactory } from "@traqula/rules-sparql-1-1";
+import { AstTransformer, AstFactory } from "@traqula/ast-sparql-1-1";
 import { Parser } from '@traqula/parser-sparql-1-1'
 import { Generator } from '@traqula/generator-sparql-1-1'
 const parser = new Parser();
@@ -139,7 +139,7 @@ To reach children within objects without a `type`, like the elements of the `upd
 it first calls `stepIntoKey(holder, key)`. The compiler checks the keys of both.
 
 ```typescript
-import { AstTransformer } from "@traqula/rules-sparql-1-1";
+import { AstTransformer } from "@traqula/ast-sparql-1-1";
 import { Parser } from '@traqula/parser-sparql-1-1'
 
 const ast = new Parser().parse('INSERT DATA { <a> <b> <c> } ; CLEAR ALL');
@@ -169,18 +169,18 @@ The node's `ignoreKeys` and `shallowKeys` still apply to its own keys, and the o
 ### Known Keys Allowlists
 
 An allowlist skips the keys Traqula does not know, like those of an extension or engine metadata.
-Pass `astKnownKeysAllowlist` of `@traqula/rules-sparql-1-1` or `@traqula/rules-sparql-1-2`,
+Pass `astKnownKeysAllowlist` of `@traqula/ast-sparql-1-1` or `@traqula/ast-sparql-1-2`,
 or `algebraUtils.knownKeysAllowlist`, as the per type defaults.
 Known node types then only visit their keys that can hold nodes; other objects get the default context.
 
-`visitOnlyKnownKeys` of `@traqula/core` builds such an allowlist, the compiler checking that it lists every key holding
+`visitOnlyKnownKeys` of `@traqula/core-ast` builds such an allowlist, the compiler checking that it lists every key holding
 an object: `true` visits it, `false` skips it, and a `visitChildren` steps into its value first.
 `visitElementKeys` gives that callback for an array: it visits its nodes, and the given keys of its other elements.
 Spread `astKnownKeys` to extend the AST allowlists.
 
 ```typescript
-import { visitElementKeys, visitOnlyKnownKeys } from '@traqula/core';
-import type { Sparql11Nodes } from '@traqula/rules-sparql-1-1';
+import { visitElementKeys, visitOnlyKnownKeys } from '@traqula/core-ast';
+import type { Sparql11Nodes } from '@traqula/ast-sparql-1-1';
 
 const allowlist = visitOnlyKnownKeys<Sparql11Nodes>({
   // ...
@@ -197,9 +197,9 @@ The rules of the parser, `toAlgebra`, and `toAst` traverse with the transformers
 ```typescript
 import { toAlgebra, toAst } from '@traqula/algebra-sparql-1-1';
 import { algebraUtils, Algebra } from '@traqula/algebra-transformations-1-1';
-import { TransformerSubTyped } from '@traqula/core';
+import { TransformerSubTyped } from '@traqula/core-ast';
 import { Parser } from '@traqula/parser-sparql-1-1';
-import { AstTransformer, astKnownKeysAllowlist } from '@traqula/rules-sparql-1-1';
+import { AstTransformer, astKnownKeysAllowlist } from '@traqula/ast-sparql-1-1';
 
 const astTransformer = new AstTransformer({}, astKnownKeysAllowlist);
 const algebraTransformer = new TransformerSubTyped<Algebra.Operation>({}, algebraUtils.knownKeysAllowlist);

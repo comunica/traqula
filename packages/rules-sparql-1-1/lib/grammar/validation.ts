@@ -1,4 +1,3 @@
-import type { SparqlGrammarRule } from '../sparql11HelperTypes.js';
 import type {
   ExpressionFunctionCall,
   Pattern,
@@ -7,7 +6,7 @@ import type {
   QuerySelect,
   SubSelect,
   Update,
-} from '../Sparql11types.js';
+} from '@traqula/ast-sparql-1-1';
 import {
   checkBlankNodeBGPScope,
   checkNote13,
@@ -17,7 +16,8 @@ import {
   namedAggregatorTest,
   queryProjectionIsGood,
   updateNoReuseBlankNodeLabels,
-} from '../validation/validators.js';
+} from '@traqula/ast-sparql-1-1';
+import type { SparqlGrammarRule } from '../sparql11HelperTypes.js';
 
 /**
  * Validation rules wrap the validator functions so a parser builder can patch them.

@@ -2,7 +2,8 @@ import { describe, it } from 'vitest';
 import { Parser } from '../lib/index.js';
 
 // Inputs that once took super-linear time to parse. Static fixtures cannot express a bound on the time.
-// The bounds leave a wide margin: each input took ten seconds or more.
+// Bounds in milliseconds leave a wide margin: those inputs took ten seconds or more. Inputs that take long on a slow
+// machine regardless are compared to a similar input instead.
 describe('parsing in linear time', () => {
   const parser = new Parser();
 
@@ -22,15 +23,19 @@ describe('parsing in linear time', () => {
   });
 
   it('checks BINDs after nested groups without visiting the nested groups again', ({ expect }) => {
-    // Four basic graph patterns, as source locations of one with 80,000 triples exceed the arguments of a call
-    let pattern = Array.from({ length: 4 }, (_, block) => Array.from({ length: 20_000 }, (_, index) =>
-      `?s ?p ?o${block}_${index} .`).join(' ')).join(' FILTER(true) ');
-    for (let index = 0; index < 100; index++) {
-      pattern = index % 2 === 0 ? `{ ${pattern} } BIND(1 AS ?b${index})` : `OPTIONAL { ${pattern} } BIND(1 AS ?b${index})`;
+    const objects = Array.from({ length: 20_000 }, (_, index) => `?o${index}`).join(', ');
+    function parseTime(afterGroup: (index: number) => string): number {
+      let pattern = `?s ?p ${objects}`;
+      for (let index = 0; index < 100; index++) {
+        pattern = `${index % 2 === 0 ? '' : 'OPTIONAL '}{ ${pattern} } ${afterGroup(index)}`;
+      }
+      const start = performance.now();
+      parser.parse(`SELECT * WHERE { ${pattern} }`);
+      return performance.now() - start;
     }
-    const start = performance.now();
-    parser.parse(`SELECT * WHERE { ${pattern} }`);
-    expect(performance.now() - start).toBeLessThan(3_000);
+    // Visiting the nested groups again took over 20 times as long as parsing the groups without BINDs.
+    const withoutBinds = parseTime(() => 'FILTER(true)');
+    expect(parseTime(index => `BIND(1 AS ?b${index})`)).toBeLessThan(8 * withoutBinds);
   });
 
   it('collects the variables bound before a BIND by an object list that shares a long property path', ({ expect }) => {

@@ -1,7 +1,7 @@
 {
   "name": "@traqula/algebra-types-sparql",
   "type": "module",
-  "version": "1.6.0",
+  "version": "1.8.0",
   "description": "Types of the SPARQL 1.1 and SPARQL 1.2 algebra",
   "lsd:module": true,
   "license": "MIT",
@@ -62,6 +62,6 @@
   },
   "dependencies": {
     "@rdfjs/types": "^2.0.1",
-    "@traqula/core-ast": "^1.6.0"
+    "@traqula/core-ast": "^1.8.0"
   }
 }

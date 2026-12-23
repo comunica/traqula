@@ -1,11 +1,20 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+<a name="v1.8.0"></a>
+## [v1.8.0](https://github.com/comunica/traqula/compare/v1.7.0...v1.8.0) - 2026-12-23
+
+* [Split chevrotain-free packages out of core and rules (#284)](https://github.com/comunica/traqula/commit/7d1021008706ba8f0a84d22f61a36f9e679e1a71)
+* [Move tests to the packages that contain the tested code (#289)](https://github.com/comunica/traqula/commit/82e19594192bfbaef8a013a0aec4d7fac423648f)
+* [Add a contributing guide (#290)](https://github.com/comunica/traqula/commit/d8996fa5f49131ce674866376953b560fa39aa4d)
+* [Add a security policy (#287)](https://github.com/comunica/traqula/commit/62a9854bb4e9e2e80756bd83d55b87434c973846)
+* [Compare slow timing tests to a similar query instead of a fixed time (#286)](https://github.com/comunica/traqula/commit/6cd708b95022f403a0f0622a72e241516a0f0796)
+
 <a name="v1.7.0"></a>
 ## [v1.7.0](https://github.com/comunica/traqula/compare/v1.6.0...v1.7.0) - 2026-12-22
 
 * [Check BINDs without visiting nested groups again](https://github.com/comunica/traqula/commit/023567707e31cccb259bdea92ceadfcfdff50bfa)
-* [Merge commit from fork](https://github.com/comunica/traqula/commit/4029d35a0c870debefc318baaac699e9342e79f8)
+* [Speedup lexing, parsing and algebra translation](https://github.com/comunica/traqula/commit/4029d35a0c870debefc318baaac699e9342e79f8) → [Security advisory](https://github.com/comunica/traqula/security/advisories/GHSA-8cxp-rjmh-f2jq)
 * [Translate negated property sets with several IRIs per direction in toAst (#285)](https://github.com/comunica/traqula/commit/6b67dccc3a90809b2eed5cde71a07ce9f075b468)
 
 <a name="v1.6.0"></a>

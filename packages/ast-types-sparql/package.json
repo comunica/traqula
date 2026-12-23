@@ -1,7 +1,7 @@
 {
   "name": "@traqula/ast-types-sparql",
   "type": "module",
-  "version": "1.6.0",
+  "version": "1.8.0",
   "description": "Types of the SPARQL 1.1 and SPARQL 1.2 AST",
   "lsd:module": true,
   "license": "MIT",
@@ -61,6 +61,6 @@
     "build:cjs": "node \"../../node_modules/typescript/bin/tsc\" -b tsconfig.cjs.json"
   },
   "dependencies": {
-    "@traqula/core-ast": "^1.6.0"
+    "@traqula/core-ast": "^1.8.0"
   }
 }

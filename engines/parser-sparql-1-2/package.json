@@ -1,7 +1,7 @@
 {
   "name": "@traqula/parser-sparql-1-2",
   "type": "module",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "SPARQL 1.2 parser",
   "lsd:module": true,
   "license": "MIT",
@@ -53,10 +53,10 @@
     "spec:earl": "yarn spec:earl:base-1-0 && yarn spec:earl:query-1-1 && yarn spec:earl:update-1-1 && yarn spec:earl:query-1-2"
   },
   "dependencies": {
-    "@traqula/core": "^1.6.0",
-    "@traqula/parser-sparql-1-1": "^1.7.0",
-    "@traqula/rules-sparql-1-1": "^1.7.0",
-    "@traqula/rules-sparql-1-2": "^1.7.0",
+    "@traqula/core": "^1.8.0",
+    "@traqula/parser-sparql-1-1": "^1.8.0",
+    "@traqula/rules-sparql-1-1": "^1.8.0",
+    "@traqula/rules-sparql-1-2": "^1.8.0",
     "rdf-data-factory": "^2.0.1"
   },
   "devDependencies": {

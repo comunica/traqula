@@ -1,7 +1,7 @@
 {
   "name": "@traqula/generator-rules-sparql-1-1",
   "type": "module",
-  "version": "1.6.0",
+  "version": "1.8.0",
   "description": "Generator rules for SPARQL 1.1",
   "lsd:module": true,
   "license": "MIT",
@@ -41,7 +41,7 @@
     "build:cjs": "node \"../../node_modules/typescript/bin/tsc\" -b tsconfig.cjs.json"
   },
   "dependencies": {
-    "@traqula/ast-sparql-1-1": "^1.6.0",
-    "@traqula/core-ast": "^1.6.0"
+    "@traqula/ast-sparql-1-1": "^1.8.0",
+    "@traqula/core-ast": "^1.8.0"
   }
 }

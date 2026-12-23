@@ -1,7 +1,7 @@
 {
   "name": "@traqula/core-ast",
   "type": "module",
-  "version": "1.6.0",
+  "version": "1.8.0",
   "description": "Core components of Traqula: AST types, AST factory, transformers, and the generator and indirection builders",
   "lsd:module": true,
   "license": "MIT",

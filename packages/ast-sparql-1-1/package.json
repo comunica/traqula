@@ -1,7 +1,7 @@
 {
   "name": "@traqula/ast-sparql-1-1",
   "type": "module",
-  "version": "1.6.0",
+  "version": "1.8.0",
   "description": "SPARQL 1.1 AST: types, AST factory, transformer, validators and utilities",
   "lsd:module": true,
   "license": "MIT",
@@ -41,7 +41,7 @@
     "build:cjs": "node \"../../node_modules/typescript/bin/tsc\" -b tsconfig.cjs.json"
   },
   "dependencies": {
-    "@traqula/ast-types-sparql": "^1.6.0",
-    "@traqula/core-ast": "^1.6.0"
+    "@traqula/ast-types-sparql": "^1.8.0",
+    "@traqula/core-ast": "^1.8.0"
   }
 }
